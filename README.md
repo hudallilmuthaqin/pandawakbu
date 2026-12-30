@@ -148,3 +148,27 @@ worker `blob:` (pemindai QR). Bila menambah layanan pihak ketiga (CDN, analytics
 Tidak ada perubahan database. Kembalikan ke versi sebelumnya (image backend/frontend + `Caddyfile`) dan isi lagi
 `CORS_ALLOWED_ORIGINS` di `.env`. Bila hanya CSP yang bermasalah, cukup longgarkan/hapus baris
 `Content-Security-Policy` di `Caddyfile` lalu `docker compose -f compose.prod.yaml restart caddy`.
+
+## Pengiriman web push (outbox di database)
+
+Setiap notifikasi lonceng yang juga dikirim ke layar HP dicatat dulu di tabel `push_outbox` (migrasi V48) dalam
+transaksi yang sama dengan notifikasinya, satu baris per perangkat. Worker terjadwal (`PushOutboxWorker`) mengambil
+baris jatuh tempo dengan `FOR UPDATE SKIP LOCKED` + lease (aman untuk beberapa instance backend), mengirim paralel
+terbatas (bawaan 8 request, timeout 5 detik), lalu menyimpan status akhir:
+
+| Status | Arti |
+|---|---|
+| `PENDING` | Menunggu kirim / menunggu retry (`next_attempt_at`) |
+| `SENDING` | Sedang dikirim; bila instance mati, diambil ulang setelah `locked_until` lewat |
+| `SENT` | Diterima layanan push (2xx) |
+| `FAILED` | Gagal permanen; alasan di `last_error` / `last_status_code` |
+
+- Error sementara (timeout, 408, 429, 5xx) dicoba lagi dengan backoff 30 dtk → 2 → 8 → 32 mnt (maks 5 percobaan,
+  `Retry-After` dihormati). Push yang belum terkirim dalam 24 jam dianggap basi.
+- 404/410: langganan perangkat dihapus (seperti sebelumnya); baris outbox tetap ada sebagai jejak.
+- Baris `SENT`/`FAILED` lebih tua dari 30 hari dihapus tiap hari pukul 03:40 WIB.
+- Hitungan: log ringkas per batch dan metrik internal Micrometer `pandawa.push.delivery{outcome=sent|retry|gone|failed}`
+  serta `pandawa.push.outbox.backlog` (tidak diekspos publik). Cek cepat lewat SQL:
+  `SELECT status, count(*) FROM push_outbox WHERE created_at > now() - interval '1 day' GROUP BY status;`
+- Pengaturan (opsional): `app.push.worker.*`, `app.push.request-timeout`, `app.push.max-attempts`,
+  `app.push.outbox-retention` — lihat `application.properties`.
