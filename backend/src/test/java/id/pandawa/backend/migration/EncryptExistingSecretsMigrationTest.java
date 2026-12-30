@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import id.pandawa.backend.security.SecretCipher;
 
 /**
- * DIG-3: migrasi V47 mengenkripsi kunci TOTP / VAPID lama yang masih plaintext, dan aman dijalankan ulang.
+ * DIG-3: migrasi V48 mengenkripsi kunci TOTP / VAPID lama yang masih plaintext, dan aman dijalankan ulang.
  * Data lama disimulasikan dengan menulis plaintext langsung ke tabel, lalu migrasi dijalankan pada koneksi tersebut.
  */
 @SpringBootTest(properties = { "app.jwt.secret=kunci-khusus-test-bukan-untuk-produksi-0123456789",
@@ -37,7 +37,7 @@ class EncryptExistingSecretsMigrationTest {
 	@Autowired
 	private SecretCipher cipher;
 	@Autowired
-	private V47__encrypt_existing_secrets migration;
+	private V48__encrypt_existing_secrets migration;
 
 	@Test
 	void encryptsLegacyPlaintextSecretsIdempotently() throws Exception {

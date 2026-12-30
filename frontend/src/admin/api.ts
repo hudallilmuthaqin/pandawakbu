@@ -641,6 +641,8 @@ export interface AttendanceSettings {
   latitude: number | null
   longitude: number | null
   radius: number
+  /** Akurasi GPS terburuk (meter) yang masih diterima. */
+  maxAccuracy: number
 }
 
 /** Kategori sesi absensi; DRILLING bisa dibatasi kuota per jenis kelamin. */
@@ -817,7 +819,7 @@ export function useDeleteTrainingSchedule() {
 export function useSaveAttendanceSettings() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: (input: { latitude: number; longitude: number; radius: number }) => putJson<AttendanceSettings>(`${ATT}/settings`, input),
+    mutationFn: (input: { latitude: number; longitude: number; radius: number; maxAccuracy: number }) => putJson<AttendanceSettings>(`${ATT}/settings`, input),
     onSuccess: invalidate,
   })
 }

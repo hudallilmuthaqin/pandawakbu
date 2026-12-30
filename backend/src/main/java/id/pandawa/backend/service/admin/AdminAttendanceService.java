@@ -68,7 +68,8 @@ public class AdminAttendanceService {
 	private static final Map<MemberCategory, String> CATEGORY_LABELS = Map.of(
 			MemberCategory.ATLET, "Anggota", MemberCategory.PELATIH, "Pelatih", MemberCategory.PENGURUS, "Pengurus");
 	private static final Map<AttendanceMethod, String> METHOD_LABELS = Map.of(
-			AttendanceMethod.QR, "QR", AttendanceMethod.BUTTON, "Tombol", AttendanceMethod.MANUAL, "Manual", AttendanceMethod.CONTINUED, "Lanjutan");
+			AttendanceMethod.QR, "QR", AttendanceMethod.BUTTON, "Tombol", AttendanceMethod.MANUAL, "Manual", AttendanceMethod.CONTINUED, "Lanjutan",
+			AttendanceMethod.REGISTERED, "Daftar drilling");
 
 	private final AttendanceSessionRepository sessionRepository;
 	private final AttendanceRepository attendanceRepository;
@@ -90,6 +91,7 @@ public class AdminAttendanceService {
 		club.setAttendanceLatitude(request.latitude());
 		club.setAttendanceLongitude(request.longitude());
 		club.setAttendanceRadius(request.radius());
+		if (request.maxAccuracy() != null) club.setAttendanceMaxAccuracy(request.maxAccuracy());
 		return Settings.from(club);
 	}
 
@@ -125,6 +127,7 @@ public class AdminAttendanceService {
 		s.setCreatedBy(by.name());
 		s.setCreatedByPengurus(by.pengurus());
 		apply(s, request);
+		markHeldIfPast(s);
 		sessionRepository.saveAndFlush(s);
 		// Jam bukanya sudah lewat: langsung dibuka (tanpa menunggu penjadwal)
 		if (!s.getOpenAt().isAfter(Instant.now()) && s.getAutoCloseAt().isAfter(Instant.now())) {
@@ -139,8 +142,32 @@ public class AdminAttendanceService {
 		if (s.status() == AttendanceSessionStatus.ENDED) {
 			throw new ConflictException("Sesi ini sudah diakhiri dan tidak bisa diubah.");
 		}
+		LocalDate oldDate = s.getSessionDate();
+		Instant oldOpenAt = s.getOpenAt();
 		apply(s, request);
+		if (s.getOpenedAt() != null && !s.getOpenAt().equals(oldOpenAt)) {
+			boolean attended = attendanceRepository.existsBySessionId(id);
+			if (attended && !s.getSessionDate().equals(oldDate)) {
+				throw new ConflictException("Sesi ini sudah punya data kehadiran, jadi tanggalnya tidak bisa diubah. Buat sesi baru untuk tanggal lain.");
+			}
+			// Ditunda sebelum ada yang absen: kembali "belum dibuka", lalu dibuka otomatis pada jam barunya
+			if (!attended && s.getOpenAt().isAfter(Instant.now())) {
+				s.setOpenedAt(null);
+				s.setClosedAt(null);
+			}
+		}
+		markHeldIfPast(s);
 		return detail(id);
+	}
+
+	/**
+	 * Sesi tanggal lampau (dicatat susulan oleh admin) langsung dianggap sudah berlangsung & ditutup: kehadirannya
+	 * bisa dicatat manual dan ikut dihitung di rekap, tanpa notifikasi "absensi dibuka".
+	 */
+	private static void markHeldIfPast(AttendanceSession s) {
+		if (s.status() != AttendanceSessionStatus.SCHEDULED || !s.getSessionDate().isBefore(LocalDate.now(AttendanceService.JAKARTA))) return;
+		s.setOpenedAt(s.getOpenAt());
+		s.setClosedAt(s.getAutoCloseAt());
 	}
 
 	@Transactional
@@ -206,7 +233,9 @@ public class AdminAttendanceService {
 
 	@Transactional
 	public SessionDetail markManual(Long id, ManualRequest request, Actor by) {
-		AttendanceSession s = find(id);
+		// Dikunci seperti absen member: dua pengurus yang mencatat member sama bersamaan diproses bergantian
+		AttendanceSession s = sessionRepository.findForUpdate(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Sesi absensi tidak ditemukan"));
 		if (s.status() == AttendanceSessionStatus.SCHEDULED) {
 			throw new ConflictException("Sesi belum dibuka.");
 		}

@@ -14,6 +14,8 @@ import id.pandawa.backend.model.Attendance;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
+	boolean existsBySessionId(Long sessionId);
+
 	boolean existsBySessionIdAndMemberId(Long sessionId, Long memberId);
 
 	Optional<Attendance> findByIdAndSessionId(Long id, Long sessionId);

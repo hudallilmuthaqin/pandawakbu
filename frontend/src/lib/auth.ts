@@ -82,10 +82,23 @@ export function useMe() {
   })
 }
 
+const COOKIE_BLOCKED_MESSAGE =
+  'Login berhasil, tapi browser di HP ini tidak menyimpan data login (cookie diblokir). Buka Chrome → Setelan → Setelan situs → ' +
+  'Cookie / data situs, izinkan untuk pbpandawakbu.com, lalu login lagi.'
+
 export function useLogin() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: LoginInput) => postJson<Member>('/auth/login', input),
+    mutationFn: async (input: LoginInput) => {
+      await postJson<Member>('/auth/login', input)
+      // Pastikan cookie login tersimpan: bila browser memblokir cookie, login "berhasil" tapi semua data gagal dimuat
+      try {
+        return await apiFetch<Member>('/auth/me')
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) throw new ApiError(0, COOKIE_BLOCKED_MESSAGE)
+        throw e
+      }
+    },
     onSuccess: (member) => queryClient.setQueryData(ME_KEY, member),
   })
 }

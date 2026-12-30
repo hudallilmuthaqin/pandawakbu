@@ -47,9 +47,9 @@ bisa didekripsi dan backend gagal memverifikasi login admin.
 
 ### Migrasi database
 
-- `V46__widen_encrypted_secret_columns.sql` — memperlebar kolom `totp_secret`, `totp_pending_secret`,
+- `V47__widen_encrypted_secret_columns.sql` — memperlebar kolom `totp_secret`, `totp_pending_secret`,
   `push_vapid_key.private_key` menjadi `VARCHAR(255)`.
-- `V47__encrypt_existing_secrets` — migrasi Java Flyway (`backend/src/main/java/id/pandawa/backend/migration/`)
+- `V48__encrypt_existing_secrets` — migrasi Java Flyway (`backend/src/main/java/id/pandawa/backend/migration/`)
   yang mengenkripsi nilai plaintext yang sudah ada memakai `DATA_ENCRYPTION_KEY`. Idempoten (nilai `enc:v1:`
   dilewati) dan berjalan dalam satu transaksi; kalau gagal, seluruhnya dibatalkan.
 
@@ -73,7 +73,7 @@ Keduanya berjalan otomatis saat backend start.
    Mengisi env dengan pasangan kunci **baru** membuat langganan lama tidak berlaku (member harus mengizinkan notifikasi lagi).
 3. Buat `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`), tambahkan ke `.env` server, dan simpan cadangannya.
 4. Deploy backend & frontend versi baru (`docker compose -f compose.prod.yaml up -d --build`).
-   Periksa log backend: `Enkripsi data rahasia: N kunci TOTP, ...` dan migrasi V46/V47 sukses.
+   Periksa log backend: `Enkripsi data rahasia: N kunci TOTP, ...` dan migrasi V47/V48 sukses.
 5. Verifikasi: `SELECT version, success FROM flyway_schema_history WHERE version IN ('46','47');`
    dan `SELECT count(*) FROM admin_user WHERE totp_secret IS NOT NULL AND totp_secret NOT LIKE 'enc:v1:%';` (harus 0).
 6. Minta semua admin login ulang. Admin yang belum memakai 2FA akan diminta menyiapkannya.
@@ -151,7 +151,7 @@ Tidak ada perubahan database. Kembalikan ke versi sebelumnya (image backend/fron
 
 ## Pengiriman web push (outbox di database)
 
-Setiap notifikasi lonceng yang juga dikirim ke layar HP dicatat dulu di tabel `push_outbox` (migrasi V48) dalam
+Setiap notifikasi lonceng yang juga dikirim ke layar HP dicatat dulu di tabel `push_outbox` (migrasi V49) dalam
 transaksi yang sama dengan notifikasinya, satu baris per perangkat. Worker terjadwal (`PushOutboxWorker`) mengambil
 baris jatuh tempo dengan `FOR UPDATE SKIP LOCKED` + lease (aman untuk beberapa instance backend), mengirim paralel
 terbatas (bawaan 8 request, timeout 5 detik), lalu menyimpan status akhir:

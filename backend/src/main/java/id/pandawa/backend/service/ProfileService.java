@@ -49,6 +49,11 @@ public class ProfileService {
 		member.setBirthDate(request.birthDate());
 		String origin = request.originRegion() == null ? "" : request.originRegion().trim();
 		member.setOriginRegion(origin.isEmpty() ? null : origin);
+		// Kuota drilling dihitung per jenis kelamin: sekali terisi hanya admin yang bisa mengubahnya,
+		// supaya kuota yang penuh tidak bisa dilewati dengan mengganti jenis kelamin lalu mendaftar
+		if (request.gender() != null && member.getGender() != null && request.gender() != member.getGender()) {
+			throw new FieldValidationException("gender", "Jenis kelamin hanya bisa diubah admin. Hubungi pengurus kalau datanya salah.");
+		}
 		if (request.gender() != null) {
 			member.setGender(request.gender());
 		}

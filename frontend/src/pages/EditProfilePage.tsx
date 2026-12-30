@@ -138,7 +138,16 @@ function EditProfileForm({ member }: { member: Member }) {
         </LabeledField>
 
         <LabeledField label="Jenis Kelamin" icon={VenusAndMars} htmlFor="gender-LAKI_LAKI" error={errors.gender?.message}>
-          <GenderPicker registration={register('gender')} invalid={!!errors.gender} />
+          {member.gender ? (
+            <>
+              <p className="flex h-12 items-center rounded-xl bg-ink/5 px-4 text-[15px] text-ink">
+                {member.gender === 'LAKI_LAKI' ? 'Laki-laki' : 'Perempuan'}
+              </p>
+              <p className="mt-1.5 text-xs text-ink/60">Hanya bisa diubah admin. Hubungi pengurus kalau datanya salah.</p>
+            </>
+          ) : (
+            <GenderPicker registration={register('gender')} invalid={!!errors.gender} />
+          )}
         </LabeledField>
 
         <LabeledField label="Asal Daerah" icon={MapPin} htmlFor="originRegion" error={errors.originRegion?.message}>

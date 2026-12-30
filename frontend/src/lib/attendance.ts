@@ -55,6 +55,8 @@ export interface AttendanceOverview {
   latitude: number | null
   longitude: number | null
   radius: number
+  /** Akurasi GPS terburuk (meter) yang masih diterima server. */
+  maxAccuracy: number
   monthAttended: number
   monthSessions: number
   totalAttended: number
@@ -174,6 +176,7 @@ export type CheckInErrorCode =
   | 'GENDER_REQUIRED'
 
 const KEY = ['attendance'] as const
+const CHECK_IN_TIMEOUT_MS = 20_000
 
 /** Saat member sudah absen hari ini, data diperbarui tiap 10 detik agar giliran main cepat terlihat. */
 export function useAttendance(enabled = true) {
@@ -195,8 +198,23 @@ export function useCheckIn() {
         longitude: input.longitude,
         accuracy: input.accuracy,
         qrToken: input.qrToken,
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
+      }, CHECK_IN_TIMEOUT_MS),
+    // Langsung tandai hadir dari jawaban server; pemuatan ulang berjalan di belakang supaya layar tidak tertahan saat sinyal jelek
+    onSuccess: (result) => {
+      queryClient.setQueryData<AttendanceOverview>(KEY, (old) =>
+        old && {
+          ...old,
+          openSessions: old.openSessions.map((s) =>
+            s.id === result.sessionId
+              ? { ...s, myAttendance: { attendedAt: result.attendedAt, method: result.method, distance: result.distance } }
+              : s,
+          ),
+        },
+      )
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: KEY })
+    },
   })
 }
 

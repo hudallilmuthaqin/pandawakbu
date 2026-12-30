@@ -71,9 +71,6 @@ public class AttendanceService {
 	/** QR berganti tiap 30 detik; QR periode sebelumnya masih diterima agar member yang sedang memindai tidak gagal. */
 	public static final int QR_PERIOD_SECONDS = 30;
 
-	/** Akurasi GPS lebih buruk dari ini dianggap tidak bisa dipercaya untuk radius kecil. */
-	static final int MAX_ACCURACY_M = 100;
-
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final AttendanceSessionRepository sessionRepository;
@@ -132,6 +129,7 @@ public class AttendanceService {
 				club.getAttendanceLatitude(),
 				club.getAttendanceLongitude(),
 				club.getAttendanceRadius(),
+				club.getAttendanceMaxAccuracy(),
 				monthAttended,
 				thisMonth.size(),
 				attendanceRepository.countByMember(memberId, SessionCategory.LATIHAN),
@@ -245,7 +243,10 @@ public class AttendanceService {
 			throw new CheckInException(Code.LOCATION_NOT_SET, "Lokasi absensi belum diatur pengurus. Hubungi admin.");
 		}
 		Integer accuracy = request.accuracy() == null ? null : (int) Math.round(request.accuracy());
-		if (accuracy != null && accuracy > MAX_ACCURACY_M) {
+		if (accuracy == null) {
+			throw new CheckInException(Code.LOW_ACCURACY, "Akurasi GPS tidak terbaca. Aktifkan lokasi akurat / GPS lalu coba lagi.");
+		}
+		if (accuracy > club.getAttendanceMaxAccuracy()) {
 			throw new CheckInException(Code.LOW_ACCURACY,
 					"Sinyal GPS kurang akurat (±" + accuracy + " m). Aktifkan lokasi akurat / GPS lalu coba lagi.");
 		}

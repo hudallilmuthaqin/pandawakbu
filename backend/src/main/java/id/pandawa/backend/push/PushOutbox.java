@@ -13,7 +13,7 @@ import id.pandawa.backend.push.PushService.PushMessage;
 import id.pandawa.backend.push.PushService.Target;
 
 /**
- * Akses tabel push_outbox (lihat V48__push_outbox.sql). Memakai JdbcTemplate agar ikut transaksi JPA yang
+ * Akses tabel push_outbox (lihat V49__push_outbox.sql). Memakai JdbcTemplate agar ikut transaksi JPA yang
  * sedang berjalan (saat enqueue) dan agar klaim batch bisa memakai {@code FOR UPDATE SKIP LOCKED}.
  */
 @Repository

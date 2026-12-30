@@ -29,6 +29,8 @@ public interface AttendanceSessionRepository extends JpaRepository<AttendanceSes
 	/** Satu sesi per kategori per hari (Latihan & Drilling boleh di hari yang sama). */
 	boolean existsBySessionDateAndCategoryAndEndedAtIsNull(LocalDate sessionDate, SessionCategory category);
 
+	List<AttendanceSession> findBySessionDateAndCategoryAndEndedAtIsNull(LocalDate sessionDate, SessionCategory category);
+
 	/** Kunci baris sesi saat absen supaya kuota drilling tidak terlewati karena absen bersamaan. */
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select s from AttendanceSession s where s.id = :id")

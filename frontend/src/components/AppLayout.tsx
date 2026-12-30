@@ -43,7 +43,7 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
-      {me?.status === 'ACTIVE' ? <AttendancePrompt /> : null}
+      {me?.status === 'ACTIVE' ? <AttendancePrompt key={me.id} memberId={me.id} /> : null}
     </div>
   )
 }

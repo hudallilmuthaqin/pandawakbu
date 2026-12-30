@@ -67,6 +67,10 @@ public class ClubInfo {
 	@Column(name = "attendance_radius", nullable = false)
 	private int attendanceRadius = 10;
 
+	/** Akurasi GPS terburuk (meter) yang masih diterima saat absen. */
+	@Column(name = "attendance_max_accuracy", nullable = false)
+	private int attendanceMaxAccuracy = 100;
+
 	// ===== Match latihan (default) =====
 
 	@Column(name = "training_courts", nullable = false)
