@@ -8,7 +8,7 @@
 // Token member dibuat di sini (HS256 dengan JWT_SECRET backend lokal), jadi setiap request tetap melewati
 // validasi token ke database (AccountTokenConverter) seperti di production.
 //
-// Env: BASE_URL, JWT_SECRET, SESSION_ID, MEMBER_IDS (dipisah koma), SCENARIO=steady|burst|stress, DUP_RATE (0..1)
+// Env: BASE_URL, JWT_SECRET, SESSION_ID, MEMBER_IDS (dipisah koma), SCENARIO=steady|burst|stress, DUP_RATE (0..1), ORIGIN
 import http from 'k6/http';
 import crypto from 'k6/crypto';
 import encoding from 'k6/encoding';
@@ -21,6 +21,9 @@ const JWT_SECRET = __ENV.JWT_SECRET;
 const SESSION_ID = __ENV.SESSION_ID;
 const MEMBER_IDS = (__ENV.MEMBER_IDS || '').split(',').filter((s) => s.length > 0);
 const SCENARIO = __ENV.SCENARIO || 'steady';
+// Origin aplikasi member; wajib untuk POST sejak perlindungan CSRF berbasis Origin (DIG-4) - harus ada di
+// MEMBER_ALLOWED_ORIGINS backend (bawaan development: http://localhost:5173)
+const ORIGIN = __ENV.ORIGIN || 'http://localhost:5173';
 const DUP_RATE = Number(__ENV.DUP_RATE || '0.2');
 
 if (!JWT_SECRET || !SESSION_ID || MEMBER_IDS.length === 0) {
@@ -105,7 +108,7 @@ export default function () {
   }
   const memberId = MEMBER_IDS[i];
   const params = {
-    headers: { 'Content-Type': 'application/json', 'User-Agent': 'k6-loadtest (Linux) Chrome/120' },
+    headers: { 'Content-Type': 'application/json', 'User-Agent': 'k6-loadtest (Linux) Chrome/120', Origin: ORIGIN },
     cookies: { PANDAWA_TOKEN: tokenFor(memberId) },
     timeout: '35s',
   };

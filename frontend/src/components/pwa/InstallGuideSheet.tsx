@@ -1,7 +1,11 @@
-import { EllipsisVertical, Share, SquarePlus, X } from 'lucide-react'
+import { BellRing, EllipsisVertical, Share, SquarePlus, X } from 'lucide-react'
 import { useEffect } from 'react'
 
-/** Panduan memasang aplikasi saat browser tidak bisa memunculkan dialog pasang otomatis (iPhone/iPad, dll.). */
+/**
+ * Panduan memasang aplikasi saat browser tidak bisa memunculkan dialog pasang otomatis (iPhone/iPad, dll.).
+ * Di iPhone/iPad notifikasi di layar (Web Push) hanya bisa aktif setelah aplikasi dipasang ke layar utama
+ * (iOS 16.4+), jadi panduan iOS juga menjelaskan langkah mengaktifkan notifikasi.
+ */
 export function InstallGuideSheet({ ios, onClose }: { ios: boolean; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -18,6 +22,7 @@ export function InstallGuideSheet({ ios, onClose }: { ios: boolean; onClose: () 
         { icon: Share, text: 'Buka di Safari, lalu ketuk tombol Bagikan di bagian bawah layar.' },
         { icon: SquarePlus, text: 'Gulir ke bawah, pilih "Tambah ke Layar Utama".' },
         { icon: null, text: 'Ketuk "Tambah". Ikon PB. Pandawa muncul di layar utama HP Anda.' },
+        { icon: BellRing, text: 'Buka PB. Pandawa dari ikon di layar utama, masuk, lalu ketuk "Aktifkan Notifikasi".' },
       ]
     : [
         { icon: EllipsisVertical, text: 'Ketuk tombol menu ⋮ di pojok kanan atas browser (Chrome).' },
@@ -43,7 +48,11 @@ export function InstallGuideSheet({ ios, onClose }: { ios: boolean; onClose: () 
             <X className="size-5" />
           </button>
         </div>
-        <p className="mt-2 text-sm text-ink/70">Buka lebih cepat langsung dari layar utama, tampil layar penuh seperti aplikasi biasa.</p>
+        <p className="mt-2 text-sm text-ink/70">
+          {ios
+            ? 'Di iPhone/iPad, notifikasi di layar HP hanya bisa aktif setelah aplikasi dipasang ke layar utama (iOS 16.4 ke atas). Notifikasi tetap selalu tersedia di menu lonceng aplikasi.'
+            : 'Buka lebih cepat langsung dari layar utama, tampil layar penuh seperti aplikasi biasa.'}
+        </p>
         <ol className="mt-4 space-y-3">
           {steps.map((s, i) => (
             <li key={i} className="flex items-start gap-3 rounded-2xl bg-white p-3 text-[15px] text-ink">

@@ -10,6 +10,8 @@ export DB_PASSWORD=${DB_PASSWORD:-root}
 export JWT_SECRET=${JWT_SECRET:-kunci-khusus-loadtest-bukan-untuk-produksi-0123456789}
 export DATA_ENCRYPTION_KEY=${DATA_ENCRYPTION_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
 export AUTH_COOKIE_SECURE=false
+# Origin yang dikirim skrip k6 (header Origin, perlindungan CSRF DIG-4)
+export MEMBER_ALLOWED_ORIGINS=${MEMBER_ALLOWED_ORIGINS:-http://localhost:5173}
 export SPRING_PROFILES_ACTIVE=""
 PIN=()
 if [ -n "${CPUS:-}" ]; then PIN=(taskset -c "$CPUS"); fi

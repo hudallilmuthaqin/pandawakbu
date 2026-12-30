@@ -27,7 +27,9 @@ export function InstallBanner() {
         <img src="/pwa-192x192.png" alt="" className="size-11 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-ink">Pasang aplikasi PB. Pandawa</p>
-          <p className="text-xs text-ink/60">Buka lebih cepat dari layar utama HP</p>
+          <p className="text-xs text-ink/60">
+            {install.ios ? 'Tambahkan ke Layar Utama agar notifikasi muncul di iPhone' : 'Buka lebih cepat dari layar utama HP'}
+          </p>
         </div>
         <button
           type="button"

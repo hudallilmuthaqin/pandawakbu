@@ -55,3 +55,14 @@ menunggu koneksi kedua berstatus `idle` di PostgreSQL. Angka Hikari di log (`act
    penuh pada 100 member/detik + DB lambat, dan tetap tanpa error (pending maks 1).
 3. Di DB normal kedua versi lolos (mesin lokal terlalu cepat untuk memicu antrean), tetapi p95/p99 versi baru tetap
    lebih rendah karena check-in tidak antre di kunci sesi dan penulisan jejak tidak lagi di jalur request.
+
+## Verifikasi setelah merge `main` terbaru (DIG-4 CSRF/CORS + DIG-6 push outbox)
+
+Branch di-merge dengan `main` (e03de9c), skrip k6 kini mengirim header `Origin` (wajib sejak DIG-4). DB lambat (50 ms):
+
+| Skenario | Absen tercatat / target | Check-in p95 | p99 | 5xx / timeout | Error pool Hikari | Hikari maks active / pending |
+|---|---|---|---|---|---|---|
+| burst 20/dtk | 699 / 699 | 85 ms | 101 ms | 0 | 0 | 3 / 0 |
+| stress 100/dtk | 2.999 / ~3.000 | 65 ms | 72 ms | 0 | 0 | 9 / 0 |
+
+Data mentah: `results/sesudah-merge-main-*`.

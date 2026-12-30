@@ -65,6 +65,8 @@ class AttendanceConcurrencyTest {
 	private static final double LAT = -6.2;
 	private static final double LNG = 106.8;
 	private static final String PASSWORD = "PasswordMember123";
+	/** Origin bawaan development, wajib untuk request pengubah data (perlindungan CSRF DIG-4). */
+	private static final String ORIGIN = "http://localhost:5173";
 
 	@Autowired
 	private AttendanceService attendanceService;
@@ -198,7 +200,7 @@ class AttendanceConcurrencyTest {
 		AttendanceSession session = openSession();
 		Member member = newMember(Gender.LAKI_LAKI);
 
-		Cookie cookie = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+		Cookie cookie = mvc.perform(post("/api/auth/login").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
 						.content("{\"identifier\":\"" + member.getEmail() + "\",\"password\":\"" + PASSWORD + "\"}"))
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getCookie(AuthCookies.NAME);
@@ -206,11 +208,11 @@ class AttendanceConcurrencyTest {
 
 		mvc.perform(get("/api/attendance").cookie(cookie)).andExpect(status().isOk());
 		String body = "{\"latitude\":" + LAT + ",\"longitude\":" + LNG + ",\"accuracy\":10}";
-		mvc.perform(post("/api/attendance/sessions/" + session.getId() + "/check-in").cookie(cookie)
+		mvc.perform(post("/api/attendance/sessions/" + session.getId() + "/check-in").header("Origin", ORIGIN).cookie(cookie)
 						.contentType(MediaType.APPLICATION_JSON).content(body))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.method").value("BUTTON"));
-		mvc.perform(post("/api/attendance/sessions/" + session.getId() + "/check-in").cookie(cookie)
+		mvc.perform(post("/api/attendance/sessions/" + session.getId() + "/check-in").header("Origin", ORIGIN).cookie(cookie)
 						.contentType(MediaType.APPLICATION_JSON).content(body))
 				.andExpect(status().isUnprocessableContent())
 				.andExpect(jsonPath("$.code").value("ALREADY_CHECKED_IN"));
