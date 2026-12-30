@@ -26,10 +26,16 @@ public final class AdminAuthDtos {
 			@Pattern(regexp = PasswordPolicy.PATTERN, message = PasswordPolicy.MESSAGE) String newPassword) {
 	}
 
-	public record AdminResponse(Long id, String username, String fullName, Instant lastLoginAt, boolean twoFactorEnabled) {
+	/**
+	 * twoFactorSetupRequired = true: 2FA belum aktif, sesi ini hanya untuk menyiapkan 2FA
+	 * (frontend menampilkan layar penyiapan wajib sebelum panel admin).
+	 */
+	public record AdminResponse(Long id, String username, String fullName, Instant lastLoginAt, boolean twoFactorEnabled,
+			boolean twoFactorSetupRequired) {
 
 		public static AdminResponse from(AdminUser a) {
-			return new AdminResponse(a.getId(), a.getUsername(), a.getFullName(), a.getLastLoginAt(), a.getTotpSecret() != null);
+			boolean enabled = a.getTotpSecret() != null;
+			return new AdminResponse(a.getId(), a.getUsername(), a.getFullName(), a.getLastLoginAt(), enabled, !enabled);
 		}
 	}
 
@@ -38,10 +44,5 @@ public final class AdminAuthDtos {
 	}
 
 	public record TwoFactorCodeRequest(@NotBlank(message = "Kode verifikasi wajib diisi") String code) {
-	}
-
-	public record TwoFactorDisableRequest(
-			@NotBlank(message = "Password wajib diisi") String password,
-			@NotBlank(message = "Kode verifikasi wajib diisi") String code) {
 	}
 }

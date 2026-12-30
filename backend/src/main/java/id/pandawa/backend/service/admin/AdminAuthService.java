@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.AdminResponse;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.ChangePasswordRequest;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.LoginRequest;
-import id.pandawa.backend.dto.admin.AdminAuthDtos.TwoFactorDisableRequest;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.TwoFactorSetupResponse;
 import id.pandawa.backend.exception.ConflictException;
 import id.pandawa.backend.exception.FieldValidationException;
@@ -21,6 +20,7 @@ import id.pandawa.backend.exception.TwoFactorRequiredException;
 import id.pandawa.backend.model.AdminUser;
 import id.pandawa.backend.repository.AdminUserRepository;
 import id.pandawa.backend.security.AttemptLimiter;
+import id.pandawa.backend.security.SecretCipher;
 import id.pandawa.backend.security.Totp;
 import lombok.RequiredArgsConstructor;
 
@@ -42,8 +42,13 @@ public class AdminAuthService {
 	private final AdminUserRepository adminUserRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final AttemptLimiter attemptLimiter;
+	private final SecretCipher secretCipher;
 
-	/** Username & password, lalu kode authenticator kalau verifikasi 2 langkah aktif. */
+	/**
+	 * Username & password, lalu kode authenticator kalau verifikasi 2 langkah aktif.
+	 * Admin yang belum menyiapkan 2FA tetap bisa masuk, tetapi sesinya hanya untuk menyiapkan 2FA
+	 * (lihat AccountTokenConverter: ROLE_ADMIN_SETUP); fitur admin lain baru terbuka setelah 2FA aktif.
+	 */
 	@Transactional(noRollbackFor = { BadCredentialsException.class, TwoFactorRequiredException.class })
 	public AdminUser authenticate(LoginRequest request, String clientIp) {
 		String username = request.username().trim();
@@ -63,7 +68,7 @@ public class AdminAuthService {
 			if (request.code() == null || request.code().isBlank()) {
 				throw new TwoFactorRequiredException();
 			}
-			OptionalLong step = Totp.verify(admin.getTotpSecret(), request.code(), admin.getTotpLastStep());
+			OptionalLong step = Totp.verify(totpSecret(admin), request.code(), admin.getTotpLastStep());
 			if (step.isEmpty()) {
 				recordFailure(accountKey, ipKey);
 				throw new BadCredentialsException(INVALID_CODE);
@@ -106,40 +111,38 @@ public class AdminAuthService {
 			throw new ConflictException("Verifikasi 2 langkah sudah aktif");
 		}
 		String secret = Totp.newSecret();
-		admin.setTotpPendingSecret(secret);
+		admin.setTotpPendingSecret(secretCipher.encrypt(secret, SecretCipher.CTX_TOTP_PENDING_SECRET));
 		return new TwoFactorSetupResponse(secret, Totp.otpauthUri(TOTP_ISSUER, admin.getUsername(), secret));
 	}
 
-	/** Langkah 2: kode dari aplikasi cocok -> verifikasi 2 langkah aktif untuk login berikutnya. */
+	/**
+	 * Langkah 2: kode dari aplikasi cocok -> verifikasi 2 langkah aktif. Sesi lain milik admin ini (yang dibuat
+	 * hanya dengan password) diakhiri; perangkat ini mendapat sesi baru berakses penuh (lihat AdminAuthController).
+	 * Verifikasi 2 langkah wajib, jadi tidak ada endpoint untuk menonaktifkannya (reset: lihat README).
+	 */
 	@Transactional
-	public AdminResponse confirmTwoFactor(Long adminId, String code) {
+	public AdminUser confirmTwoFactor(Long adminId, String code) {
 		AdminUser admin = find(adminId);
+		if (admin.getTotpSecret() != null) {
+			throw new ConflictException("Verifikasi 2 langkah sudah aktif");
+		}
 		if (admin.getTotpPendingSecret() == null) {
 			throw new ConflictException("Mulai penyiapan verifikasi 2 langkah terlebih dahulu");
 		}
-		OptionalLong step = Totp.verify(admin.getTotpPendingSecret(), code, null);
+		String pending = secretCipher.decrypt(admin.getTotpPendingSecret(), SecretCipher.CTX_TOTP_PENDING_SECRET);
+		OptionalLong step = Totp.verify(pending, code, null);
 		if (step.isEmpty()) {
 			throw new FieldValidationException("code", INVALID_CODE);
 		}
-		admin.setTotpSecret(admin.getTotpPendingSecret());
+		admin.setTotpSecret(secretCipher.encrypt(pending, SecretCipher.CTX_TOTP_SECRET));
 		admin.setTotpPendingSecret(null);
 		admin.setTotpLastStep(step.getAsLong());
-		return AdminResponse.from(admin);
+		admin.setTokenVersion(admin.getTokenVersion() + 1);
+		return admin;
 	}
 
-	@Transactional
-	public AdminResponse disableTwoFactor(Long adminId, TwoFactorDisableRequest request) {
-		AdminUser admin = find(adminId);
-		if (!passwordEncoder.matches(request.password(), admin.getPasswordHash())) {
-			throw new FieldValidationException("password", "Password salah");
-		}
-		OptionalLong step = Totp.verify(admin.getTotpSecret(), request.code(), admin.getTotpLastStep());
-		if (step.isEmpty()) {
-			throw new FieldValidationException("code", INVALID_CODE);
-		}
-		admin.setTotpSecret(null);
-		admin.setTotpLastStep(null);
-		return AdminResponse.from(admin);
+	private String totpSecret(AdminUser admin) {
+		return secretCipher.decrypt(admin.getTotpSecret(), SecretCipher.CTX_TOTP_SECRET);
 	}
 
 	private void recordFailure(String accountKey, String ipKey) {

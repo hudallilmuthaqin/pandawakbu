@@ -61,7 +61,7 @@ public final class Totp {
 		return OptionalLong.empty();
 	}
 
-	private static String codeAt(byte[] key, long step) {
+	static String codeAt(byte[] key, long step) {
 		try {
 			Mac mac = Mac.getInstance("HmacSHA1");
 			mac.init(new SecretKeySpec(key, "HmacSHA1"));
@@ -91,7 +91,7 @@ public final class Totp {
 		return out.toString();
 	}
 
-	private static byte[] unbase32(String text) {
+	static byte[] unbase32(String text) {
 		ByteBuffer out = ByteBuffer.allocate(text.length() * 5 / 8);
 		int buffer = 0;
 		int bits = 0;

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAdminLogout, useAdminMe, useAuditStatus } from './api.ts'
 import { ToastProvider } from './components/Toast.tsx'
+import { TwoFactorSetupPage } from './pages/TwoFactorSetupPage.tsx'
 
 const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -79,6 +80,14 @@ export function AdminLayout() {
 
   if (isPending) return <div className="min-h-dvh bg-cream" />
   if (!admin) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  // 2FA wajib: panel admin baru terbuka setelah verifikasi 2 langkah aktif
+  if (admin.twoFactorSetupRequired) {
+    return (
+      <ToastProvider>
+        <TwoFactorSetupPage admin={admin} />
+      </ToastProvider>
+    )
+  }
 
   return (
     <ToastProvider>

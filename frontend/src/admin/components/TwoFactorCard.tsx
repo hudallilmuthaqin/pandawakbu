@@ -2,7 +2,7 @@ import { ShieldCheck, ShieldOff } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../lib/api.ts'
-import { useDisableTwoFactor, useEnableTwoFactor, useStartTwoFactor, type Admin, type TwoFactorSetup } from '../api.ts'
+import { useEnableTwoFactor, useStartTwoFactor, type Admin, type TwoFactorSetup } from '../api.ts'
 import { adminInput } from './styles.ts'
 import { errorMessage, useToast } from './toastContext.ts'
 import { Btn, Card, Field } from './ui.tsx'
@@ -10,8 +10,8 @@ import { Btn, Card, Field } from './ui.tsx'
 const onlyDigits = (v: string) => v.replace(/\D/g, '').slice(0, 6)
 
 /**
- * Verifikasi 2 langkah (TOTP): setelah aktif, login admin butuh kode 6 digit dari aplikasi authenticator
- * (Google Authenticator, Microsoft Authenticator, Authy, dll.) selain password.
+ * Verifikasi 2 langkah (TOTP), wajib untuk semua admin: login admin butuh kode 6 digit dari aplikasi authenticator
+ * (Google Authenticator, Microsoft Authenticator, Authy, dll.) selain password. Tidak bisa dinonaktifkan dari panel.
  */
 export function TwoFactorCard({ admin }: { admin: Admin }) {
   return (
@@ -26,12 +26,20 @@ export function TwoFactorCard({ admin }: { admin: Admin }) {
           <h2 className="font-bold text-ink">Verifikasi 2 Langkah</h2>
           <p className="text-sm text-ink/60">
             {admin.twoFactorEnabled
-              ? 'Aktif. Login admin membutuhkan password dan kode dari aplikasi authenticator.'
-              : 'Belum aktif. Aktifkan agar akun admin tetap aman walau password diketahui orang lain.'}
+              ? 'Aktif (wajib). Login admin membutuhkan password dan kode dari aplikasi authenticator.'
+              : 'Wajib diaktifkan sebelum memakai panel admin, agar akun tetap aman walau password diketahui orang lain.'}
           </p>
         </div>
       </div>
-      <div className="mt-5">{admin.twoFactorEnabled ? <DisableForm /> : <EnableFlow />}</div>
+      {admin.twoFactorEnabled ? (
+        <p className="mt-4 text-sm text-ink/60">
+          HP hilang atau aplikasi authenticator terhapus? Hubungi pengelola server untuk mereset verifikasi 2 langkah akun ini.
+        </p>
+      ) : (
+        <div className="mt-5">
+          <EnableFlow />
+        </div>
+      )}
     </Card>
   )
 }
@@ -113,67 +121,6 @@ function EnableFlow() {
             Batal
           </Btn>
         </div>
-      </div>
-    </form>
-  )
-}
-
-function DisableForm() {
-  const toast = useToast()
-  const disable = useDisableTwoFactor()
-  const [open, setOpen] = useState(false)
-  const [password, setPassword] = useState('')
-  const [code, setCode] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  if (!open) {
-    return (
-      <Btn variant="outline" onClick={() => setOpen(true)}>
-        Nonaktifkan
-      </Btn>
-    )
-  }
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const v: Record<string, string> = {}
-    if (!password) v.password = 'Password wajib diisi'
-    if (code.length !== 6) v.code = 'Masukkan kode 6 digit'
-    setErrors(v)
-    if (Object.keys(v).length) return
-    disable.mutate(
-      { password, code },
-      {
-        onSuccess: () => toast('Verifikasi 2 langkah dinonaktifkan'),
-        onError: (err) =>
-          setErrors(err instanceof ApiError && Object.keys(err.fieldErrors).length ? err.fieldErrors : { form: errorMessage(err) }),
-      },
-    )
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="max-w-sm space-y-4">
-      <Field label="Password" error={errors.password}>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className={adminInput} />
-      </Field>
-      <Field label="Kode verifikasi" error={errors.code}>
-        <input
-          value={code}
-          onChange={(e) => setCode(onlyDigits(e.target.value))}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="123456"
-          className={`${adminInput} tracking-[0.3em] placeholder:tracking-normal`}
-        />
-      </Field>
-      {errors.form ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors.form}</p> : null}
-      <div className="flex flex-wrap gap-2">
-        <Btn type="submit" variant="danger" loading={disable.isPending}>
-          Nonaktifkan
-        </Btn>
-        <Btn variant="ghost" onClick={() => setOpen(false)}>
-          Batal
-        </Btn>
       </div>
     </form>
   )
