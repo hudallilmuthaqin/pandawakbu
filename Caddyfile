@@ -69,14 +69,6 @@ admin.{$SITE_ADDRESS} {
 		Permissions-Policy "camera=(), geolocation=(self), microphone=(), payment=(), usb=()"
 		defer
 	}
-	import security_headers_common
-	import csp_app
-	header {
-		Referrer-Policy "strict-origin-when-cross-origin"
-		# Kamera: pindai QR absensi; lokasi: absensi berbasis lokasi
-		Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()"
-		defer
-	}
 	reverse_proxy frontend-admin:80
 }
 
