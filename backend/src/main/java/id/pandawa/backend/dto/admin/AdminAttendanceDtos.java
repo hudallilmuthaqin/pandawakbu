@@ -33,17 +33,19 @@ public final class AdminAttendanceDtos {
 
 	// ===== Pengaturan lokasi =====
 
-	public record Settings(Double latitude, Double longitude, int radius) {
+	public record Settings(Double latitude, Double longitude, int radius, int maxAccuracy) {
 
 		public static Settings from(ClubInfo c) {
-			return new Settings(c.getAttendanceLatitude(), c.getAttendanceLongitude(), c.getAttendanceRadius());
+			return new Settings(c.getAttendanceLatitude(), c.getAttendanceLongitude(), c.getAttendanceRadius(), c.getAttendanceMaxAccuracy());
 		}
 	}
 
 	public record SettingsRequest(
 			@NotNull(message = "Latitude wajib diisi") @DecimalMin(value = "-90", message = "Latitude -90 s.d. 90") @DecimalMax(value = "90", message = "Latitude -90 s.d. 90") Double latitude,
 			@NotNull(message = "Longitude wajib diisi") @DecimalMin(value = "-180", message = "Longitude -180 s.d. 180") @DecimalMax(value = "180", message = "Longitude -180 s.d. 180") Double longitude,
-			@Min(value = 1, message = "Radius minimal 1 meter") @Max(value = 5000, message = "Radius maksimal 5000 meter") int radius) {
+			@Min(value = 1, message = "Radius minimal 1 meter") @Max(value = 5000, message = "Radius maksimal 5000 meter") int radius,
+			/** null = tidak diubah */
+			@Min(value = 10, message = "Batas akurasi minimal 10 meter") @Max(value = 500, message = "Batas akurasi maksimal 500 meter") Integer maxAccuracy) {
 	}
 
 	// ===== Sesi =====

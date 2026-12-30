@@ -15,7 +15,7 @@ function parseCoordinates(text: string): [number, number] | null {
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null
 }
 
-/** Konfigurasi → tab "Lokasi Absensi": titik lapangan & radius absensi. */
+/** Konfigurasi → tab "Lokasi Absensi": titik lapangan, radius absensi & batas akurasi GPS. */
 export function AttendanceLocationSection() {
   const settings = useAttendanceSettings()
   if (settings.isError) return <Card className="p-6 text-center text-sm text-red-600">{errorMessage(settings.error, 'Gagal memuat pengaturan.')}</Card>
@@ -28,8 +28,9 @@ function LocationForm({ initial }: { initial: AttendanceSettings }) {
   const save = useSaveAttendanceSettings()
   const [coords, setCoords] = useState(initial.latitude !== null && initial.longitude !== null ? `${initial.latitude}, ${initial.longitude}` : '')
   const [radius, setRadius] = useState(String(initial.radius))
+  const [maxAccuracy, setMaxAccuracy] = useState(String(initial.maxAccuracy))
   const [locating, setLocating] = useState(false)
-  const [errors, setErrors] = useState<{ coords?: string; radius?: string }>({})
+  const [errors, setErrors] = useState<{ coords?: string; radius?: string; maxAccuracy?: string }>({})
   const parsed = parseCoordinates(coords)
 
   const useMyLocation = () => {
@@ -55,13 +56,15 @@ function LocationForm({ initial }: { initial: AttendanceSettings }) {
 
   const submit = () => {
     const r = Number(radius)
+    const acc = Number(maxAccuracy)
     const next: typeof errors = {}
     if (!parsed) next.coords = 'Format koordinat tidak dikenali (contoh: -6.200120, 106.798810)'
     if (!Number.isInteger(r) || r < 1 || r > 5000) next.radius = 'Radius 1 - 5000 meter'
+    if (!Number.isInteger(acc) || acc < 10 || acc > 500) next.maxAccuracy = 'Batas akurasi 10 - 500 meter'
     setErrors(next)
-    if (!parsed || next.radius) return
+    if (!parsed || next.radius || next.maxAccuracy) return
     save.mutate(
-      { latitude: parsed[0], longitude: parsed[1], radius: r },
+      { latitude: parsed[0], longitude: parsed[1], radius: r, maxAccuracy: acc },
       {
         onSuccess: () => toast('Lokasi absensi disimpan'),
         onError: (e) => {
@@ -104,9 +107,14 @@ function LocationForm({ initial }: { initial: AttendanceSettings }) {
             ) : null}
           </div>
         </div>
+        <div className="space-y-4">
         <Field label="Radius absensi (meter)" error={errors.radius} hint="Naikkan bila banyak member di lapangan tertolak karena GPS meleset">
           <input type="number" min={1} max={5000} value={radius} onChange={(e) => setRadius(e.target.value)} aria-invalid={!!errors.radius} className={adminInput} />
         </Field>
+        <Field label="Batas akurasi GPS (meter)" error={errors.maxAccuracy} hint="Bawaan 100. Lebih kecil = lebih ketat, tapi member di dalam gedung bisa tertolak">
+          <input type="number" min={10} max={500} value={maxAccuracy} onChange={(e) => setMaxAccuracy(e.target.value)} aria-invalid={!!errors.maxAccuracy} className={adminInput} />
+        </Field>
+        </div>
       </div>
 
       <div className="flex justify-end">

@@ -114,7 +114,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
     }
     save.mutate(input, {
       onSuccess: (saved) => {
-        toast(s ? 'Sesi disimpan' : saved.session.status === 'OPEN' ? 'Sesi dibuat dan langsung dibuka' : 'Sesi dibuat')
+        toast(s ? 'Sesi disimpan' : saved.session.status === 'OPEN' ? 'Sesi dibuat dan langsung dibuka' : saved.session.status === 'CLOSED' ? 'Sesi lampau dibuat. Catat kehadirannya secara manual.' : 'Sesi dibuat')
         navigate(`/admin/absensi/${saved.session.id}`)
       },
       onError: (e) => {
@@ -140,7 +140,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
             <input {...register('title')} placeholder="Latihan Rutin Kamis" aria-invalid={!!errors.title} className={adminInput} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tanggal" error={errors.sessionDate?.message}>
+            <Field label="Tanggal" error={errors.sessionDate?.message} hint="Tanggal lampau: kehadiran dicatat manual, yang tidak dicatat dihitung tidak hadir">
               <input type="date" {...register('sessionDate')} aria-invalid={!!errors.sessionDate} className={adminInput} />
             </Field>
             <Field label="Jam buka (WIB)" error={errors.openTime?.message} hint="Sesi terbuka otomatis pada jam ini">

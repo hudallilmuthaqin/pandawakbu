@@ -55,6 +55,13 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   return res.json() as Promise<T>
 }
 
-export function postJson<T>(path: string, body: unknown): Promise<T> {
-  return apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body) })
+/** timeoutMs: batalkan bila server tidak menjawab selama itu (tanpa nilai = menunggu terus). */
+export async function postJson<T>(path: string, body: unknown, timeoutMs?: number): Promise<T> {
+  const controller = new AbortController()
+  const timer = timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await apiFetch<T>(path, { method: 'POST', body: JSON.stringify(body), signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
 }

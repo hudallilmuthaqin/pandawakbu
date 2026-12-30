@@ -124,14 +124,14 @@ public class NotificationService {
 		return send(NotificationType.EVENT_START, participants, eventVars(event), "/event/" + event.getId(), "EVENT_START:" + event.getId());
 	}
 
-	/** Sesi absensi dibuka: ke semua member aktif, sekali saja per sesi. */
+	/** Sesi absensi dibuka: ke semua member aktif, sekali per jam buka (sesi yang ditunda dinotifikasikan lagi). */
 	public int attendanceOpened(AttendanceSession session) {
 		Map<String, String> vars = Map.of(
 				"sesi", session.getTitle(),
 				"tanggal", session.getSessionDate().format(FULL_DATE),
 				"jam", session.getOpenTime().toString());
 		return send(NotificationType.ATTENDANCE_OPEN, memberRepository.findByStatusIn(List.of(MemberStatus.ACTIVE)), vars,
-				"/absensi", "ATTENDANCE_OPEN:" + session.getId());
+				"/absensi", "ATTENDANCE_OPEN:" + session.getId() + ":" + session.getOpenAt().getEpochSecond());
 	}
 
 	/**

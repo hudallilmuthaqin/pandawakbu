@@ -105,7 +105,7 @@ export function ScheduleTab() {
         <p className="min-w-0 flex-1">
           Di hari yang dipilih, sistem membuat sesi latihan pada <b>jam publish</b> (tampil &quot;Belum dibuka&quot;) lalu <b>membukanya otomatis</b> pada jam buka. Sesi
           ditutup otomatis pada jam tutup atau paling lambat <b>23:59</b>. Lewat 00:00 absen lewat aplikasi ditutup; yang terlambat dicatat manual
-          oleh pengurus / admin. Kalau di hari itu sudah ada sesi lain dengan kategori yang sama, jadwal dilewati.
+          oleh pengurus / admin. Kalau di hari itu sudah ada sesi lain dengan kategori dan jam yang sama, jadwal dilewati.
         </p>
         <Btn icon={<Plus className="size-4" />} onClick={() => setDraft(emptyDraft)}>
           Tambah Jadwal

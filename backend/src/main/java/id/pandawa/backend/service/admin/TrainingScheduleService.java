@@ -16,6 +16,7 @@ import id.pandawa.backend.dto.admin.AdminAttendanceDtos.ScheduleResponse;
 import id.pandawa.backend.dto.admin.AdminAttendanceDtos.SessionRequest;
 import id.pandawa.backend.exception.FieldValidationException;
 import id.pandawa.backend.exception.ResourceNotFoundException;
+import id.pandawa.backend.model.AttendanceSession;
 import id.pandawa.backend.model.TrainingSchedule;
 import id.pandawa.backend.repository.AttendanceSessionRepository;
 import id.pandawa.backend.repository.TrainingScheduleRepository;
@@ -64,7 +65,7 @@ public class TrainingScheduleService {
 	/**
 	 * Dipanggil penjadwal tiap 30 detik: untuk jadwal aktif yang berlaku hari ini dan belum diproses, buat sesinya
 	 * (dibuka otomatis saat jam buka; langsung dibuka bila jam bukanya sudah lewat). Kalau hari ini sudah ada sesi
-	 * lain yang belum diakhiri, jadwal dilewati. Tiap jadwal hanya diproses sekali per hari, jadi sesi yang dihapus
+	 * lain di jam yang sama (lihat blocks), jadwal dilewati. Tiap jadwal hanya diproses sekali per hari, jadi sesi yang dihapus
 	 * admin tidak dibuat ulang.
 	 */
 	// Tanpa transaksi luar: kegagalan membuat satu sesi (mis. lokasi belum diatur) tidak membatalkan
@@ -80,8 +81,8 @@ public class TrainingScheduleService {
 			if (s.getPublishTime() != null && now.isBefore(s.getPublishTime())) continue;
 			s.setLastGeneratedOn(today);
 			scheduleRepository.save(s);
-			if (sessionRepository.existsBySessionDateAndCategoryAndEndedAtIsNull(today, s.getCategory())) {
-				log.info("Jadwal '{}' dilewati: sudah ada sesi {} hari ini", s.getTitle(), s.getCategory());
+			if (sessionRepository.findBySessionDateAndCategoryAndEndedAtIsNull(today, s.getCategory()).stream().anyMatch(x -> blocks(x, s))) {
+				log.info("Jadwal '{}' dilewati: sudah ada sesi {} di jam yang sama hari ini", s.getTitle(), s.getCategory());
 				continue;
 			}
 			try {
@@ -94,6 +95,17 @@ public class TrainingScheduleService {
 			}
 		}
 		return created;
+	}
+
+	/**
+	 * Sesi yang sudah ada menggantikan jadwal ini? Sesi dari jadwal lain hanya bila jam bukanya sama (jadwal pagi &
+	 * malam sama-sama dibuat); sesi buatan admin / pengurus bila waktunya beririsan (tanpa jam tutup = sampai 23:59).
+	 */
+	static boolean blocks(AttendanceSession existing, TrainingSchedule s) {
+		if (CREATOR.equals(existing.getCreatedBy())) return existing.getOpenTime().equals(s.getOpenTime());
+		LocalTime existingEnd = existing.getCloseTime() == null ? LocalTime.MAX : existing.getCloseTime();
+		LocalTime end = s.getCloseTime() == null ? LocalTime.MAX : s.getCloseTime();
+		return existing.getOpenTime().isBefore(end) && s.getOpenTime().isBefore(existingEnd);
 	}
 
 	private void apply(TrainingSchedule s, ScheduleRequest request) {

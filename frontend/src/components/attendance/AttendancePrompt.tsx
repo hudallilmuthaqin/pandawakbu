@@ -4,16 +4,17 @@ import { useLocation } from 'react-router'
 import { ApiError } from '../../lib/api.ts'
 import { readLocation, useAttendance, useCheckIn, type CheckInResult, type OpenSession } from '../../lib/attendance.ts'
 import { formatLongDate } from '../../lib/format.ts'
-import { useDistanceTo } from '../../lib/geofence.ts'
+import { useDistanceTo, useLocationPermission } from '../../lib/geofence.ts'
 import { useNow } from '../../lib/useNow.ts'
 
-const DISMISSED_KEY = 'pandawa:absen-ditutup'
+/** Per member: satu HP bisa dipakai bergantian. */
+const dismissedKey = (memberId: number) => `pandawa:absen-ditutup:${memberId}`
 const dateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' })
 const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 
-function readDismissed(): number[] {
+function readDismissed(memberId: number): number[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? '[]')
+    const value: unknown = JSON.parse(localStorage.getItem(dismissedKey(memberId)) ?? '[]')
     return Array.isArray(value) ? value.filter((id) => typeof id === 'number') : []
   } catch {
     return []
@@ -24,11 +25,13 @@ function readDismissed(): number[] {
  * Ajakan absen satu layar penuh: muncul sendiri saat aplikasi terbuka, ada sesi yang dibuka, member belum absen,
  * dan HP berada dalam radius lapangan. Kalau ditutup, tidak muncul lagi untuk sesi itu (absen tetap bisa dari menu Absensi).
  */
-export function AttendancePrompt() {
+export function AttendancePrompt({ memberId }: { memberId: number }) {
   const { data } = useAttendance()
   const checkIn = useCheckIn()
-  const fromQr = new URLSearchParams(useLocation().search).has('qr')
-  const [dismissed, setDismissed] = useState(readDismissed)
+  // Halaman Absensi punya tombol absen & scan QR sendiri: ajakan di sana bisa menimpa absen yang sedang diproses
+  const onAttendancePage = useLocation().pathname === '/absensi'
+  const { permission, request } = useLocationPermission()
+  const [dismissed, setDismissed] = useState(() => readDismissed(memberId))
   const [active, setActive] = useState<OpenSession | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,14 +40,15 @@ export function AttendancePrompt() {
   // Server menolak absen setelah hari sesi lewat, jadi sesi seperti itu tidak ditawarkan
   const today = dateFormatter.format(useNow(60_000))
   const candidate = data?.openSessions.find((s) => !s.myAttendance && s.sessionDate >= today && !dismissed.includes(s.id)) ?? null
-  const distance = useDistanceTo(candidate && data ? data.latitude : null, candidate && data ? data.longitude : null)
+  const watching = !!candidate && permission === 'granted' && !onAttendancePage
+  const distance = useDistanceTo(watching && data ? data.latitude : null, watching && data ? data.longitude : null, data?.maxAccuracy ?? 100)
   const inside = !!data && distance !== null && distance <= data.radius
 
   // Ikut tertutup bila sesinya ditutup pengurus atau member sudah tercatat hadir lewat cara lain
   const visible = active !== null && (busy || result !== null || candidate?.id === active.id)
 
   useEffect(() => {
-    if (visible || !inside || !candidate || fromQr) return
+    if (visible || !inside || !candidate || onAttendancePage) return
     const open = () => {
       // Jangan menimpa dialog lain yang sedang dipakai (mis. kamera scan QR); dicoba lagi setelah dialognya ditutup
       if (document.querySelector('[aria-modal="true"]')) return
@@ -55,20 +59,27 @@ export function AttendancePrompt() {
     open()
     const timer = setInterval(open, 1500)
     return () => clearInterval(timer)
-  }, [visible, inside, candidate, fromQr])
+  }, [visible, inside, candidate, onAttendancePage])
 
-  if (!visible) return null
+  const dismiss = (sessionId: number) => {
+    const next = [...dismissed, sessionId].slice(-20)
+    setDismissed(next)
+    try {
+      localStorage.setItem(dismissedKey(memberId), JSON.stringify(next))
+    } catch {
+      // abaikan: tetap tertutup selama aplikasi terbuka
+    }
+  }
+
+  if (!visible) {
+    // Izin lokasi hanya diminta setelah member mengetuk tombol, bukan otomatis saat aplikasi dibuka
+    return candidate && data?.locationSet && permission === 'prompt' && !onAttendancePage ? (
+      <LocationInvite title={candidate.title} onAllow={request} onClose={() => dismiss(candidate.id)} />
+    ) : null
+  }
 
   const close = () => {
-    if (!result) {
-      const next = [...dismissed, active.id].slice(-20)
-      setDismissed(next)
-      try {
-        localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
-      } catch {
-        // abaikan: tetap tertutup selama aplikasi terbuka
-      }
-    }
+    if (!result) dismiss(active.id)
     setActive(null)
   }
 
@@ -86,6 +97,30 @@ export function AttendancePrompt() {
   }
 
   return <RadarScreen session={active} distance={distance} busy={busy} error={error} result={result} onSubmit={() => void submit()} onClose={close} />
+}
+
+/** Kartu kecil di atas menu bawah untuk member yang belum memberi izin lokasi. */
+function LocationInvite({ title, onAllow, onClose }: { title: string; onAllow: () => void; onClose: () => void }) {
+  return (
+    <section
+      aria-label="Aktifkan lokasi untuk absen"
+      className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 px-4"
+    >
+      <div className="flex w-full items-center gap-3 rounded-2xl bg-ink p-3 text-white shadow-[0_8px_20px_rgba(15,13,10,0.25)]">
+        <MapPin className="size-6 shrink-0 text-gold-300" aria-hidden />
+        <p className="min-w-0 flex-1 text-sm">
+          <span className="block truncate font-bold">{title} dibuka</span>
+          <span className="block text-xs text-white/75">Aktifkan lokasi agar bisa absen saat tiba di lapangan</span>
+        </p>
+        <button type="button" onClick={onAllow} className="bg-gold-gradient h-10 shrink-0 rounded-full px-3 text-xs font-bold text-ink">
+          Aktifkan lokasi
+        </button>
+        <button type="button" onClick={onClose} aria-label="Nanti saja" className="flex size-8 shrink-0 items-center justify-center rounded-full text-white/60">
+          <X className="size-4" />
+        </button>
+      </div>
+    </section>
+  )
 }
 
 function RadarScreen({

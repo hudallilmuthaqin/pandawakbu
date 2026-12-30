@@ -54,7 +54,7 @@ public final class AttendanceDtos {
 	 * latitude/longitude = titik lapangan; HP member menghitung jaraknya sendiri untuk memunculkan ajakan absen,
 	 * jadi lokasi member baru dikirim saat ia menekan tombol Absen (dan tetap divalidasi server).
 	 */
-	public record Overview(List<OpenSession> openSessions, boolean locationSet, Double latitude, Double longitude, int radius, int monthAttended,
+	public record Overview(List<OpenSession> openSessions, boolean locationSet, Double latitude, Double longitude, int radius, int maxAccuracy, int monthAttended,
 			int monthSessions, long totalAttended, List<HistoryItem> history, TodayMatches todayMatches,
 			/** Sesi latihan & drilling yang akan datang (sudah dipublish, belum dibuka); terdekat dulu. */
 			List<UpcomingSession> upcomingSessions) {
