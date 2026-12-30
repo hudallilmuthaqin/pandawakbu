@@ -1,0 +1,64 @@
+# Pintu masuk HTTPS produksi. Caddy mengambil & memperpanjang sertifikat Let's Encrypt otomatis,
+# lalu meneruskan semua request ke Nginx (frontend) yang menyajikan SPA dan mem-proxy /api.
+#   SITE_ADDRESS   = domain utama (mis. pbpandawakbu.com)
+#   LEGACY_ADDRESS = alamat IP server lama; dialihkan ke domain agar tautan / aplikasi lama tetap jalan
+{
+	# Browser tidak mengirim SNI saat membuka https://IP; tanpa ini Caddy tidak tahu sertifikat mana yang dipakai
+	default_sni {$LEGACY_ADDRESS}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# Panel admin pindah ke subdomain admin.
+	@admin path /admin /admin/*
+	redir @admin https://admin.{$SITE_ADDRESS}{uri} permanent
+
+	reverse_proxy frontend-user:80
+}
+
+# Panel admin: container terpisah dari aplikasi member
+admin.{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy frontend-admin:80
+}
+
+# www.domain -> domain utama
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
+
+# https://IP lama -> domain utama. Sertifikat untuk alamat IP hanya tersedia lewat profil "shortlived"
+# (berlaku ~6 hari, diperpanjang otomatis).
+{$LEGACY_ADDRESS} {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+
+	# Pembersih aplikasi lama: browser yang dulu memasang aplikasi (PWA) di alamat IP memakai salinan tersimpan
+	# dan tidak pernah meminta halaman ke server, jadi pengalihan di bawah tidak pernah terjadi (layar kosong).
+	# Saat browser memeriksa pembaruan /sw.js, ia mendapat service worker ini: hapus cache, copot diri sendiri,
+	# lalu muat ulang tab -> request sampai ke server -> dialihkan ke domain baru.
+	handle /sw.js {
+		header Content-Type "application/javascript; charset=utf-8"
+		header Cache-Control "no-store"
+		respond <<JS
+			self.addEventListener('install', () => self.skipWaiting());
+			self.addEventListener('activate', (event) => {
+			  event.waitUntil((async () => {
+			    const keys = await caches.keys();
+			    await Promise.all(keys.map((k) => caches.delete(k)));
+			    await self.registration.unregister();
+			    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			    tabs.forEach((tab) => tab.navigate(tab.url));
+			  })());
+			});
+			JS 200
+	}
+
+	handle {
+		redir https://{$SITE_ADDRESS}{uri} permanent
+	}
+}

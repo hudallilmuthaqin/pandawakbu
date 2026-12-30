@@ -1,0 +1,97 @@
+# Lingkungan PRODUKSI PB. Pandawa (server VPS). Rahasia diambil dari file .env di server (lihat .env.example).
+#   docker compose -f compose.prod.yaml up -d --build
+#   docker compose -f compose.prod.yaml logs -f backend
+# Hanya Caddy (HTTPS) yang terbuka ke internet; frontend & backend hanya bisa dijangkau di jaringan Docker,
+# postgres juga di 127.0.0.1:5432 server (akses DB lewat tunnel SSH).
+name: pandawa-digital
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pandawa}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      TZ: Asia/Jakarta
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    # Hanya localhost server (bukan internet): untuk DBeaver lewat tunnel SSH.
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ""
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-pandawa}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di file .env (openssl rand -base64 48)}
+      # Situs diakses lewat HTTPS (Caddy), jadi cookie login hanya dikirim lewat koneksi aman
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      # Browser memanggil /api lewat Nginx di origin yang sama, jadi CORS praktis tidak dipakai
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost}
+      UPLOAD_DIR: /app/uploads
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      # Hanya dipakai untuk membuat admin pertama saat database masih kosong
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Batasi heap JVM agar muat di VPS 2 GB bersama postgres & nginx
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    volumes:
+      # foto profil member tetap ada walau container dibuat ulang
+      - backend-uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Aplikasi member (domain utama, PWA)
+  frontend-user:
+    build:
+      context: ./frontend
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # Panel admin (subdomain admin.<domain>); backend tetap satu, dipakai bersama
+  frontend-admin:
+    build:
+      context: ./frontend
+      target: prod-admin
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # HTTPS (Let's Encrypt) di depan Nginx; http:// otomatis dialihkan ke https://
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?isi SITE_ADDRESS di file .env (domain utama, mis. pbpandawakbu.com)}
+      # IP server lama; request ke https://IP dialihkan ke domain utama
+      LEGACY_ADDRESS: ${LEGACY_ADDRESS:?isi LEGACY_ADDRESS di file .env (IP server)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # sertifikat & akun ACME disimpan agar tidak minta ulang setiap restart
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend-user
+      - frontend-admin
+
+volumes:
+  caddy-data:
+  caddy-config:
+  postgres-data:
+  backend-uploads:

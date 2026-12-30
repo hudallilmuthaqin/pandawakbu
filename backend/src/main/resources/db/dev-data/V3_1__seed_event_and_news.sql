@@ -1,0 +1,37 @@
+-- Data contoh event & informasi (hanya profil dev). Gambar ada di frontend/public/images.
+INSERT INTO event (title, category, start_date, end_date, location, competition_types, image_url, description) VALUES
+    ('PB Pandawa Badminton Championship 2026', 'Turnamen', '2026-12-12', '2026-12-14', 'GOR Kota Bambu Utara',
+     'Tunggal, Ganda, Campuran', '/images/events/championship-2026.svg',
+     'Ajang bergengsi untuk mencari bibit unggul bulutangkis di Kota Bambu Utara.'),
+    ('Latihan Bersama & Tes Fisik Anggota', 'Latihan', '2026-11-15', '2026-11-15', 'GOR Kota Bambu Utara',
+     'Semua kategori', '/images/events/latihan-bersama.svg',
+     'Latihan gabungan seluruh anggota sekaligus tes kebugaran fisik berkala.'),
+    ('Coaching Clinic Bersama Pelatih Nasional', 'Coaching Clinic', '2026-11-22', '2026-11-22', 'GOR Kota Bambu Utara',
+     'Atlet & Pelatih', '/images/events/coaching-clinic.svg',
+     'Belajar teknik dasar hingga strategi pertandingan langsung dari pelatih nasional.'),
+    ('Fun Match Antar Anggota PB Pandawa', 'Fun Match', '2026-11-29', '2026-11-29', 'Lapangan PB Pandawa',
+     'Ganda Bebas', '/images/events/fun-match.svg',
+     'Pertandingan persahabatan antar anggota untuk mempererat kekeluargaan.'),
+    ('Seleksi Atlet Muda PB Pandawa 2027', 'Seleksi', '2026-12-05', '2026-12-06', 'GOR Kota Bambu Utara',
+     'U-13, U-15, U-17', '/images/events/seleksi-atlet.svg',
+     'Seleksi terbuka atlet muda untuk program pembinaan prestasi tahun 2027.'),
+    ('Turnamen Ganda Campuran Piala Kelurahan', 'Turnamen', '2027-01-09', '2027-01-10', 'GOR Kelurahan Kota Bambu Utara',
+     'Ganda Campuran', '/images/events/ganda-campuran.svg',
+     'Turnamen ganda campuran tingkat kelurahan memperebutkan Piala Lurah.');
+
+INSERT INTO news (title, summary, image_url, published_at) VALUES
+    ('Jadwal Pertandingan Turnamen PB Pandawa 2026',
+     'Jadwal lengkap babak penyisihan hingga final Championship 2026 sudah dirilis.',
+     '/images/news/jadwal-turnamen.svg', '2026-10-10 09:00:00+07'),
+    ('Pendaftaran Championship 2026 Resmi Dibuka',
+     'Daftarkan diri Anda sebelum 30 November 2026. Kuota peserta terbatas.',
+     '/images/news/pendaftaran-dibuka.svg', '2026-10-28 08:00:00+07'),
+    ('Andi Pratama Raih Juara 1 Tunggal Putra Tingkat Kota',
+     'Atlet PB Pandawa kembali mengharumkan nama klub di kejuaraan tingkat kota.',
+     '/images/news/juara-tunggal-putra.svg', '2026-10-20 15:30:00+07'),
+    ('Jadwal Latihan Rutin Bulan November 2026',
+     'Latihan rutin digelar setiap Selasa, Kamis, dan Sabtu mulai pukul 16.00 WIB.',
+     '/images/news/jadwal-latihan.svg', '2026-10-30 10:00:00+07'),
+    ('Informasi Iuran Anggota Periode 2026/2027',
+     'Besaran dan tata cara pembayaran iuran anggota untuk periode baru.',
+     '/images/news/iuran-anggota.svg', '2026-10-15 11:00:00+07');

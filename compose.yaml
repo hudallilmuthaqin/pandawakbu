@@ -1,0 +1,71 @@
+# Lingkungan PB. Pandawa. Semua rahasia (password DB, JWT_SECRET, dll.) diambil dari file .env (lihat .env.example).
+#   docker compose up -d --build  -> frontend (http://localhost:5173), backend (http://localhost:8080), postgres (localhost:5433)
+#   docker compose logs -f frontend
+name: pandawa-digital
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pandawa}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+    ports:
+      # 5433 di laptop karena 5432 sudah dipakai PostgreSQL 18 bawaan macOS.
+      # 127.0.0.1: database hanya bisa diakses dari laptop ini, bukan dari jaringan WiFi.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-http://backend:8080}
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      # node_modules milik container (Linux), jangan tertimpa milik macOS
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # Kosong = profil produksi. Profil "dev" (data contoh, log SQL) hanya diaktifkan lewat .env di laptop.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-pandawa}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di file .env (openssl rand -base64 48)}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      # HP di WiFi yang sama membuka http://IP-LAPTOP:5173; request /api lewat proxy Vite, jadi tidak perlu CORS
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      UPLOAD_DIR: /app/uploads
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      # Hanya dipakai untuk membuat admin pertama saat database masih kosong
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      # Hanya dari laptop ini; HP & perangkat lain lewat proxy frontend (port 5173)
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # foto profil member tetap ada walau container dibuat ulang
+      - backend-uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  backend-uploads:
