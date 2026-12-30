@@ -118,7 +118,7 @@ public class AdminAuthService {
 	/**
 	 * Langkah 2: kode dari aplikasi cocok -> verifikasi 2 langkah aktif. Sesi lain milik admin ini (yang dibuat
 	 * hanya dengan password) diakhiri; perangkat ini mendapat sesi baru berakses penuh (lihat AdminAuthController).
-	 * Verifikasi 2 langkah wajib, jadi tidak ada endpoint untuk menonaktifkannya (reset: lihat README).
+	 * Verifikasi 2 langkah wajib, jadi tidak ada endpoint untuk menonaktifkannya (reset hanya oleh pengelola server).
 	 */
 	@Transactional
 	public AdminUser confirmTwoFactor(Long adminId, String code) {
