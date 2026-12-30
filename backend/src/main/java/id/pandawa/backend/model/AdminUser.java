@@ -43,12 +43,15 @@ public class AdminUser {
 	@Column(name = "audit_unlocked_until")
 	private java.time.Instant auditUnlockedUntil;
 
-	/** Kunci TOTP (Base32) kalau verifikasi 2 langkah aktif. */
-	@Column(name = "totp_secret", length = 64)
+	/**
+	 * Kunci TOTP kalau verifikasi 2 langkah aktif, terenkripsi AES-GCM (lihat SecretCipher); jangan dibaca langsung,
+	 * pakai AdminAuthService. Wajib terisi untuk memakai panel admin (2FA wajib).
+	 */
+	@Column(name = "totp_secret", length = 255)
 	private String totpSecret;
 
-	/** Kunci TOTP yang sedang disiapkan, belum dikonfirmasi dengan kode dari aplikasi authenticator. */
-	@Column(name = "totp_pending_secret", length = 64)
+	/** Kunci TOTP yang sedang disiapkan (terenkripsi), belum dikonfirmasi dengan kode dari aplikasi authenticator. */
+	@Column(name = "totp_pending_secret", length = 255)
 	private String totpPendingSecret;
 
 	/** Langkah waktu (30 detik) kode TOTP terakhir yang dipakai, agar kode yang sama tidak bisa dipakai ulang. */

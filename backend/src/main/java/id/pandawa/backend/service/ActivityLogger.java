@@ -1,5 +1,15 @@
 package id.pandawa.backend.service;
 
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -18,19 +28,57 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Pencatat jejak aktivitas member (menu Audit). Disimpan di transaksi sendiri agar tetap tercatat walau aksi
  * utamanya gagal (mis. salah password), dan kegagalan mencatat tidak pernah menggagalkan aksi utama.
+ * <p>
+ * Penyimpanan dilakukan oleh antrean latar belakang (satu thread), bukan di thread request: satu request tidak pernah
+ * memakai dua koneksi database sekaligus, dan penyimpanan jejak paling banyak memakai SATU koneksi pool berapa pun
+ * ramainya request. Antrean dibatasi (bawaan 2000 catatan) agar memori aman di VPS 2 GB; bila penuh, catatan ditulis
+ * ke log aplikasi dan request tetap jalan. Saat aplikasi berhenti, sisa antrean diselesaikan dulu (maks. 20 detik).
+ * <p>
+ * Dulu catatan disimpan di afterCompletion saat koneksi transaksi utama belum dikembalikan ke pool; saat ramai (puncak
+ * absensi) 10 request bisa memegang ke-10 koneksi sambil menunggu koneksi kedua, pool macet 30 detik dan request lain
+ * gagal (PP-16).
  */
 @Component
 @Slf4j
-public class ActivityLogger {
+public class ActivityLogger implements DisposableBean {
 
 	private final MemberActivityRepository repository;
 	/** Transaksi baru untuk setiap catatan: aman dipanggil dari transaksi read-only, dan tidak ikut batal. */
 	private final TransactionTemplate newTx;
+	/** Antrean penyimpanan; sengaja bukan bean Executor agar tidak menggantikan task executor bawaan Spring Boot. */
+	private final Executor executor;
 
-	public ActivityLogger(MemberActivityRepository repository, PlatformTransactionManager transactionManager) {
+	@Autowired
+	public ActivityLogger(MemberActivityRepository repository, PlatformTransactionManager transactionManager,
+			@Value("${app.activity-log.queue-capacity:2000}") int queueCapacity) {
+		this(repository, transactionManager, newQueue(queueCapacity));
+	}
+
+	/** Untuk test: executor bisa diganti (mis. langsung jalan di thread pemanggil). */
+	ActivityLogger(MemberActivityRepository repository, PlatformTransactionManager transactionManager, Executor executor) {
 		this.repository = repository;
 		this.newTx = new TransactionTemplate(transactionManager);
 		this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+		this.executor = executor;
+	}
+
+	private static ExecutorService newQueue(int capacity) {
+		return new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(capacity), r -> {
+			Thread t = new Thread(r, "activity-log");
+			t.setDaemon(true);
+			return t;
+		}, new ThreadPoolExecutor.AbortPolicy());
+	}
+
+	/** Selesaikan sisa antrean sebelum aplikasi berhenti (dipanggil sebelum pool koneksi ditutup). */
+	@Override
+	public void destroy() throws InterruptedException {
+		if (executor instanceof ExecutorService queue) {
+			queue.shutdown();
+			if (!queue.awaitTermination(20, TimeUnit.SECONDS)) {
+				log.warn("Sisa antrean jejak aktivitas tidak sempat tersimpan: {} catatan", queue.shutdownNow().size());
+			}
+		}
 	}
 
 	public void log(Long memberId, ActivityCategory category, String title, String detail) {
@@ -56,6 +104,7 @@ public class ActivityLogger {
 	 * deadlock: transaksi utama mengunci baris member (mis. ubah profil), lalu insert jejak di transaksi lain menunggu
 	 * kunci baris yang sama (foreign key) - keduanya saling menunggu selamanya dan koneksi database habis.
 	 * Aktivitas biasa hanya dicatat bila transaksinya berhasil; percobaan gagal tetap dicatat walau dibatalkan.
+	 * Data catatan (termasuk IP & perangkat dari request) disiapkan di thread request, penyimpanannya di antrean.
 	 */
 	private void save(Long memberId, ActivityCategory category, String title, String detail, boolean failed) {
 		if (memberId == null) return;
@@ -70,11 +119,21 @@ public class ActivityLogger {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
 				@Override
 				public void afterCompletion(int status) {
-					if (failed || status == STATUS_COMMITTED) insert(a);
+					if (failed || status == STATUS_COMMITTED) enqueue(a);
 				}
 			});
 		} else {
-			insert(a);
+			enqueue(a);
+		}
+	}
+
+	private void enqueue(MemberActivity a) {
+		try {
+			executor.execute(() -> insert(a));
+		} catch (RejectedExecutionException e) {
+			// Antrean penuh (database sangat lambat / mati): jangan menahan request; jejak ditulis ke log aplikasi
+			log.warn("Antrean jejak aktivitas penuh, tidak tersimpan: member={} kategori={} judul={} gagal={}",
+					a.getMemberId(), a.getCategory(), a.getTitle(), a.isFailed());
 		}
 	}
 

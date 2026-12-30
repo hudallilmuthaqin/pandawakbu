@@ -221,8 +221,9 @@ public class NotificationService {
 				})
 				.toList();
 		notificationRepository.saveAll(batch);
-		// Juga tampil di layar HP bagi member yang mengizinkan notifikasi
-		pushService.sendAfterCommit(batch.stream()
+		// Juga tampil di layar HP bagi member yang mengizinkan notifikasi: dicatat di outbox dalam transaksi ini,
+		// dikirim oleh PushOutboxWorker setelah commit (tidak hilang saat restart)
+		pushService.enqueue(batch.stream()
 				.map(n -> new PushMessage(n.getMemberId(), n.getTitle(), n.getBody(), n.getLink(), n.getType().name()))
 				.toList());
 		return batch.size();

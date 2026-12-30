@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import id.pandawa.backend.model.AdminUser;
 import id.pandawa.backend.model.MemberStatus;
 import id.pandawa.backend.repository.AdminUserRepository;
 import id.pandawa.backend.repository.MemberRepository;
@@ -36,16 +37,23 @@ public class AccountTokenConverter implements Converter<Jwt, AbstractAuthenticat
 		Long id = parseId(jwt.getSubject());
 		Integer version = versionOf(jwt);
 		String role = TokenService.ROLE_ADMIN.equals(jwt.getClaimAsString(TokenService.ROLE_CLAIM))
-				? adminRole(id, version)
+				? adminRole(id, version, Boolean.TRUE.equals(jwt.getClaimAsBoolean(TokenService.MFA_CLAIM)))
 				: memberRole(id, version);
 		return new JwtAuthenticationToken(jwt, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
 	}
 
-	private String adminRole(Long id, Integer version) {
-		return adminUserRepository.findById(id)
+	/**
+	 * 2FA wajib untuk admin: akses penuh (ADMIN) hanya untuk admin yang 2FA-nya aktif dan sesinya dibuat setelah
+	 * kode TOTP terverifikasi (claim mfa). Admin tanpa 2FA hanya mendapat ADMIN_SETUP (menyiapkan 2FA).
+	 * Token tanpa claim mfa milik admin yang 2FA-nya aktif (mis. token lama sebelum aturan ini) ditolak -> login ulang.
+	 */
+	private String adminRole(Long id, Integer version, boolean mfa) {
+		AdminUser admin = adminUserRepository.findById(id)
 				.filter(a -> version != null && a.getTokenVersion() == version)
-				.map(a -> TokenService.ROLE_ADMIN)
 				.orElseThrow(() -> new InvalidBearerTokenException(INVALID));
+		if (admin.getTotpSecret() == null) return TokenService.ROLE_ADMIN_SETUP;
+		if (!mfa) throw new InvalidBearerTokenException(INVALID);
+		return TokenService.ROLE_ADMIN;
 	}
 
 	private String memberRole(Long id, Integer version) {

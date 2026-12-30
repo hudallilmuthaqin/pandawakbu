@@ -1,0 +1,49 @@
+
+
+  █ THRESHOLDS 
+
+    checkin_ok
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:check-in}
+    ✓ 'p(95)<2000' p(95)=16.2ms
+
+    server_errors
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 482     4.016284/s
+    checks_succeeded...: 100.00% 482 out of 482
+    checks_failed......: 0.00%   0 out of 482
+
+    ✓ overview 200
+    ✓ check-in 200 + duplikat 422
+    ✓ check-in 200
+
+    CUSTOM
+    checkin_latency................: avg=8.33ms  med=7.2ms   p(90)=13.39ms p(95)=16.2ms  p(99)=21.23ms max=33.48ms
+    checkin_ok.....................: 100.00% 241 out of 241
+    duplicate_ok...................: 100.00% 41 out of 41
+    server_errors..................: 0       0/s
+
+    HTTP
+    http_req_duration..............: avg=8.57ms  med=7.29ms  p(90)=13.94ms p(95)=16.55ms p(99)=21.36ms max=33.48ms
+      { expected_response:true }...: avg=8.57ms  med=7.29ms  p(90)=13.94ms p(95)=16.55ms p(99)=21.36ms max=33.48ms
+      { name:check-in }............: avg=8.33ms  med=7.2ms   p(90)=13.39ms p(95)=16.2ms  p(99)=21.23ms max=33.48ms
+    http_req_failed................: 0.00%   0 out of 523
+    http_reqs......................: 523     4.357919/s
+
+    EXECUTION
+    iteration_duration.............: avg=17.74ms med=15.52ms p(90)=26.2ms  p(95)=30.01ms p(99)=43.17ms max=49.58ms
+    iterations.....................: 241     2.008142/s
+    vus............................: 0       min=0          max=0 
+    vus_max........................: 50      min=50         max=50
+
+    NETWORK
+    data_received..................: 342 kB  2.8 kB/s
+    data_sent......................: 222 kB  1.9 kB/s
+
+
+

@@ -213,8 +213,11 @@ public class AttendanceService {
 		// Lapisan kedua (selain hak akses token): hanya member yang sudah disetujui admin yang bisa absen
 		Member me = memberRepository.findById(memberId).orElseThrow(() -> new ResourceNotFoundException("Member tidak ditemukan"));
 		if (me.getStatus() != MemberStatus.ACTIVE) throw new ForbiddenException("Akun Anda belum disetujui pengurus. Fitur ini hanya untuk member aktif.");
-		// Dikunci sampai transaksi selesai: hitungan kuota drilling tidak terlewati oleh absen bersamaan
-		AttendanceSession session = sessionRepository.findForUpdate(sessionId)
+		// Tanpa kunci baris sesi (PP-16): absen hanya untuk sesi tanpa kuota, jadi tidak ada hitungan yang perlu dijaga.
+		// Absen ganda dicegah constraint UNIQUE(session_id, member_id) -> ALREADY_CHECKED_IN di bawah. Kunci baris sesi
+		// (findForUpdate) hanya dipakai pendaftaran drilling berkuota (register/unregister) agar kuota tidak terlewati.
+		// Dulu semua absen satu sesi antre di kunci ini dan yang menunggu memegang koneksi pool sampai 15 detik.
+		AttendanceSession session = sessionRepository.findById(sessionId)
 				.orElseThrow(() -> new ResourceNotFoundException("Sesi absensi tidak ditemukan"));
 		if (session.hasQuota()) {
 			throw new CheckInException(Code.SESSION_CLOSED, "Drilling ini memakai pendaftaran dari aplikasi, tidak perlu absen.");
@@ -229,7 +232,6 @@ public class AttendanceService {
 		if (attendanceRepository.existsBySessionIdAndMemberId(sessionId, memberId)) {
 			throw new CheckInException(Code.ALREADY_CHECKED_IN, "Anda sudah absen di sesi ini.");
 		}
-		checkDrillingQuota(session, me);
 
 		boolean viaQr = request.qrToken() != null && !request.qrToken().isBlank();
 		if (viaQr) {
@@ -342,23 +344,6 @@ public class AttendanceService {
 	 * Sesi ikut dihitung untuk seorang member (hadir / tidak hadir) bila member sudah absen, atau bila sesi sudah
 	 * ditutup / diakhiri. Selama sesi masih dibuka, member yang belum absen belum dianggap tidak hadir.
 	 */
-	/** Drilling berkuota: kuota jenis kelamin member belum penuh. Absen manual pengurus/admin tidak melewati cek ini. */
-	private void checkDrillingQuota(AttendanceSession session, Member me) {
-		if (!session.hasQuota()) return;
-		Gender gender = me.getGender();
-		if (gender == null) {
-			throw new CheckInException(Code.GENDER_REQUIRED, "Lengkapi jenis kelamin di profil dulu untuk ikut drilling.");
-		}
-		Integer quota = session.quotaFor(gender);
-		if (quota == null) return;
-		long used = attendanceRepository.countBySessionAndGender(session.getId(), gender);
-		if (used >= quota) {
-			String who = gender == Gender.LAKI_LAKI ? "putra" : "putri";
-			throw new CheckInException(Code.QUOTA_FULL,
-					"Kuota drilling " + who + " sudah penuh (" + used + "/" + quota + "). Hubungi pengurus kalau masih ingin ikut.");
-		}
-	}
-
 	public static boolean countsForMember(AttendanceSession session, boolean attended) {
 		if (attended) return true;
 		// Tidak hadir baru dihitung saat sesi diakhiri, atau sudah ditutup dan harinya sudah lewat.

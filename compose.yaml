@@ -49,9 +49,16 @@ services:
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
       JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di file .env (openssl rand -base64 48)}
+      # Kunci AES-256 untuk mengenkripsi kunci TOTP admin & kunci privat VAPID di database (openssl rand -base64 32)
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?isi DATA_ENCRYPTION_KEY di file .env (openssl rand -base64 32)}
+      # Opsional: pasangan kunci VAPID web push (base64url). Kosong = kunci di database (terenkripsi) dipakai.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
-      # HP di WiFi yang sama membuka http://IP-LAPTOP:5173; request /api lewat proxy Vite, jadi tidak perlu CORS
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      # Origin yang boleh mengubah data per area (CSRF + CORS). HP di WiFi yang sama (http://IP-LAPTOP:5173):
+      # tambahkan origin itu ke MEMBER_ALLOWED_ORIGINS di .env, kalau tidak login/simpan data ditolak 403
+      MEMBER_ALLOWED_ORIGINS: ${MEMBER_ALLOWED_ORIGINS:-http://localhost:5173}
+      ADMIN_ALLOWED_ORIGINS: ${ADMIN_ALLOWED_ORIGINS:-http://localhost:5173}
       UPLOAD_DIR: /app/uploads
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       # Hanya dipakai untuk membuat admin pertama saat database masih kosong
