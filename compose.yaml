@@ -55,8 +55,10 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
-      # HP di WiFi yang sama membuka http://IP-LAPTOP:5173; request /api lewat proxy Vite, jadi tidak perlu CORS
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      # Origin yang boleh mengubah data per area (CSRF + CORS). HP di WiFi yang sama (http://IP-LAPTOP:5173):
+      # tambahkan origin itu ke MEMBER_ALLOWED_ORIGINS di .env, kalau tidak login/simpan data ditolak 403
+      MEMBER_ALLOWED_ORIGINS: ${MEMBER_ALLOWED_ORIGINS:-http://localhost:5173}
+      ADMIN_ALLOWED_ORIGINS: ${ADMIN_ALLOWED_ORIGINS:-http://localhost:5173}
       UPLOAD_DIR: /app/uploads
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       # Hanya dipakai untuk membuat admin pertama saat database masih kosong

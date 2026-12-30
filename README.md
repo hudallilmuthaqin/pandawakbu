@@ -84,6 +84,71 @@ Versi lama aplikasi tidak bisa membaca data terenkripsi. Untuk rollback: hentika
 langkah 1 (`pg_restore --clean --if-exists -U ... -d ... backup-....dump`), lalu deploy versi sebelumnya.
 Perubahan data setelah deploy (mis. admin yang baru menyiapkan 2FA) ikut hilang.
 
+## Keamanan web: CSRF berbasis Origin, CORS per area & header keamanan (PP-09)
+
+### Perlindungan CSRF & pemisahan area admin / member
+
+Cookie `SameSite=Lax` saja tidak cukup karena domain utama dan subdomain `admin.` dianggap *same-site*.
+Backend (`OriginCheckFilter`) memeriksa asal setiap request yang mengubah data (POST/PUT/PATCH/DELETE):
+
+| Path | Origin yang diterima | Env |
+|---|---|---|
+| `/api/admin/**` | hanya panel admin | `ADMIN_ALLOWED_ORIGINS` |
+| `/api/**` lainnya | hanya aplikasi member | `MEMBER_ALLOWED_ORIGINS` |
+
+- Origin diambil dari header `Origin`; bila tidak ada, dari header `Referer`.
+- Origin asing / `null` → **403**. Request yang membawa cookie login tanpa `Origin` dan `Referer` → **403**.
+- Request tanpa cookie dan tanpa `Origin` (klien non-browser) tidak bisa dipakai untuk CSRF, jadi diteruskan.
+- GET/HEAD/OPTIONS tidak diperiksa filter ini.
+- CORS memakai daftar yang sama: origin admin hanya untuk `/api/admin/**`, origin member untuk API member,
+  `/api/files/**` (gambar) untuk keduanya. Pola `*` ditolak saat start (cookie ikut terkirim).
+
+`CORS_ALLOWED_ORIGINS` lama **tidak dipakai lagi** (backend mencatat peringatan bila masih diisi).
+
+### Header keamanan (Caddy)
+
+Dipasang di `Caddyfile` untuk aplikasi member dan panel admin (mengganti header yang sama dari Nginx/backend):
+`Content-Security-Policy`, `Strict-Transport-Security: max-age=31536000`, `X-Frame-Options: DENY`
+(+ `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+CSP mengizinkan: skrip & koneksi hanya ke origin sendiri, Google Fonts, gambar `data:`/`blob:` (pratinjau foto),
+worker `blob:` (pemindai QR). Bila menambah layanan pihak ketiga (CDN, analytics, peta tersemat), CSP di
+`Caddyfile` harus ikut diperbarui. HSTS sengaja tanpa `includeSubDomains`/`preload`.
+
+### Langkah rollout (produksi)
+
+1. Tambahkan ke `.env` server (lalu hapus `CORS_ALLOWED_ORIGINS`):
+   ```
+   MEMBER_ALLOWED_ORIGINS=https://pbpandawakbu.com,https://www.pbpandawakbu.com
+   ADMIN_ALLOWED_ORIGINS=https://admin.pbpandawakbu.com
+   ```
+   `compose.prod.yaml` menolak jalan bila keduanya kosong.
+2. Deploy: `docker compose -f compose.prod.yaml up -d --build`, lalu **wajib** `docker compose -f compose.prod.yaml restart caddy`
+   (`Caddyfile` di-mount sebagai file; `up -d` tidak membuat ulang container Caddy bila definisinya tidak berubah).
+   Sebelumnya bisa divalidasi: `docker compose -f compose.prod.yaml exec caddy caddy validate --config /etc/caddy/Caddyfile`
+   (setelah file baru terbaca). Tidak ada migrasi database.
+3. Cek header:
+   ```bash
+   curl -sI https://pbpandawakbu.com/ | grep -iE 'content-security|strict-transport|x-frame|x-content-type|referrer|permissions'
+   curl -sI https://admin.pbpandawakbu.com/admin | grep -iE 'content-security|strict-transport|x-frame|x-content-type|referrer'
+   ```
+4. Cek perlindungan Origin (harus 403, lalu 401 karena password salah):
+   ```bash
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://admin.pbpandawakbu.com/api/admin/auth/login \
+     -H 'Origin: https://pbpandawakbu.com' -H 'Content-Type: application/json' -d '{"username":"x","password":"y"}'
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://admin.pbpandawakbu.com/api/admin/auth/login \
+     -H 'Origin: https://admin.pbpandawakbu.com' -H 'Content-Type: application/json' -d '{"username":"x","password":"y"}'
+   ```
+5. Uji di browser (HP & desktop): login member, daftar dengan foto, absensi QR & lokasi, aktifkan notifikasi,
+   login panel admin + 2FA, upload gambar event. Buka DevTools → Console: tidak boleh ada pesan
+   `Refused to ... because it violates the following Content Security Policy directive`.
+6. Pantau log backend: `Request POST ... ditolak: asal ... tidak diizinkan` menandakan request yang diblokir.
+
+### Rollback
+
+Tidak ada perubahan database. Kembalikan ke versi sebelumnya (image backend/frontend + `Caddyfile`) dan isi lagi
+`CORS_ALLOWED_ORIGINS` di `.env`. Bila hanya CSP yang bermasalah, cukup longgarkan/hapus baris
+`Content-Security-Policy` di `Caddyfile` lalu `docker compose -f compose.prod.yaml restart caddy`.
+
 ## Pengiriman web push (outbox di database)
 
 Setiap notifikasi lonceng yang juga dikirim ke layar HP dicatat dulu di tabel `push_outbox` (migrasi V48) dalam

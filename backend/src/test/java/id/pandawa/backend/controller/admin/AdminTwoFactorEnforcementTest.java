@@ -51,6 +51,8 @@ import jakarta.servlet.http.Cookie;
 class AdminTwoFactorEnforcementTest {
 
 	private static final String PASSWORD = "PasswordAdmin123";
+	/** Origin bawaan development (diizinkan untuk area member & admin), wajib untuk request pengubah data (DIG-4). */
+	private static final String ORIGIN = "http://localhost:5173";
 
 	@Autowired
 	private MockMvc mvc;
@@ -81,7 +83,7 @@ class AdminTwoFactorEnforcementTest {
 		// Fitur admin ditolak, termasuk ganti password
 		mvc.perform(get("/api/admin/dashboard").cookie(setupSession)).andExpect(status().isForbidden());
 		mvc.perform(get("/api/admin/members").cookie(setupSession)).andExpect(status().isForbidden());
-		mvc.perform(put("/api/admin/auth/password").cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
+		mvc.perform(put("/api/admin/auth/password").header("Origin", ORIGIN).cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"PasswordBaru123\"}"))
 				.andExpect(status().isForbidden());
 		// Halaman penyiapan 2FA tetap bisa dibuka
@@ -89,7 +91,7 @@ class AdminTwoFactorEnforcementTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.twoFactorSetupRequired").value(true));
 		// 2FA tidak bisa dinonaktifkan (endpoint dihapus)
-		mvc.perform(post("/api/admin/auth/2fa/disable").cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
+		mvc.perform(post("/api/admin/auth/2fa/disable").header("Origin", ORIGIN).cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"password\":\"" + PASSWORD + "\",\"code\":\"123456\"}"))
 				.andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(403, 404, 405));
 	}
@@ -99,7 +101,7 @@ class AdminTwoFactorEnforcementTest {
 		AdminUser admin = newAdmin();
 		Cookie setupSession = adminCookie(loginAdmin(admin.getUsername(), null).andExpect(status().isOk()).andReturn());
 
-		MvcResult setup = mvc.perform(post("/api/admin/auth/2fa/setup").cookie(setupSession))
+		MvcResult setup = mvc.perform(post("/api/admin/auth/2fa/setup").header("Origin", ORIGIN).cookie(setupSession))
 				.andExpect(status().isOk()).andReturn();
 		String secret = JsonPath.read(setup.getResponse().getContentAsString(), "$.secret");
 
@@ -107,11 +109,11 @@ class AdminTwoFactorEnforcementTest {
 		assertThat(pending).startsWith(SecretCipher.PREFIX).doesNotContain(secret);
 
 		// Kode salah ditolak
-		mvc.perform(post("/api/admin/auth/2fa/enable").cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
+		mvc.perform(post("/api/admin/auth/2fa/enable").header("Origin", ORIGIN).cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"code\":\"000000\"}".replace("000000", wrongCode(secret))))
 				.andExpect(status().isBadRequest());
 
-		MvcResult enabled = mvc.perform(post("/api/admin/auth/2fa/enable").cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
+		MvcResult enabled = mvc.perform(post("/api/admin/auth/2fa/enable").header("Origin", ORIGIN).cookie(setupSession).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"code\":\"" + TotpTestCodes.code(secret, 0) + "\"}"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.twoFactorEnabled").value(true))
@@ -170,7 +172,7 @@ class AdminTwoFactorEnforcementTest {
 		member.setStatus(MemberStatus.ACTIVE);
 		member = memberRepository.save(member);
 
-		MvcResult login = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+		MvcResult login = mvc.perform(post("/api/auth/login").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"identifier\":\"" + member.getEmail() + "\",\"password\":\"PasswordMember123\"}"))
 				.andExpect(status().isOk())
 				.andReturn();
@@ -194,7 +196,7 @@ class AdminTwoFactorEnforcementTest {
 	private org.springframework.test.web.servlet.ResultActions loginAdmin(String username, String code) throws Exception {
 		String body = "{\"username\":\"" + username + "\",\"password\":\"" + PASSWORD + "\""
 				+ (code == null ? "" : ",\"code\":\"" + code + "\"") + "}";
-		return mvc.perform(post("/api/admin/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
+		return mvc.perform(post("/api/admin/auth/login").header("Origin", ORIGIN).contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
 	private static Cookie adminCookie(MvcResult result) {
