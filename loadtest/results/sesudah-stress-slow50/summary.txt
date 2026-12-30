@@ -1,0 +1,8 @@
+== sesudah / stress (SLOW_MS=50) ==
+k6 exit code: 0 (99 = ada threshold yang gagal)
+koneksi aktif di PostgreSQL: rata-rata 4.8, maks 10 | maks menunggu kunci baris: 1 | sampel >=10 koneksi aktif: 1 dari 135
+Hikari (Actuator): maks active 10, maks pending 1
+error pool Hikari di log backend (Connection is not available): 0
+contoh: 
+absensi tercatat: 2999, duplikat (harus 0): 0
+jejak aktivitas absen: 2999

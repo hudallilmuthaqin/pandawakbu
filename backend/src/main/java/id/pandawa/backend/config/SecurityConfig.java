@@ -25,6 +25,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.util.WebUtils;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -46,7 +47,8 @@ public class SecurityConfig {
 	private final AccountTokenConverter accountTokenConverter;
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder,
+			@Value("${server.port:8080}") int serverPort, @Value("${management.server.port:-1}") int managementPort) throws Exception {
 		http
 				// API stateless + cookie SameSite=Lax, jadi CSRF token tidak diperlukan
 				.csrf(csrf -> csrf.disable())
@@ -56,6 +58,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/logout").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/admin/auth/login", "/api/admin/auth/logout").permitAll()
 						.requestMatchers("/actuator/health", "/error").permitAll()
+						// Actuator (metrik pool Hikari dll.) hanya lewat port manajemen yang mendengarkan 127.0.0.1
+						.requestMatchers(managementPortOnly(serverPort, managementPort)).permitAll()
 						// Syarat & Ketentuan dibaca di halaman registrasi, sebelum punya akun
 						.requestMatchers(HttpMethod.GET, "/api/terms/*").permitAll()
 						// Halaman sambutan sebelum login: ringkasan event/informasi/latihan beserta gambar poster-nya
@@ -81,6 +85,16 @@ public class SecurityConfig {
 						.bearerTokenResolver(tokenResolver(jwtDecoder))
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(accountTokenConverter)));
 		return http.build();
+	}
+
+	/**
+	 * Request yang masuk lewat port manajemen Actuator (management.server.port, terikat ke 127.0.0.1 - lihat
+	 * application.properties). Tidak pernah cocok bila port manajemen tidak diatur / sama dengan port aplikasi,
+	 * jadi /actuator/metrics tidak pernah terbuka tanpa login di port publik.
+	 */
+	static RequestMatcher managementPortOnly(int serverPort, int managementPort) {
+		boolean separate = managementPort > 0 && managementPort != serverPort;
+		return request -> separate && request.getLocalPort() == managementPort;
 	}
 
 	/** Endpoint tanpa login: token di cookie diabaikan, agar cookie lama yang kedaluwarsa tidak menghalangi login ulang. */
