@@ -30,6 +30,7 @@ import id.pandawa.backend.model.PushSubscription;
 import id.pandawa.backend.model.PushVapidKey;
 import id.pandawa.backend.repository.PushSubscriptionRepository;
 import id.pandawa.backend.repository.PushVapidKeyRepository;
+import id.pandawa.backend.security.SecretCipher;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 
@@ -53,7 +54,11 @@ public class PushService {
 
 	private final PushSubscriptionRepository subscriptionRepository;
 	private final PushVapidKeyRepository keyRepository;
+	private final SecretCipher secretCipher;
 	private final String subject;
+	/** Kunci VAPID dari env (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY); kosong = pakai kunci di database (terenkripsi). */
+	private final String configuredPublicKey;
+	private final String configuredPrivateKey;
 	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 	private final ExecutorService executor = Executors.newFixedThreadPool(4, r -> {
 		Thread t = new Thread(r, "web-push");
@@ -63,10 +68,33 @@ public class PushService {
 	private volatile Vapid vapid;
 
 	public PushService(PushSubscriptionRepository subscriptionRepository, PushVapidKeyRepository keyRepository,
-			@Value("${app.push.subject:}") String subject, @Value("${app.cors.allowed-origins:}") String origins) {
+			SecretCipher secretCipher,
+			@Value("${app.push.subject:}") String subject, @Value("${app.cors.allowed-origins:}") String origins,
+			@Value("${app.push.vapid-public-key:}") String vapidPublicKey,
+			@Value("${app.push.vapid-private-key:}") String vapidPrivateKey) {
 		this.subscriptionRepository = subscriptionRepository;
 		this.keyRepository = keyRepository;
+		this.secretCipher = secretCipher;
 		this.subject = resolveSubject(subject, origins);
+		this.configuredPublicKey = vapidPublicKey == null ? "" : vapidPublicKey.trim();
+		this.configuredPrivateKey = vapidPrivateKey == null ? "" : vapidPrivateKey.trim();
+		if (configuredPublicKey.isEmpty() != configuredPrivateKey.isEmpty()) {
+			throw new IllegalStateException("VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY harus diisi keduanya atau dikosongkan keduanya");
+		}
+		if (!configuredPublicKey.isEmpty()) {
+			// Validasi saat start agar kunci yang salah ketik langsung ketahuan
+			vapid = fromConfig(configuredPublicKey, configuredPrivateKey);
+		}
+	}
+
+	private static Vapid fromConfig(String publicKey, String privateKey) {
+		try {
+			WebPushCrypto.publicFromRaw(WebPushCrypto.unb64(publicKey));
+			return new Vapid(WebPushCrypto.b64(WebPushCrypto.unb64(publicKey)),
+					WebPushCrypto.privateFromRaw(WebPushCrypto.unb64(privateKey)));
+		} catch (GeneralSecurityException | IllegalArgumentException e) {
+			throw new IllegalStateException("VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY tidak valid (harus base64url P-256)", e);
+		}
 	}
 
 	@PreDestroy
@@ -186,6 +214,10 @@ public class PushService {
 
 	// ===== Helper =====
 
+	/**
+	 * Kunci VAPID: dari env bila diisi; kalau tidak, dari tabel push_vapid_key (kunci privat terenkripsi
+	 * dengan DATA_ENCRYPTION_KEY), dibuat otomatis saat pertama dibutuhkan.
+	 */
 	private synchronized Vapid vapid() {
 		if (vapid != null) return vapid;
 		try {
@@ -195,7 +227,8 @@ public class PushService {
 				PushVapidKey k = new PushVapidKey();
 				k.setId((short) 1);
 				k.setPublicKey(WebPushCrypto.b64(WebPushCrypto.rawPublic((ECPublicKey) pair.getPublic())));
-				k.setPrivateKey(WebPushCrypto.b64(WebPushCrypto.rawPrivate((ECPrivateKey) pair.getPrivate())));
+				k.setPrivateKey(secretCipher.encrypt(WebPushCrypto.b64(WebPushCrypto.rawPrivate((ECPrivateKey) pair.getPrivate())),
+						SecretCipher.CTX_VAPID_PRIVATE_KEY));
 				try {
 					stored = keyRepository.saveAndFlush(k);
 				} catch (DataIntegrityViolationException e) {
@@ -203,7 +236,8 @@ public class PushService {
 				}
 				log.info("Kunci VAPID web push dibuat");
 			}
-			vapid = new Vapid(stored.getPublicKey(), WebPushCrypto.privateFromRaw(WebPushCrypto.unb64(stored.getPrivateKey())));
+			String privateKey = secretCipher.decrypt(stored.getPrivateKey(), SecretCipher.CTX_VAPID_PRIVATE_KEY);
+			vapid = new Vapid(stored.getPublicKey(), WebPushCrypto.privateFromRaw(WebPushCrypto.unb64(privateKey)));
 			return vapid;
 		} catch (GeneralSecurityException e) {
 			throw new IllegalStateException("Kunci VAPID tidak valid", e);

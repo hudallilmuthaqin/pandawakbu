@@ -30,6 +30,13 @@ public class TokenService {
 	/** Member yang pendaftarannya belum disetujui: hanya boleh melihat profil sendiri & konten umum. */
 	public static final String ROLE_PENDING = "PENDING";
 	public static final String VERSION_CLAIM = "ver";
+	/**
+	 * Admin yang belum mengaktifkan verifikasi 2 langkah: hanya boleh membuka endpoint penyiapan 2FA
+	 * (/api/admin/auth/me, /2fa/setup, /2fa/enable, logout). Panel admin lainnya ditolak 403.
+	 */
+	public static final String ROLE_ADMIN_SETUP = "ADMIN_SETUP";
+	/** true = sesi admin dibuat setelah kode TOTP terverifikasi (login dengan kode / baru selesai menyiapkan 2FA). */
+	public static final String MFA_CLAIM = "mfa";
 
 	/** Token member yang umurnya sudah lewat ini diganti baru, jadi selama aplikasi dipakai sesinya tidak pernah habis. */
 	private static final Duration RENEW_AFTER = Duration.ofDays(1);
@@ -56,11 +63,20 @@ public class TokenService {
 				AuthCookies.MEMBER_VALIDITY));
 	}
 
+	/**
+	 * Token admin. Dipanggil hanya setelah kode TOTP terverifikasi (atau untuk admin yang belum punya 2FA, yang
+	 * hanya mendapat akses penyiapan 2FA), jadi claim mfa = admin sudah memakai 2FA.
+	 */
 	public String issueAdmin(AdminUser admin) {
-		return encode(admin.getId(), admin.getFullName(), ROLE_ADMIN, admin.getTokenVersion(), AuthCookies.ADMIN_VALIDITY);
+		return encode(admin.getId(), admin.getFullName(), ROLE_ADMIN, admin.getTokenVersion(), AuthCookies.ADMIN_VALIDITY,
+				admin.getTotpSecret() != null);
 	}
 
 	private String encode(Long subject, String name, String role, int version, Duration validity) {
+		return encode(subject, name, role, version, validity, null);
+	}
+
+	private String encode(Long subject, String name, String role, int version, Duration validity, Boolean mfa) {
 		Instant now = Instant.now();
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 				.issuer("pandawa-backend")
@@ -70,6 +86,9 @@ public class TokenService {
 				.claim("name", name)
 				.claim(ROLE_CLAIM, role)
 				.claim(VERSION_CLAIM, version)
+				.claims(c -> {
+					if (mfa != null) c.put(MFA_CLAIM, mfa);
+				})
 				.build();
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
 		return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

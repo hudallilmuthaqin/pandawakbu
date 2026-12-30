@@ -16,7 +16,6 @@ import id.pandawa.backend.dto.admin.AdminAuthDtos.AdminResponse;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.ChangePasswordRequest;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.LoginRequest;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.TwoFactorCodeRequest;
-import id.pandawa.backend.dto.admin.AdminAuthDtos.TwoFactorDisableRequest;
 import id.pandawa.backend.dto.admin.AdminAuthDtos.TwoFactorSetupResponse;
 import id.pandawa.backend.model.AdminUser;
 import id.pandawa.backend.security.AccountTokenConverter;
@@ -71,14 +70,11 @@ public class AdminAuthController {
 		return adminAuthService.startTwoFactorSetup(Long.valueOf(jwt.getSubject()));
 	}
 
+	/** 2FA aktif -> sesi lama berakhir, perangkat ini mendapat sesi baru berakses penuh ke panel admin. */
 	@PostMapping("/2fa/enable")
-	public AdminResponse enableTwoFactor(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody TwoFactorCodeRequest request) {
-		return adminAuthService.confirmTwoFactor(Long.valueOf(jwt.getSubject()), request.code());
-	}
-
-	@PostMapping("/2fa/disable")
-	public AdminResponse disableTwoFactor(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody TwoFactorDisableRequest request) {
-		return adminAuthService.disableTwoFactor(Long.valueOf(jwt.getSubject()), request);
+	public ResponseEntity<AdminResponse> enableTwoFactor(@AuthenticationPrincipal Jwt jwt,
+			@Valid @RequestBody TwoFactorCodeRequest request) {
+		return withSession(adminAuthService.confirmTwoFactor(Long.valueOf(jwt.getSubject()), request.code()));
 	}
 
 	private ResponseEntity<AdminResponse> withSession(AdminUser admin) {

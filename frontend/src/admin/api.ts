@@ -23,6 +23,8 @@ export interface Admin {
   fullName: string
   lastLoginAt: string | null
   twoFactorEnabled: boolean
+  /** true = 2FA belum aktif; sesi ini hanya boleh menyiapkan 2FA (wajib) sebelum memakai panel admin. */
+  twoFactorSetupRequired: boolean
 }
 
 export interface TwoFactorSetup {
@@ -298,7 +300,7 @@ export function useChangeAdminPassword() {
   })
 }
 
-/** Verifikasi 2 langkah: setup -> pindai QR -> enable dengan kode; disable butuh password + kode. */
+/** Verifikasi 2 langkah (wajib): setup -> pindai QR -> enable dengan kode. Tidak bisa dinonaktifkan. */
 export function useStartTwoFactor() {
   return useMutation({ mutationFn: () => postJson<TwoFactorSetup>(`${BASE}/auth/2fa/setup`, {}) })
 }
@@ -307,15 +309,11 @@ export function useEnableTwoFactor() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (code: string) => postJson<Admin>(`${BASE}/auth/2fa/enable`, { code }),
-    onSuccess: (admin) => queryClient.setQueryData(ME_KEY, admin),
-  })
-}
-
-export function useDisableTwoFactor() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { password: string; code: string }) => postJson<Admin>(`${BASE}/auth/2fa/disable`, input),
-    onSuccess: (admin) => queryClient.setQueryData(ME_KEY, admin),
+    // Backend memberi sesi baru berakses penuh; data panel yang sempat ditolak (403) dimuat ulang
+    onSuccess: (admin) => {
+      queryClient.setQueryData(ME_KEY, admin)
+      void queryClient.invalidateQueries({ queryKey: [KEY], predicate: (q) => q.queryKey[1] !== 'me' })
+    },
   })
 }
 

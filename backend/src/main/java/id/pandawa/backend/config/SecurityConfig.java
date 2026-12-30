@@ -62,6 +62,11 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/public/**", "/api/files/events/*", "/api/files/news/*").permitAll()
 						// Panel admin hanya untuk token admin; gambar boleh dilihat member maupun admin
 						// (FileController membatasi member PENDING hanya ke foto profilnya sendiri)
+						// 2FA wajib: admin yang belum menyiapkan 2FA hanya boleh melihat akunnya & menyiapkan 2FA
+						.requestMatchers(HttpMethod.GET, "/api/admin/auth/me")
+								.hasAnyRole(TokenService.ROLE_ADMIN, TokenService.ROLE_ADMIN_SETUP)
+						.requestMatchers(HttpMethod.POST, "/api/admin/auth/2fa/setup", "/api/admin/auth/2fa/enable")
+								.hasAnyRole(TokenService.ROLE_ADMIN, TokenService.ROLE_ADMIN_SETUP)
 						.requestMatchers("/api/admin/**").hasRole(TokenService.ROLE_ADMIN)
 						.requestMatchers("/api/files/**").hasAnyRole(TokenService.ROLE_MEMBER, TokenService.ROLE_PENDING, TokenService.ROLE_ADMIN)
 						// Member yang belum disetujui hanya boleh melihat profilnya sendiri & konten umum,
