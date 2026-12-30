@@ -1,0 +1,7 @@
+== sebelum / burst (SLOW_MS=50) ==
+k6 exit code: 99 (99 = ada threshold yang gagal)
+koneksi aktif di PostgreSQL: rata-rata 0.5, maks 9 | maks menunggu kunci baris: 8 | sampel >=10 koneksi aktif: 0 dari 278
+error pool Hikari di log backend (Connection is not available): 166
+contoh: Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=200)
+absensi tercatat: 193, duplikat (harus 0): 0
+jejak aktivitas absen: 176
