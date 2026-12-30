@@ -7,8 +7,48 @@
 	default_sni {$LEGACY_ADDRESS}
 }
 
+# ===== Header keamanan web (DIG-4 / PP-09) =====
+# "defer": dipasang setelah respons dari Nginx/backend diterima, sehingga MENGGANTI header yang sama dari upstream
+# (tidak dobel). Diatur di sini - satu tempat untuk aplikasi member & panel admin - karena add_header Nginx tidak
+# diwariskan ke blok location yang punya add_header sendiri (Cache-Control).
+#
+# HSTS: browser hanya memakai HTTPS untuk domain ini selama 1 tahun. Sengaja TANPA includeSubDomains/preload agar
+# subdomain lain di luar server ini tidak ikut terkunci; tambahkan nanti bila semua subdomain sudah HTTPS.
+(security_headers_common) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+		defer
+	}
+}
+
+# CSP aplikasi React/Vite (hasil build tanpa skrip inline):
+#   script-src 'self'          : bundel /assets, service worker sw.js + workbox + push-sw.js
+#   style-src 'unsafe-inline'  : atribut style dari library (qr-scanner, dsb.); Google Fonts CSS
+#   font-src fonts.gstatic.com : file font Plus Jakarta Sans
+#   img-src data: blob:        : pratinjau foto sebelum upload (blob:), QR code / barcode (data:)
+#   worker-src blob:           : worker pemindai QR (qr-scanner membuat worker dari blob:)
+#   connect-src 'self'         : semua API lewat /api di origin yang sama (web push dikirim browser, bukan halaman)
+#   frame-ancestors 'none'     : tidak boleh dibingkai situs lain (clickjacking)
+(csp_app) {
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		defer
+	}
+}
+
 {$SITE_ADDRESS} {
 	encode zstd gzip
+	import security_headers_common
+	import csp_app
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Kamera: pindai QR absensi; lokasi: absensi berbasis lokasi
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()"
+		defer
+	}
 
 	# Panel admin pindah ke subdomain admin.
 	@admin path /admin /admin/*
@@ -20,11 +60,29 @@
 # Panel admin: container terpisah dari aplikasi member
 admin.{$SITE_ADDRESS} {
 	encode zstd gzip
+	import security_headers_common
+	import csp_app
+	header {
+		Referrer-Policy "same-origin"
+		X-Robots-Tag "noindex, nofollow"
+		# Lokasi: mengambil titik lokasi absensi; panel admin tidak memakai kamera
+		Permissions-Policy "camera=(), geolocation=(self), microphone=(), payment=(), usb=()"
+		defer
+	}
+	import security_headers_common
+	import csp_app
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Kamera: pindai QR absensi; lokasi: absensi berbasis lokasi
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()"
+		defer
+	}
 	reverse_proxy frontend-admin:80
 }
 
 # www.domain -> domain utama
 www.{$SITE_ADDRESS} {
+	import security_headers_common
 	redir https://{$SITE_ADDRESS}{uri} permanent
 }
 

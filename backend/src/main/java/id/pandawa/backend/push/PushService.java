@@ -69,7 +69,7 @@ public class PushService {
 
 	public PushService(PushSubscriptionRepository subscriptionRepository, PushVapidKeyRepository keyRepository,
 			SecretCipher secretCipher,
-			@Value("${app.push.subject:}") String subject, @Value("${app.cors.allowed-origins:}") String origins,
+			@Value("${app.push.subject:}") String subject, @Value("${app.origins.member:}") String origins,
 			@Value("${app.push.vapid-public-key:}") String vapidPublicKey,
 			@Value("${app.push.vapid-private-key:}") String vapidPrivateKey) {
 		this.subscriptionRepository = subscriptionRepository;
@@ -256,7 +256,7 @@ public class PushService {
 		}
 	}
 
-	/** VAPID subject: dari app.push.subject, atau alamat https situs (CORS origin pertama). */
+	/** Subject VAPID: dari app.push.subject, atau origin https pertama aplikasi member (MEMBER_ALLOWED_ORIGINS). */
 	private static String resolveSubject(String configured, String origins) {
 		if (configured != null && !configured.isBlank()) return configured.trim();
 		for (String o : origins.split(",")) {
