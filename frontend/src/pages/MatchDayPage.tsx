@@ -124,7 +124,7 @@ export function MatchDayPage() {
                           <Link to={`/event/${eventId}/jadwal/${m.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-gold-50">
                             <span className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-gold-50 py-1.5 leading-tight">
                               <span className="text-base font-extrabold text-ink tabular-nums">{formatClock(m.startTime)}</span>
-                              <span className="text-[11px] font-semibold text-ink/60">WIB</span>
+                              <span className="text-xs font-semibold text-ink/60">WIB</span>
                             </span>
                             <span className="min-w-0 flex-1">
                               {(['a', 'b'] as const).map((side) => (
@@ -135,12 +135,12 @@ export function MatchDayPage() {
                                   <span className="shrink-0 font-bold text-ink tabular-nums">{m.walkover === side.toUpperCase() ? 'WO' : score ? score[side] : '-'}</span>
                                 </span>
                               ))}
-                              <span className="mt-0.5 flex items-center gap-2 text-xs">
-                                <span className="truncate text-ink/70">{matchGroup(m)}</span>
+                              <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                <span className="basis-full truncate text-ink/70">{matchGroup(m)}</span>
                                 <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                                 <span
                                   className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-gold-200 bg-gold-50 px-2 py-0.5 font-semibold ${
-                                    m.shuttles === null ? 'text-ink/50' : 'text-gold-700'
+                                    m.shuttles === null ? 'text-ink/60' : 'text-gold-700'
                                   }`}
                                 >
                                   {m.shuttles === null ? (
@@ -154,7 +154,7 @@ export function MatchDayPage() {
                                 </span>
                               </span>
                             </span>
-                            <ChevronRight className="size-5 shrink-0 text-ink/40" />
+                            <ChevronRight className="size-5 shrink-0 text-ink/60" />
                           </Link>
                         </li>
                       )

@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 
 export const inputClass =
-  'w-full rounded-xl border border-ink/15 bg-white/80 px-4 text-[15px] text-ink outline-none transition placeholder:text-ink/40 focus:border-gold-400 focus:ring-2 focus:ring-gold-200 aria-invalid:border-red-500 aria-invalid:ring-red-100'
+  'w-full rounded-xl border border-ink/15 bg-white/80 px-4 text-[15px] text-ink outline-none transition placeholder:text-ink/60 focus:border-gold-400 focus:ring-2 focus:ring-gold-200 aria-invalid:border-red-500 aria-invalid:ring-red-100'
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -30,7 +30,7 @@ export function LabeledField({
       <label htmlFor={htmlFor} className="mb-2 flex items-center gap-3 font-semibold text-ink">
         <Icon className="size-5 text-gold-500" />
         {label}
-        {optional ? <span className="text-sm font-normal text-ink/50">(opsional)</span> : null}
+        {optional ? <span className="text-sm font-normal text-ink/60">(opsional)</span> : null}
       </label>
       {children}
       <FieldError message={error} />

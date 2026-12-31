@@ -43,7 +43,7 @@ export function MatchDayStats({ days, today }: { days: string[]; today: TodayMat
                   active ? 'bg-ink text-white shadow-[0_4px_12px_rgba(15,13,10,0.2)]' : 'bg-white text-ink shadow-[0_4px_14px_rgba(15,13,10,0.05)]'
                 }`}
               >
-                <span className={`block text-[11px] font-semibold ${active ? 'text-gold-300' : 'text-ink/50'}`}>
+                <span className={`block text-[11px] font-semibold ${active ? 'text-gold-300' : 'text-ink/60'}`}>
                   {d === todayIso ? 'Hari ini' : chip.day}
                 </span>
                 <span className="block text-sm font-extrabold whitespace-nowrap">

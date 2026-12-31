@@ -373,17 +373,17 @@ function TemplateCard({ template }: { template: NotificationTemplate }) {
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] leading-snug font-bold break-words text-ink">{render(draft.title) || 'Judul notifikasi'}</span>
               <span className="mt-1 block text-sm leading-snug break-words text-ink/70">{render(draft.body) || 'Isi pesan notifikasi'}</span>
-              <span className="mt-1.5 block text-xs text-ink/50">Baru saja</span>
+              <span className="mt-1.5 block text-xs text-ink/60">Baru saja</span>
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-ink/50">Contoh dengan data rekaan.</p>
+          <p className="mt-1.5 text-xs text-ink/60">Contoh dengan data rekaan.</p>
         </div>
       </div>
 
       {errors.form ? <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors.form}</p> : null}
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
-        <span className="text-xs text-ink/50">Terakhir diubah {formatInstant(template.updatedAt)}</span>
+        <span className="text-xs text-ink/60">Terakhir diubah {formatInstant(template.updatedAt)}</span>
         {dirty ? (
           <Btn
             variant="ghost"

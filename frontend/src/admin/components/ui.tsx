@@ -78,7 +78,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-[13px] text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-ink/50">{hint}</span> : null}
+      {error ? <span className="mt-1 block text-[13px] text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-ink/60">{hint}</span> : null}
     </label>
   )
 }
@@ -86,7 +86,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <label className="relative block w-full sm:max-w-xs">
-      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/50" />
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/60" />
       <input
         type="search"
         value={value}
@@ -150,5 +150,5 @@ export function StatusBadge({ status }: { status: MemberStatus }) {
 }
 
 export function CategoryText({ category }: { category: MemberCategory | null }) {
-  return category ? <>{{ ATLET: 'Anggota', PELATIH: 'Pelatih', PENGURUS: 'Pengurus' }[category]}</> : <span className="text-ink/40">-</span>
+  return category ? <>{{ ATLET: 'Anggota', PELATIH: 'Pelatih', PENGURUS: 'Pengurus' }[category]}</> : <span className="text-ink/60">-</span>
 }

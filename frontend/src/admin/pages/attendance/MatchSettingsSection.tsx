@@ -36,7 +36,7 @@ function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange
     <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-2 hover:bg-ink/[0.03]">
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-ink">{label}</span>
-        <span className="block text-xs text-ink/50">{hint}</span>
+        <span className="block text-xs text-ink/60">{hint}</span>
       </span>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-ink/20 transition peer-checked:bg-gold-500 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-400 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
@@ -48,7 +48,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div>
       <p className="text-sm font-semibold text-ink">{label}</p>
-      {hint ? <p className="mb-2 text-xs text-ink/50">{hint}</p> : <div className="mb-2" />}
+      {hint ? <p className="mb-2 text-xs text-ink/60">{hint}</p> : <div className="mb-2" />}
       {children}
     </div>
   )
@@ -76,7 +76,7 @@ function SettingsForm({ initial }: { initial: MatchSettings }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-ink">Jumlah lapangan default</p>
-            <p className="text-xs text-ink/50">Dipakai saat sesi baru dibuat. Bisa diubah per sesi di tab Match.</p>
+            <p className="text-xs text-ink/60">Dipakai saat sesi baru dibuat. Bisa diubah per sesi di tab Match.</p>
           </div>
           <Stepper value={v.courts} min={1} max={20} onChange={(n) => set('courts', n)} label="Jumlah lapangan" />
         </div>
@@ -98,7 +98,7 @@ function SettingsForm({ initial }: { initial: MatchSettings }) {
         <h3 className="flex items-center gap-2 font-extrabold text-ink">
           <Shuffle className="size-4 text-gold-600" /> Aturan acak otomatis
         </h3>
-        <p className="-mt-2 text-xs text-ink/50">Dipakai tombol "Acak 1 ronde" dan "Isi otomatis".</p>
+        <p className="-mt-2 text-xs text-ink/60">Dipakai tombol "Acak 1 ronde" dan "Isi otomatis".</p>
         <Row label="Jenis match">
           <Segmented value={v.type} onChange={(x) => set('type', x)} options={[['SINGLES', 'Tunggal'], ['DOUBLES', 'Ganda']]} />
         </Row>

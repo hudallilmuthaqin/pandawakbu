@@ -80,7 +80,7 @@ export function PhotoPicker({
       />
       <p className="mt-2 text-sm font-semibold text-ink">
         {value || currentUrl ? 'Ganti Foto Profile' : 'Unggah Foto Profile'}
-        {optional && !value && !currentUrl ? <span className="font-normal text-ink/50"> (opsional)</span> : null}
+        {optional && !value && !currentUrl ? <span className="font-normal text-ink/60"> (opsional)</span> : null}
       </p>
       <p className="text-xs text-ink/60">Wajah terlihat jelas, format JPG/PNG</p>
       <FieldError message={shownError} />

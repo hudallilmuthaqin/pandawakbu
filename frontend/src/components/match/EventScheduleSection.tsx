@@ -121,7 +121,7 @@ export function EventScheduleSection({ eventId }: { eventId: number }) {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-2xl bg-[linear-gradient(transparent,rgba(251,243,226,0.95))]" />
             ) : null}
           </div>
-          {scrollable ? <p className="mt-1.5 text-center text-xs text-ink/50">Geser untuk melihat tanggal lain</p> : null}
+          {scrollable ? <p className="mt-1.5 text-center text-xs text-ink/60">Geser untuk melihat tanggal lain</p> : null}
         </>
       )}
     </section>

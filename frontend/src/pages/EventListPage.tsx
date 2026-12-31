@@ -79,7 +79,7 @@ export function EventListPage() {
               <EventPoster key={event.id} event={event} badge={badgeFor(i, event.category)} />
             ))}
             <div ref={sentinelRef} className="h-px">
-              {isFetchingNextPage ? <p className="text-center text-xs text-ink/50">Memuat...</p> : null}
+              {isFetchingNextPage ? <p className="text-center text-xs text-ink/60">Memuat...</p> : null}
             </div>
           </div>
         )}

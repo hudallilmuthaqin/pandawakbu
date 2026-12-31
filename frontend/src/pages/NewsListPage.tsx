@@ -89,7 +89,7 @@ export function NewsListPage() {
           <div className={`transition-opacity ${news.isPlaceholderData ? 'opacity-60' : ''}`}>
             <NewsList items={items} />
             <div ref={sentinelRef} className="h-10">
-              {isFetchingNextPage ? <p className="pt-3 text-center text-xs text-ink/50">Memuat...</p> : null}
+              {isFetchingNextPage ? <p className="pt-3 text-center text-xs text-ink/60">Memuat...</p> : null}
             </div>
           </div>
         )}

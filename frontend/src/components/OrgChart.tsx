@@ -20,7 +20,7 @@ function PositionCard({ position, compact, period }: { position: OrgPosition; co
       <div className="pt-1">
         <AvatarStack people={people} size={compact ? 34 : 42} onOpen={setOpen} />
       </div>
-      <p className={`mt-2 leading-tight font-bold ${compact ? 'text-[11px]' : 'text-[13px]'}`}>{position.title}</p>
+      <p className={`mt-2 leading-tight font-bold ${compact ? 'text-xs' : 'text-[13px]'}`}>{position.title}</p>
       <div className={`mt-1 leading-snug ${compact ? 'text-[10.5px]' : 'text-xs'}`}>
         {people.map((p, i) => (
           <button

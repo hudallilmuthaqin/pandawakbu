@@ -129,16 +129,16 @@ export function ImportMatchesDialog({
             <input value={court} onChange={(e) => setCourt(e.target.value)} maxLength={50} className={adminInput} />
           </label>
         </div>
-        <p className="-mt-2 text-xs text-ink/50">Jam & lapangan dipakai untuk pertandingan baru; pertandingan yang sudah ada tetap memakai jam & lapangannya.</p>
+        <p className="-mt-2 text-xs text-ink/60">Jam & lapangan dipakai untuk pertandingan baru; pertandingan yang sudah ada tetap memakai jam & lapangannya.</p>
 
         <label className="block">
           <span className="mb-1 block font-semibold text-ink">1. Tabel nama pasangan</span>
-          <span className="mb-1.5 block text-xs text-ink/55">Salin kolom NAMA PASANGAN, Nama 1, Nama 2 (kolom NO boleh ikut), mis. "BOIM - ITEL · Ibrahim Rafi · Itel".</span>
+          <span className="mb-1.5 block text-xs text-ink/60">Salin kolom NAMA PASANGAN, Nama 1, Nama 2 (kolom NO boleh ikut), mis. "BOIM - ITEL · Ibrahim Rafi · Itel".</span>
           <textarea value={pairText} onChange={(e) => setPairText(e.target.value)} className={textarea} spellCheck={false} />
         </label>
         <label className="block">
           <span className="mb-1 block font-semibold text-ink">2. Hasil pertandingan</span>
-          <span className="mb-1.5 block text-xs text-ink/55">
+          <span className="mb-1.5 block text-xs text-ink/60">
             Salin kolom NAMA, TANGGAL, SKOR (Selisih & Status boleh ikut). Dua baris per pertandingan; skor kosong = belum dimainkan.
           </span>
           <textarea value={resultText} onChange={(e) => setResultText(e.target.value)} className={textarea} spellCheck={false} />
@@ -191,7 +191,7 @@ export function ImportMatchesDialog({
                         <td className="px-3 py-1.5 whitespace-nowrap">{formatLongDate(it.date).replace(/^\S+, /, '')}</td>
                         <td className={`px-3 py-1.5 ${it.scoreA !== null && it.scoreA > (it.scoreB ?? 0) ? 'font-bold' : ''}`}>{it.data.teamA}</td>
                         <td className="px-3 py-1.5 text-center font-bold whitespace-nowrap tabular-nums">
-                          {it.scoreA === null ? <span className="font-normal text-ink/40">jadwal</span> : `${it.scoreA} – ${it.scoreB}`}
+                          {it.scoreA === null ? <span className="font-normal text-ink/60">jadwal</span> : `${it.scoreA} – ${it.scoreB}`}
                         </td>
                         <td className={`px-3 py-1.5 ${it.scoreB !== null && it.scoreB > (it.scoreA ?? 0) ? 'font-bold' : ''}`}>{it.data.teamB}</td>
                         <td className="px-3 py-1.5 whitespace-nowrap">{it.id === null ? 'Baru' : 'Perbarui'}</td>
@@ -203,7 +203,7 @@ export function ImportMatchesDialog({
             ) : null}
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-xs text-ink/50">
+          <p className="flex items-center gap-2 text-xs text-ink/60">
             <FileSpreadsheet className="size-4" /> Pratinjau muncul setelah kedua tabel ditempel. Belum ada yang disimpan sebelum tombol Impor ditekan.
           </p>
         )}

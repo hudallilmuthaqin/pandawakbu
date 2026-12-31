@@ -28,7 +28,7 @@ function DateBox({ iso, className = '' }: { iso: string; className?: string }) {
 
 /** Detail perlu login: tamu melihat gembok, member langsung masuk. */
 function DetailHint({ guest }: { guest: boolean }) {
-  return guest ? <Lock className="size-4 shrink-0 text-ink/35" aria-label="Perlu masuk" /> : <ChevronRight className="size-5 shrink-0 text-ink/40" />
+  return guest ? <Lock className="size-4 shrink-0 text-ink/35" aria-label="Perlu masuk" /> : <ChevronRight className="size-5 shrink-0 text-ink/60" />
 }
 
 function EventCard({ event, guest }: { event: PublicEvent; guest: boolean }) {
@@ -42,7 +42,7 @@ function EventCard({ event, guest }: { event: PublicEvent; guest: boolean }) {
         )}
         <DateBox iso={event.startDate} className="absolute top-3 left-3 size-12 bg-white text-ink" />
         {event.registrationAvailable ? (
-          <span className="absolute top-3 right-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold text-ink">Pendaftaran dibuka</span>
+          <span className="absolute top-3 right-3 rounded-full bg-gold-400 px-2.5 py-1 text-xs font-bold text-ink">Pendaftaran dibuka</span>
         ) : null}
       </div>
       <div className="flex items-center gap-3 p-3.5">
@@ -69,7 +69,7 @@ function NewsRow({ news, guest }: { news: PublicNews; guest: boolean }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 font-bold text-ink">{news.title}</p>
-        <p className="mt-1 text-xs text-ink/55">{formatRelative(news.publishedAt)}</p>
+        <p className="mt-1 text-xs text-ink/60">{formatRelative(news.publishedAt)}</p>
       </div>
       <DetailHint guest={guest} />
     </Link>
@@ -118,7 +118,7 @@ export function ExplorePage() {
         <div className="relative">
           <img src="/logo.webp" alt="" className="mx-auto size-20 rounded-full shadow-[0_0_30px_rgba(226,174,54,0.35)]" />
           <h1 className="mt-3 text-xl font-extrabold tracking-wide">PB. PANDAWA</h1>
-          <p className="mt-0.5 text-[11px] tracking-[0.3em] text-white/70">KOTA BAMBU UTARA</p>
+          <p className="mt-0.5 text-xs tracking-[0.3em] text-white/70">KOTA BAMBU UTARA</p>
           <div className="mt-5 flex justify-center gap-3">
             {guest ? (
               <>
@@ -156,7 +156,7 @@ export function ExplorePage() {
           ))}
         </div>
 
-        {guest ? <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink/55"><Lock className="size-3.5" /> Masuk untuk melihat detail & mendaftar</p> : null}
+        {guest ? <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink/60"><Lock className="size-3.5" /> Masuk untuk melihat detail & mendaftar</p> : null}
 
         <div className={`mt-3 space-y-3 ${home.isPending ? '' : 'reveal'}`}>
           {home.isPending ? (
@@ -174,7 +174,7 @@ export function ExplorePage() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-xs text-ink/45">PB. Pandawa · Bersama, Berprestasi, Untuk Negeri</p>
+        <p className="mt-6 text-center text-xs text-ink/60">PB. Pandawa · Bersama, Berprestasi, Untuk Negeri</p>
       </main>
     </div>
   )

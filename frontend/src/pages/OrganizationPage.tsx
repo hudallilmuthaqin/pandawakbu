@@ -47,7 +47,7 @@ export function OrganizationPage() {
           </span>
           Struktur organisasi ini bertujuan untuk mendukung pengembangan bulutangkis di Kota Bambu Utara.
         </div>
-        <p className="mt-4 text-center text-xs font-semibold tracking-wide text-ink/50">RW 02 KOTA BAMBU UTARA</p>
+        <p className="mt-4 text-center text-xs font-semibold tracking-wide text-ink/60">RW 02 KOTA BAMBU UTARA</p>
       </main>
     </div>
   )

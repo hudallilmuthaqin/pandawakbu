@@ -323,9 +323,9 @@ function MemberEditor({ member }: { member: MemberDetail }) {
             <div>
               <span className="mb-1.5 block text-sm font-semibold text-ink">No. Member</span>
               <p className="flex h-11 items-center rounded-xl bg-ink/[0.04] px-3.5 tabular-nums text-[15px] text-ink">
-                {member.memberNumber ?? <span className="font-sans text-sm text-ink/50">Dibuat otomatis saat disetujui</span>}
+                {member.memberNumber ?? <span className="font-sans text-sm text-ink/60">Dibuat otomatis saat disetujui</span>}
               </p>
-              <span className="mt-1 block text-xs text-ink/50">Format: PDW + tgl disetujui + tgl lahir + nomor urut</span>
+              <span className="mt-1 block text-xs text-ink/60">Format: PDW + tgl disetujui + tgl lahir + nomor urut</span>
             </div>
           </div>
           {pending ? (

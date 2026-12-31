@@ -36,5 +36,5 @@ export function PengurusShell({
 }
 
 export const PengurusBadge = () => (
-  <span className="rounded-full bg-gold-300 px-2 py-0.5 text-[11px] font-bold text-ink">Pengurus</span>
+  <span className="rounded-full bg-gold-300 px-2 py-0.5 text-xs font-bold text-ink">Pengurus</span>
 )

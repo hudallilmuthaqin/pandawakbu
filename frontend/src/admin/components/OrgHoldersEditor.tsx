@@ -187,14 +187,14 @@ export function OrgHoldersEditor({
                   className={`${adminInput} h-10`}
                 />
                 {photoError?.key === h.key ? <p className="mt-1 text-xs text-red-600">{photoError.message}</p> : null}
-                {h.removePhoto && !h.previewUrl ? <p className="mt-1 text-xs text-ink/50">Foto akan dihapus saat disimpan</p> : null}
+                {h.removePhoto && !h.previewUrl ? <p className="mt-1 text-xs text-ink/60">Foto akan dihapus saat disimpan</p> : null}
               </div>
               <button
                 type="button"
                 onClick={() => removeRow(h)}
                 disabled={holders.length === 1}
                 aria-label={`Hapus pengurus ${h.name || i + 1}`}
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl text-ink/40 transition hover:bg-red-50 hover:text-red-600 disabled:pointer-events-none disabled:opacity-30"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl text-ink/60 transition hover:bg-red-50 hover:text-red-600 disabled:pointer-events-none disabled:opacity-30"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -214,7 +214,7 @@ export function OrgHoldersEditor({
       {error ? (
         <span className="mt-1 block text-[13px] text-red-600">{error}</span>
       ) : (
-        <span className="mt-1 block text-xs text-ink/50">Foto opsional, otomatis dipotong persegi. Tanpa foto, bagan menampilkan inisial nama.</span>
+        <span className="mt-1 block text-xs text-ink/60">Foto opsional, otomatis dipotong persegi. Tanpa foto, bagan menampilkan inisial nama.</span>
       )}
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <PersonPreview

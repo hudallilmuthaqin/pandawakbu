@@ -20,7 +20,7 @@ function Versus({ match, tone = 'light' }: { match: MyMatch; tone?: 'light' | 'w
           </p>
         ))}
       </div>
-      <span className="text-xs font-bold text-ink/50">vs</span>
+      <span className="text-xs font-bold text-ink/60">vs</span>
       <div className={`rounded-xl px-2 py-2 ${box}`}>
         {match.opponents.map((p) => (
           <p key={p.memberId} className="font-semibold text-ink">
@@ -101,8 +101,8 @@ export function MatchRow({ match: m }: { match: MyMatch }) {
     <li className="rounded-2xl bg-white p-3 shadow-[0_4px_14px_rgba(15,13,10,0.05)]">
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 text-sm text-ink">
-          <span className="font-bold text-ink/50">L{m.court} · </span>
-          {join(names(m.myTeam))} <span className="text-ink/50">vs</span> {join(names(m.opponents))}
+          <span className="font-bold text-ink/60">L{m.court} · </span>
+          {join(names(m.myTeam))} <span className="text-ink/60">vs</span> {join(names(m.opponents))}
         </p>
         <StatusBadge tone={tone} icon={tone === 'live' && m.status !== 'PLAYING' ? null : undefined}>
           {label}

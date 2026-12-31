@@ -105,11 +105,11 @@ export function PengurusHomePage() {
                     <p className="mt-0.5 text-sm text-ink/60">{timeRange(s)}</p>
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-ink/70">
                       <span className="inline-flex items-center gap-1">
-                        <Users className="size-4 text-ink/50" /> {s.attendeeCount} hadir
+                        <Users className="size-4 text-ink/60" /> {s.attendeeCount} hadir
                       </span>
                       <span>{s.courts} lapangan</span>
                     </p>
-                    <p className="mt-1 text-xs text-ink/50">
+                    <p className="mt-1 text-xs text-ink/60">
                       {s.continuedFromDate
                         ? 'Dibuka otomatis, peserta dari hari sebelumnya (kok mulai 0)'
                         : !s.createdByPengurus && s.createdBy?.startsWith('Otomatis')
@@ -127,7 +127,7 @@ export function PengurusHomePage() {
                   </div>
                 ))}
                 {data.todaySessions.some((s) => s.category === 'LATIHAN') ? (
-                  <p className="px-1 text-xs text-ink/50">Sesi latihan hari ini sudah ada, jadi sesi latihan baru tidak bisa dibuat lagi.</p>
+                  <p className="px-1 text-xs text-ink/60">Sesi latihan hari ini sudah ada, jadi sesi latihan baru tidak bisa dibuat lagi.</p>
                 ) : (
                   <button type="button" className={`${outlineBtn} w-full`} onClick={() => navigate('/match/baru')}>
                     <Plus className="size-4" /> Buat sesi latihan hari ini
@@ -147,7 +147,7 @@ export function PengurusHomePage() {
                       <p className="flex items-center gap-1.5 font-semibold text-ink">
                         <span className="truncate">{s.title}</span>
                         {s.category === 'DRILLING' ? (
-                          <span className="shrink-0 rounded-full bg-ink px-2 py-px text-[10px] font-bold text-gold-300">Drilling</span>
+                          <span className="shrink-0 rounded-full bg-ink px-2 py-px text-xs font-bold text-gold-300">Drilling</span>
                         ) : null}
                       </p>
                       <p className="text-xs text-ink/60">
@@ -263,7 +263,7 @@ export function PengurusCreatePage() {
               <Lock className="size-4 shrink-0" />
               <span className="truncate">Hari ini{today ? `, ${formatLongDate(today)}` : ''}</span>
             </div>
-            <p className="mt-1 text-xs text-ink/50">Pengurus hanya bisa membuat sesi untuk hari ini. Jadwal hari lain dibuat admin.</p>
+            <p className="mt-1 text-xs text-ink/60">Pengurus hanya bisa membuat sesi untuk hari ini. Jadwal hari lain dibuat admin.</p>
           </div>
 
           <label className="block min-w-0">
@@ -295,13 +295,13 @@ export function PengurusCreatePage() {
               <span className="flex-1 text-sm font-semibold text-ink/70">Lapangan dipakai</span>
               {courtsLocked ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-3 py-2 font-bold text-ink">
-                  <Lock className="size-4 text-ink/50" /> {courts} lapangan
+                  <Lock className="size-4 text-ink/60" /> {courts} lapangan
                 </span>
               ) : (
                 <Stepper value={courts} min={1} max={20} onChange={setCourts} label="Jumlah lapangan" />
               )}
             </div>
-            {courtsLocked ? <p className="mt-1 text-xs text-ink/50">Mengikuti pengaturan admin (tidak bisa diubah pengurus).</p> : null}
+            {courtsLocked ? <p className="mt-1 text-xs text-ink/60">Mengikuti pengaturan admin (tidak bisa diubah pengurus).</p> : null}
           </div>
 
           <p className="flex gap-2 rounded-2xl bg-gold-50 p-3 text-xs text-gold-700">
@@ -465,7 +465,7 @@ export function PengurusSessionPage() {
             <p>{END_SESSION_TEXT.body(s.title)}</p>
           </ConfirmDialog>
           {s.status === 'OPEN' && !s.closeTime ? (
-            <p className="text-center text-xs text-ink/50">Kalau tidak ditutup, sesi ditutup otomatis pukul 23:59 hari ini.</p>
+            <p className="text-center text-xs text-ink/60">Kalau tidak ditutup, sesi ditutup otomatis pukul 23:59 hari ini.</p>
           ) : null}
 
           <section>
@@ -487,7 +487,7 @@ export function PengurusSessionPage() {
                       <MemberAvatar name={a.fullName} photoUrl={a.photoUrl} className="size-9 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-ink">{a.fullName}</p>
-                        <p className="truncate text-xs text-ink/50">
+                        <p className="truncate text-xs text-ink/60">
                           {wibTime(a.attendedAt)}
                           {a.method === 'MANUAL' && a.recordedBy ? ` · dicatat ${a.recordedBy}` : ''}
                         </p>

@@ -22,8 +22,8 @@ function ParticipantRow({ participant, onCancel, cancelling }: { participant: Pa
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-ink">
           {participant.fullName}
-          {participant.mine ? <span className="ml-1.5 text-xs font-bold text-gold-600">(Anda)</span> : null}
-          {participant.guest ? <span className="ml-1.5 rounded-full bg-[#FAECE7] px-2 py-0.5 text-[11px] font-bold text-[#993C1D]">Non-member</span> : null}
+          {participant.mine ? <span className="ml-1.5 text-xs font-bold text-gold-700">(Anda)</span> : null}
+          {participant.guest ? <span className="ml-1.5 rounded-full bg-[#FAECE7] px-2 py-0.5 text-xs font-bold text-[#993C1D]">Non-member</span> : null}
         </p>
         <p className="truncate text-xs text-ink/60">{participant.club ?? '-'}</p>
       </div>

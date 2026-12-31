@@ -11,7 +11,7 @@ export function AttendanceHistoryList({ items }: { items: HistoryItem[] }) {
             <p className="flex items-center gap-1.5 font-semibold text-ink">
               <span className="truncate">{h.title}</span>
               {h.category === 'DRILLING' ? (
-                <span className="shrink-0 rounded-full bg-ink px-2 py-px text-[10px] font-bold text-gold-300">Drilling</span>
+                <span className="shrink-0 rounded-full bg-ink px-2 py-px text-xs font-bold text-gold-300">Drilling</span>
               ) : null}
             </p>
             <p className="text-xs text-ink/60">{formatLongDate(h.sessionDate)}</p>
@@ -19,8 +19,8 @@ export function AttendanceHistoryList({ items }: { items: HistoryItem[] }) {
           {h.attended && h.attendedAt ? (
             <div className="text-right">
               <p className="text-sm font-bold text-green-700">Hadir {hhmm(h.attendedAt)}</p>
-              {h.method === 'MANUAL' ? <p className="text-[11px] text-ink/50">dicatat pengurus</p> : null}
-              {h.method === 'CONTINUED' ? <p className="text-[11px] text-ink/50">lanjutan dari hari sebelumnya</p> : null}
+              {h.method === 'MANUAL' ? <p className="text-xs text-ink/60">dicatat pengurus</p> : null}
+              {h.method === 'CONTINUED' ? <p className="text-xs text-ink/60">lanjutan dari hari sebelumnya</p> : null}
             </div>
           ) : (
             <p className="text-sm font-bold text-red-600">Tidak hadir</p>

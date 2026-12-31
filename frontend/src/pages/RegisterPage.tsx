@@ -199,11 +199,11 @@ export function RegisterPage() {
                 }`}
               />
               {birthDate ? null : (
-                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[15px] text-ink/40">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[15px] text-ink/60">
                   Pilih tanggal lahir
                 </span>
               )}
-              <CalendarDays className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink/50" />
+              <CalendarDays className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink/60" />
             </div>
           </LabeledField>
 
@@ -271,7 +271,7 @@ export function RegisterPage() {
               </button>
               <p>
                 Saya menyetujui{' '}
-                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-600">
+                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-700 underline underline-offset-2">
                   Syarat &amp; Ketentuan
                 </button>{' '}
                 yang berlaku

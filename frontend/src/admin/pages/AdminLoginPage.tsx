@@ -119,7 +119,7 @@ export function AdminLoginPage() {
           <GoldButton type="submit" loading={login.isPending}>
             Masuk
           </GoldButton>
-          <p className="text-center text-xs text-ink/50">Halaman ini khusus pengurus PB. Pandawa.</p>
+          <p className="text-center text-xs text-ink/60">Halaman ini khusus pengurus PB. Pandawa.</p>
         </form>
       </div>
     </div>

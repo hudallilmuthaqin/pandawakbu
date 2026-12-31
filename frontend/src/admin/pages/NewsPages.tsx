@@ -69,7 +69,7 @@ export function NewsListPage() {
                   </p>
                   <NewsStatusBadge status={n.status} className="mt-2" />
                 </div>
-                <ChevronRight className="size-4 shrink-0 text-ink/40" />
+                <ChevronRight className="size-4 shrink-0 text-ink/60" />
               </Link>
             </li>
           ))}

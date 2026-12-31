@@ -137,7 +137,7 @@ export function MemberProfile({
               <dt className="w-28 shrink-0 text-ink/70">{label}</dt>
               <dd className="min-w-0 flex-1">
                 {value === null ? (
-                  <span className="flex items-center gap-1.5 text-ink/50 italic">
+                  <span className="flex items-center gap-1.5 text-ink/60 italic">
                     <EyeOff className="size-4" />
                     Disembunyikan
                   </span>
@@ -145,7 +145,7 @@ export function MemberProfile({
                   <>
                     <span className="block truncate font-medium text-ink">{value}</span>
                     {isOwn && hidden ? (
-                      <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink/50">
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-ink/60">
                         <EyeOff className="size-3" />
                         Tidak terlihat oleh member lain
                       </span>

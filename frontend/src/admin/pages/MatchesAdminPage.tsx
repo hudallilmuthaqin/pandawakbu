@@ -166,7 +166,7 @@ function TeamsStacked({ m, className = '' }: { m: Match; className?: string }) {
   return (
     <p className={className}>
       <span className="block">{m.teamA}</span>
-      <span className="block text-xs font-bold text-gold-600">vs</span>
+      <span className="block text-xs font-bold text-gold-700">vs</span>
       <span className="block">{m.teamB}</span>
     </p>
   )
@@ -357,7 +357,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                   <li key={m.id} className="flex gap-3 p-3">
                     <span className="flex w-14 shrink-0 flex-col items-center self-start rounded-xl bg-gold-50 py-1.5 leading-tight">
                       <span className="font-extrabold text-ink tabular-nums">{m.startTime}</span>
-                      <span className="text-[11px] text-ink/60">WIB</span>
+                      <span className="text-xs text-ink/60">WIB</span>
                     </span>
                     <div className="min-w-0 flex-1 text-sm">
                       {m.title ? <p className="font-bold text-ink">{m.title}</p> : null}
@@ -424,12 +424,12 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                             {m.title ? <span className="block font-semibold text-ink">{m.title}</span> : null}
                             <span className="block text-sm text-ink/80">
                               <span className={`block ${winner === 'a' ? 'font-bold text-ink' : ''}`}>{m.teamA}</span>
-                              <span className="block text-xs font-bold text-gold-600">vs</span>
+                              <span className="block text-xs font-bold text-gold-700">vs</span>
                               <span className={`block ${winner === 'b' ? 'font-bold text-ink' : ''}`}>{m.teamB}</span>
                             </span>
                           </td>
                           <td className="px-4 py-3 tabular-nums whitespace-nowrap">{scoreText(m)}</td>
-                          <td className="px-4 py-3 tabular-nums">{m.shuttles ?? <span className="text-ink/40">-</span>}</td>
+                          <td className="px-4 py-3 tabular-nums">{m.shuttles ?? <span className="text-ink/60">-</span>}</td>
                           <td className="px-4 py-3">
                             <MatchStatusBadge status={m.status} size="sm" />
                           </td>
@@ -556,7 +556,7 @@ function DayImage({ eventId, date, imageUrl }: { eventId: number; date: string; 
   if (!imageUrl) {
     return (
       <div className="flex items-center gap-2">
-        <span className="hidden text-xs text-ink/50 sm:inline">Belum ada gambar: member melihat poster event</span>
+        <span className="hidden text-xs text-ink/60 sm:inline">Belum ada gambar: member melihat poster event</span>
         <button
           type="button"
           disabled={save.isPending}
@@ -956,7 +956,7 @@ function MatchEditor({ event, match, matches }: { event: AdminEvent; match: Matc
           {scoreError ? (
             <p className="mt-1 text-[13px] text-red-600">{scoreError === '0-99' ? 'Skor harus angka 0-99' : scoreError}</p>
           ) : (
-            <p className="mt-1 text-xs text-ink/50">
+            <p className="mt-1 text-xs text-ink/60">
               {oneSet
                 ? 'Format 1 set (diatur di Ubah Event), mis. 42 - 35.'
                 : rubber
@@ -992,7 +992,7 @@ function MatchEditor({ event, match, matches }: { event: AdminEvent; match: Matc
               </label>
             ))}
           </div>
-          <p className="mt-1 text-xs text-ink/50">
+          <p className="mt-1 text-xs text-ink/60">
             {walkover ? `Tim ${walkover === 'A' ? 1 : 2} tidak hadir: lawannya dihitung menang 2-0 di klasemen, skor diabaikan.` : 'Pilih WO bila salah satu tim tidak hadir.'}
           </p>
         </div>
@@ -1109,7 +1109,7 @@ function PairPicker({
 /** Badge kategori di jadwal: ganda gelap, tunggal emas muda, tanpa kategori garis putus. */
 function CategoryBadge({ category }: { category: string | null }) {
   if (!category) {
-    return <span className="rounded-full border border-dashed border-ink/25 px-2 py-0.5 text-xs whitespace-nowrap text-ink/50">{categoryLabel(NO_CATEGORY)}</span>
+    return <span className="rounded-full border border-dashed border-ink/25 px-2 py-0.5 text-xs whitespace-nowrap text-ink/60">{categoryLabel(NO_CATEGORY)}</span>
   }
   return (
     <span

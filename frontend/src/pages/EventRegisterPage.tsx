@@ -183,7 +183,7 @@ function EventRegisterForm({ event, member }: { event: ClubEvent; member: Member
                 </button>
                 <p>
                   Saya menyetujui{' '}
-                  <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-600">
+                  <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-700 underline underline-offset-2">
                     Syarat &amp; Ketentuan
                   </button>{' '}
                   yang berlaku

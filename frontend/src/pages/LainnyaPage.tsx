@@ -20,12 +20,12 @@ export function LainnyaPage() {
         <Link to="/profil" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
           <UserRound className="size-5 text-gold-500" />
           <span className="flex-1">Profile Saya</span>
-          <ChevronRight className="size-5 text-ink/40" />
+          <ChevronRight className="size-5 text-ink/60" />
         </Link>
         <Link to="/info" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
           <Info className="size-5 text-gold-500" />
           <span className="flex-1">Info</span>
-          <ChevronRight className="size-5 text-ink/40" />
+          <ChevronRight className="size-5 text-ink/60" />
         </Link>
         {install.standalone ? null : (
           <button
@@ -35,7 +35,7 @@ export function LainnyaPage() {
           >
             <Download className="size-5 text-gold-500" />
             <span className="flex-1">Pasang Aplikasi</span>
-            <ChevronRight className="size-5 text-ink/40" />
+            <ChevronRight className="size-5 text-ink/60" />
           </button>
         )}
         <button

@@ -184,14 +184,14 @@ export function AddParticipantsModal({
               <input value={guest.club} onChange={(e) => setGuest({ ...guest, club: e.target.value })} maxLength={100} placeholder="PB Garuda" className={adminInput} />
             </label>
             {guestError ? <p className="text-sm font-semibold text-red-600">{guestError}</p> : null}
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ink/60">
               Non-member tidak punya akun: tidak bisa login, absen, atau menerima notifikasi. Tetap bisa dipasangkan, dijadwalkan, dan masuk klasemen.
             </p>
           </div>
         ) : (
           <>
             <SearchBox value={query} onChange={setQuery} placeholder="Cari nama / No. Member" />
-            <p className="text-xs text-ink/50">
+            <p className="text-xs text-ink/60">
               Hanya member aktif. Data kontak diambil dari profil member. Bisa ditambahkan walau pendaftaran ditutup. Peserta tanpa akun? Pakai tab
               Non-member.
             </p>
@@ -227,7 +227,7 @@ export function AddParticipantsModal({
                         <MemberAvatar name={c.fullName} photoUrl={c.photoUrl} className="size-9 shrink-0 text-xs" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-ink">{c.fullName}</span>
-                          <span className="block truncate text-xs text-ink/50">
+                          <span className="block truncate text-xs text-ink/60">
                             {[c.category ? CATEGORY_LABEL[c.category] : null, c.memberNumber].filter(Boolean).join(' · ')}
                           </span>
                         </span>

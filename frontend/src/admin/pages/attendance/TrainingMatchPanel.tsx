@@ -57,7 +57,7 @@ function Board({ board }: { board: MatchBoard }) {
           Lapangan dipakai
           {courtsReadOnly ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-3 py-1.5 font-bold text-ink" title="Diatur admin">
-              <Lock className="size-3.5 text-ink/50" /> {board.courts} lapangan
+              <Lock className="size-3.5 text-ink/60" /> {board.courts} lapangan
             </span>
           ) : (
             <Stepper
@@ -131,7 +131,7 @@ function Board({ board }: { board: MatchBoard }) {
                 </Btn>
               </div>
             ) : c.queue.length === 0 ? (
-              <p className="rounded-2xl border-2 border-dashed border-ink/10 p-4 text-center text-sm text-ink/50">Belum ada match antre.</p>
+              <p className="rounded-2xl border-2 border-dashed border-ink/10 p-4 text-center text-sm text-ink/60">Belum ada match antre.</p>
             ) : null}
 
             {c.queue.length > 0 ? (
@@ -139,7 +139,7 @@ function Board({ board }: { board: MatchBoard }) {
                 {c.queue.map((m, i) => (
                   <li key={m.id} className="rounded-2xl border border-ink/10 p-3">
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-gold-700">
+                      <span className="mt-0.5 rounded-full bg-gold-100 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-gold-700">
                         Antre {i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -184,7 +184,7 @@ function Board({ board }: { board: MatchBoard }) {
         <h2 className="mb-1 text-xl font-extrabold text-ink">
           Daftar Tunggu <span className="ml-1 rounded-full bg-ink px-2.5 py-0.5 text-sm text-white">{waiting.length}</span>
         </h2>
-        <p className="mb-3 text-xs text-ink/50">Urut dari yang paling jarang main. Pemain yang istirahat tidak ikut dipilih / diacak.</p>
+        <p className="mb-3 text-xs text-ink/60">Urut dari yang paling jarang main. Pemain yang istirahat tidak ikut dipilih / diacak.</p>
         {board.players.length === 0 ? (
           <EmptyState>Belum ada member yang absen.</EmptyState>
         ) : (
@@ -212,7 +212,7 @@ function Board({ board }: { board: MatchBoard }) {
                 <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-ink/60">L{m.court}</span>
                 <div className="min-w-0 flex-1">
                   <Teams match={m} compact />
-                  <p className="mt-0.5 text-xs text-ink/50">
+                  <p className="mt-0.5 text-xs text-ink/60">
                     {m.scoreA !== null ? `${m.scoreA}–${m.scoreB}` : 'tanpa skor'} · {minutesBetween(m.startedAt, m.finishedAt, now)} mnt
                   </p>
                 </div>
@@ -262,12 +262,12 @@ function Teams({ match, compact }: { match: TrainingMatchView; compact?: boolean
   return (
     <div className={`${compact ? 'text-sm' : 'text-base'} leading-snug font-semibold text-ink`}>
       <p>{teamNames(match.teamA)}</p>
-      <p className="text-xs font-normal text-ink/50">
+      <p className="text-xs font-normal text-ink/60">
         vs{!compact ? ` · ${match.type === 'SINGLES' ? 'Tunggal' : 'Ganda'}` : ''}
       </p>
       <p>{teamNames(match.teamB)}</p>
       {match.createdBy ? (
-        <p className="mt-0.5 text-[11px] font-normal text-ink/45">
+        <p className="mt-0.5 text-xs font-normal text-ink/60">
           Diatur {match.createdByPengurus ? 'pengurus ' : 'admin '}
           {match.createdBy}
         </p>
@@ -288,7 +288,7 @@ function PlayerRow({ player: p, loading, onRest }: { player: PoolPlayer; loading
       <MemberAvatar name={p.fullName} photoUrl={p.photoUrl} className="size-9 shrink-0 text-xs" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{p.fullName}</p>
-        <p className="truncate text-xs text-ink/50">
+        <p className="truncate text-xs text-ink/60">
           {p.played}x main · {p.shuttles} kok{p.gender ? ` · ${GENDER_SHORT[p.gender]}` : ''}
         </p>
       </div>

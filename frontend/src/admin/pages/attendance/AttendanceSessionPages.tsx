@@ -493,7 +493,7 @@ export function AttendanceSessionDetailPage() {
                       <span className="font-bold text-ink tabular-nums">{wibTime(a.attendedAt)}</span>
                       <MethodBadge method={a.method} />
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-ink/50">
+                    <p className="mt-0.5 truncate text-xs text-ink/60">
                       {a.method === 'MANUAL'
                         ? `${a.manualReason ?? ''} · oleh ${a.recordedBy ?? 'admin'}`
                         : a.method === 'CONTINUED'
@@ -547,7 +547,7 @@ export function AttendanceSessionDetailPage() {
                           <MemberAvatar name={a.fullName} photoUrl={a.photoUrl} className="size-9 shrink-0 text-xs" />
                           <span>
                             <span className="block font-semibold text-ink">{a.fullName}</span>
-                            <span className="block text-xs text-ink/50">{a.memberNumber ?? '-'}</span>
+                            <span className="block text-xs text-ink/60">{a.memberNumber ?? '-'}</span>
                           </span>
                         </span>
                       </td>
@@ -559,14 +559,14 @@ export function AttendanceSessionDetailPage() {
                         {a.method === 'MANUAL' ? (
                           <>
                             {a.manualReason}
-                            <span className="block text-ink/50">oleh {a.recordedBy ?? 'admin'}</span>
+                            <span className="block text-ink/60">oleh {a.recordedBy ?? 'admin'}</span>
                           </>
                         ) : a.method === 'CONTINUED' ? (
                           <>Lanjutan dari sesi hari sebelumnya</>
                         ) : (
                           <>
                             {a.distance} m dari lapangan
-                            {a.accuracy !== null ? <span className="block text-ink/50">akurasi GPS ±{a.accuracy} m</span> : null}
+                            {a.accuracy !== null ? <span className="block text-ink/60">akurasi GPS ±{a.accuracy} m</span> : null}
                           </>
                         )}
                         {a.manualNote ? <span className="block text-gold-700">Catatan: {a.manualNote}</span> : null}
@@ -574,7 +574,7 @@ export function AttendanceSessionDetailPage() {
                       <td className="px-4 py-3 tabular-nums">
                         <b>{a.shuttles + a.matchShuttles}</b>
                         {a.shuttles > 0 && a.matchShuttles > 0 ? (
-                          <span className="block text-xs text-ink/50">
+                          <span className="block text-xs text-ink/60">
                             {a.matchShuttles} match + {a.shuttles}
                           </span>
                         ) : null}
@@ -733,14 +733,14 @@ export function AttendanceManualPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="p-4">
           <label className="relative mb-3 block">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/50" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/60" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama / No. Member..." className={`${adminInput} pl-10`} />
           </label>
-          <p className="mb-1 text-xs font-semibold text-ink/50">Member aktif yang belum absen ({candidates.data?.length ?? 0})</p>
+          <p className="mb-1 text-xs font-semibold text-ink/60">Member aktif yang belum absen ({candidates.data?.length ?? 0})</p>
           {candidates.isPending ? (
             <div className="h-48 animate-pulse rounded-xl bg-ink/10" />
           ) : list.length === 0 ? (
-            <p className="py-8 text-center text-sm text-ink/50">{query ? 'Tidak ada yang cocok.' : 'Semua member aktif sudah tercatat hadir.'}</p>
+            <p className="py-8 text-center text-sm text-ink/60">{query ? 'Tidak ada yang cocok.' : 'Semua member aktif sudah tercatat hadir.'}</p>
           ) : (
             <ul className="max-h-[60vh] divide-y divide-ink/8 overflow-y-auto">
               {list.map((c) => (
@@ -750,7 +750,7 @@ export function AttendanceManualPage() {
                     <MemberAvatar name={c.fullName} photoUrl={c.photoUrl} className="size-9 shrink-0 text-xs" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{c.fullName}</span>
-                      <span className="block text-xs text-ink/50">
+                      <span className="block text-xs text-ink/60">
                         {c.memberNumber ?? '-'}
                         {c.category ? ` · ${CATEGORY_LABEL[c.category]}` : ''}
                       </span>
@@ -881,7 +881,7 @@ export function AttendanceMemberRecapPage() {
                     {h.attended && h.attendedAt && h.method ? (
                       <span className="flex flex-wrap items-center gap-2 text-green-700">
                         <b>Hadir {wibTime(h.attendedAt)}</b> <MethodBadge method={h.method} />
-                        {h.manualReason ? <span className="text-xs text-ink/50">{h.manualReason}</span> : null}
+                        {h.manualReason ? <span className="text-xs text-ink/60">{h.manualReason}</span> : null}
                       </span>
                     ) : (
                       <b className="text-red-600">Tidak hadir</b>

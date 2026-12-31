@@ -35,7 +35,7 @@ export function StandingsTable({
   return (
     <div className={`rounded-2xl bg-white shadow-[0_4px_14px_rgba(15,13,10,0.07)] ${byScore ? 'overflow-x-auto' : 'overflow-hidden'}`}>
       <table className={`w-full text-left text-[13px] tabular-nums ${byScore ? 'min-w-[640px]' : ''}`}>
-        <thead className="bg-gold-100/70 text-[11px] leading-tight font-bold text-gold-700">
+        <thead className="bg-gold-100/70 text-xs leading-tight font-bold text-gold-700">
           {byScore ? (
             // Kolom seperti sheet klasemen: skor memasukkan, kemasukkan, selisih, total game, menang, kalah, poin
             <tr>
@@ -78,7 +78,7 @@ export function StandingsTable({
                   </td>
                   <td className={`py-2.5 pr-1 leading-tight ${isMine ? 'font-bold text-gold-700' : 'text-ink'}`}>
                     {r.team}
-                    {r.qualified ? <span className="ml-1 text-[10px] font-bold text-green-700">LOLOS</span> : null}
+                    {r.qualified ? <span className="ml-1 text-xs font-bold text-status-live-ink">Lolos</span> : null}
                   </td>
                   {byScore ? (
                     <>
@@ -123,7 +123,7 @@ export function StandingsTable({
                             <li key={m.matchId} className="flex items-center gap-2 py-2">
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-ink">vs {m.opponent}</span>
-                                <span className="text-ink/50">{formatLongDate(m.matchDate)}</span>
+                                <span className="text-ink/60">{formatLongDate(m.matchDate)}</span>
                               </span>
                               <span className={`shrink-0 text-right font-bold ${m.won ? 'text-status-live-ink' : 'text-ink/70'}`}>
                                 {m.won ? 'Menang' : 'Kalah'}

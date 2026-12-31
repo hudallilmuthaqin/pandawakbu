@@ -180,7 +180,7 @@ export function MatchSchedulePage() {
                               {m.title ? <span className="block truncate text-[17px] font-extrabold text-ink">{m.title}</span> : null}
                               <span className="block text-[15px] leading-snug font-bold text-ink">
                                 <span className="block">{m.teamA}</span>
-                                <span className="block text-xs font-bold text-gold-600">vs</span>
+                                <span className="block text-xs font-bold text-gold-700">vs</span>
                                 <span className="block">{m.teamB}</span>
                               </span>
                             </span>

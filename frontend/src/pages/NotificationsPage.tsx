@@ -35,7 +35,7 @@ function NotificationItem({ item, fresh, onOpen }: { item: AppNotification; fres
           unread ? 'bg-gold-50 ring-1 ring-gold-200' : 'bg-white'
         }`}
       >
-        <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${unread ? 'bg-gold-gradient text-ink' : 'bg-ink/5 text-ink/50'}`}>
+        <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${unread ? 'bg-gold-gradient text-ink' : 'bg-ink/5 text-ink/60'}`}>
           <Icon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ function NotificationItem({ item, fresh, onOpen }: { item: AppNotification; fres
             {unread ? <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-red-600" aria-label="baru" /> : null}
           </span>
           <span className="mt-1 block text-sm leading-snug text-ink/70">{item.body}</span>
-          <span className="mt-1.5 block text-xs text-ink/50">{formatRelative(item.createdAt)}</span>
+          <span className="mt-1.5 block text-xs text-ink/60">{formatRelative(item.createdAt)}</span>
         </span>
       </button>
     </li>

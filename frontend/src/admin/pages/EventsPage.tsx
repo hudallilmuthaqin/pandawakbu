@@ -71,7 +71,7 @@ export function EventsPage() {
                     <span className="flex items-center gap-1 text-xs font-semibold text-ink/70">
                       <Users className="size-3.5" /> {e.registrantCount} peserta
                     </span>
-                    <ChevronRight className="ml-auto size-4 text-ink/40" />
+                    <ChevronRight className="ml-auto size-4 text-ink/60" />
                   </div>
                 </div>
               </Link>

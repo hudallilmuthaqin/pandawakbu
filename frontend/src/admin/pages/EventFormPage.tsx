@@ -195,14 +195,14 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
                   }`}
                 >
                   <span className="block text-sm font-bold">{title}</span>
-                  <span className={`block text-xs ${scoreSets === value ? 'text-gold-300' : 'text-ink/50'}`}>{desc}</span>
+                  <span className={`block text-xs ${scoreSets === value ? 'text-gold-300' : 'text-ink/60'}`}>{desc}</span>
                 </button>
               ))}
             </div>
             {errors.scoreSets?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.scoreSets.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">Menentukan kolom skor di form pertandingan dan cara hitung klasemen</span>
+              <span className="mt-1 block text-xs text-ink/60">Menentukan kolom skor di form pertandingan dan cara hitung klasemen</span>
             )}
           </div>
           {/* Bukan <Field>: label pembungkus akan ikut menekan tombol stepper saat teksnya diklik */}
@@ -221,7 +221,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             {errors.courtCount?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.courtCount.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">Jadi pilihan "Lapangan 1 … {courtCount}" di form pertandingan</span>
+              <span className="mt-1 block text-xs text-ink/60">Jadi pilihan "Lapangan 1 … {courtCount}" di form pertandingan</span>
             )}
           </div>
           {/* Bukan <Field>: Field berupa <label>, klik judul akan ikut mencentang kategori pertama. */}
@@ -235,7 +235,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             {errors.competitionTypes?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.competitionTypes.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">
+              <span className="mt-1 block text-xs text-ink/60">
                 Pilih satu atau lebih; jadi pilihan di form pendaftaran member. Kategori ganda disusun pasangannya di bawah Peserta Terdaftar.
               </span>
             )}
@@ -270,7 +270,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
               }}
               error={errors.removeImage?.message}
             />
-            <p className="mt-2 text-xs text-ink/50">Disarankan gambar landscape. Bagian kanan gambar paling terlihat di aplikasi.</p>
+            <p className="mt-2 text-xs text-ink/60">Disarankan gambar landscape. Bagian kanan gambar paling terlihat di aplikasi.</p>
           </Card>
           <div className="flex flex-col gap-2">
             <Btn type="submit" loading={save.isPending} disabled={!!event && !isDirty && !image}>
@@ -365,7 +365,7 @@ function ParticipantAvatar({ r, className }: { r: Registration; className: strin
 }
 
 function GuestBadge({ className = 'ml-1.5' }: { className?: string }) {
-  return <span className={`inline-block rounded-full bg-[#FAECE7] px-2 py-0.5 text-[11px] font-bold text-[#993C1D] ${className}`}>Non-member</span>
+  return <span className={`inline-block rounded-full bg-[#FAECE7] px-2 py-0.5 text-xs font-bold text-[#993C1D] ${className}`}>Non-member</span>
 }
 
 function RegistrationsSection({ event }: { event: AdminEvent }) {
@@ -449,7 +449,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                     <span className="rounded-full bg-gold-100 px-2 py-0.5 font-semibold text-gold-700">{r.competitionCategory}</span>
                     {r.club ?? ''}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-ink/50">
+                  <span className="mt-0.5 block truncate text-xs text-ink/60">
                     {r.phone} · daftar {formatInstant(r.registeredAt)}
                   </span>
                 </span>
@@ -488,7 +488,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                         {r.guest ? (
                           <GuestBadge className="ml-0" />
                         ) : (
-                          <span className="block tabular-nums text-xs text-ink/50">{r.memberNumber ?? 'belum ada No. Member'}</span>
+                          <span className="block tabular-nums text-xs text-ink/60">{r.memberNumber ?? 'belum ada No. Member'}</span>
                         )}
                       </span>
                     </PersonLink>
@@ -500,7 +500,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                     <span className="block">{r.phone}</span>
                     <span className="block text-ink/60">{r.email}</span>
                   </td>
-                  <td className="px-4 py-3">{r.club ?? <span className="text-ink/40">-</span>}</td>
+                  <td className="px-4 py-3">{r.club ?? <span className="text-ink/60">-</span>}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-ink/60">{formatInstant(r.registeredAt)}</td>
                   <td className="px-4 py-3 text-right">
                     <button

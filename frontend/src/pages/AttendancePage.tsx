@@ -189,7 +189,7 @@ function SessionCard({
           </p>
           <QuotaMeter label="Putra" used={session.maleCount} quota={session.quotaMale} />
           <QuotaMeter label="Putri" used={session.femaleCount} quota={session.quotaFemale} />
-          <p className="mt-1.5 text-[11px] text-ink/50">Kuota terisi sesuai urutan absen.</p>
+          <p className="mt-1.5 text-xs text-ink/60">Kuota terisi sesuai urutan absen.</p>
         </div>
       ) : null}
 
@@ -269,7 +269,7 @@ function DrillingRegistration({ session: u }: { session: UpcomingSession }) {
         </button>
       )}
       {error ? <p className="mt-2 text-xs font-semibold text-red-600">{error}</p> : null}
-      {u.registrationOpen ? <p className="mt-1.5 text-[11px] text-ink/50">Pendaftaran ditutup {deadline} atau saat kuota penuh.</p> : null}
+      {u.registrationOpen ? <p className="mt-1.5 text-xs text-ink/60">Pendaftaran ditutup {deadline} atau saat kuota penuh.</p> : null}
     </div>
   )
 }
@@ -280,7 +280,7 @@ function QuotaMeter({ label, used, quota }: { label: string; used: number; quota
     <div className="mt-1 flex items-center gap-2 text-xs">
       <span className="w-10 font-semibold text-ink/70">{label}</span>
       {quota === null ? (
-        <span className="text-ink/50">Tanpa batas · {used} hadir</span>
+        <span className="text-ink/60">Tanpa batas · {used} hadir</span>
       ) : (
         <>
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10">
@@ -473,7 +473,7 @@ export function AttendancePage() {
                           <p className="flex items-center gap-1.5 font-semibold text-ink">
                             <span className="truncate">{u.title}</span>
                             <span
-                              className={`shrink-0 rounded-full px-2 py-px text-[10px] font-bold ${u.category === 'DRILLING' ? 'bg-ink text-gold-300' : 'bg-gold-100 text-gold-700'}`}
+                              className={`shrink-0 rounded-full px-2 py-px text-xs font-bold ${u.category === 'DRILLING' ? 'bg-ink text-gold-300' : 'bg-gold-100 text-gold-700'}`}
                             >
                               {u.category === 'DRILLING' ? 'Drilling' : 'Latihan'}
                             </span>
@@ -486,7 +486,7 @@ export function AttendancePage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 px-1 text-xs text-ink/50">
+                  <p className="mt-1.5 px-1 text-xs text-ink/60">
                     Latihan: absen saat sesi dibuka.
                     {data.upcomingSessions.some((u) => u.registration) ? ' Drilling berkuota: daftar sebelum jam buka, selama kuota masih ada.' : ''}
                   </p>

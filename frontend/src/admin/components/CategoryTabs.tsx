@@ -31,7 +31,7 @@ export function CategoryTabs({
             } ${k === NO_CATEGORY && !on ? 'border-dashed' : ''}`}
           >
             {k === null ? 'Semua kategori' : categoryLabel(k)}
-            {k !== null && counts?.[k] !== undefined ? <span className={on ? 'text-ink/60' : 'text-ink/40'}>{counts[k]}</span> : null}
+            {k !== null && counts?.[k] !== undefined ? <span className={on ? 'text-ink/60' : 'text-ink/60'}>{counts[k]}</span> : null}
           </button>
         )
       })}

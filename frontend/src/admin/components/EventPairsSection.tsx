@@ -69,7 +69,7 @@ export function EventPairsSection({ event, registrations }: { event: AdminEvent;
               c === active ? 'bg-gold-400 text-ink' : 'border border-ink/12 bg-white text-ink/70 hover:border-gold-400'
             }`}
           >
-            {c} <span className="text-ink/50">· {countOf(c)}</span>
+            {c} <span className="text-ink/60">· {countOf(c)}</span>
           </button>
         ))}
       </div>
@@ -81,7 +81,7 @@ export function EventPairsSection({ event, registrations }: { event: AdminEvent;
           {pairs.isPending ? (
             <div className="h-24 animate-pulse rounded-xl bg-ink/8" />
           ) : catPairs.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-sm text-ink/50">
+            <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-sm text-ink/60">
               Belum ada pasangan. Centang 2 pemain di sebelah lalu klik <b>Jadikan pasangan</b>.
             </p>
           ) : (
@@ -121,7 +121,7 @@ export function EventPairsSection({ event, registrations }: { event: AdminEvent;
             Belum berpasangan <span className="rounded-full bg-ink/8 px-2 py-0.5 text-xs text-ink/70">{solo.length}</span>
           </p>
           {solo.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-sm text-ink/50">
+            <p className="rounded-xl border border-dashed border-ink/15 p-4 text-center text-sm text-ink/60">
               {countOf(active!) === 0 ? `Belum ada peserta ${active}.` : 'Semua peserta sudah berpasangan.'}
             </p>
           ) : (

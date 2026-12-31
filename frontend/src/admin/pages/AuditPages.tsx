@@ -82,7 +82,7 @@ function AuditGate() {
         <Btn type="submit" loading={unlock.isPending} icon={<LockOpen className="size-4" />} className="w-full">
           Buka Audit
         </Btn>
-        <p className="text-center text-xs text-ink/50">Salah 5 kali = terkunci 15 menit. Akses terbuka 30 menit lalu terkunci lagi.</p>
+        <p className="text-center text-xs text-ink/60">Salah 5 kali = terkunci 15 menit. Akses terbuka 30 menit lalu terkunci lagi.</p>
       </form>
     </Card>
   )
@@ -138,13 +138,13 @@ function MembersView({ status }: { status: AuditStatus }) {
                   <span className="truncate font-semibold text-ink">{m.fullName}</span>
                   {m.status !== 'ACTIVE' ? <StatusBadge status={m.status} /> : null}
                 </span>
-                <span className="block truncate text-xs text-ink/50">{m.memberNumber ?? 'Belum punya No. Member'}</span>
+                <span className="block truncate text-xs text-ink/60">{m.memberNumber ?? 'Belum punya No. Member'}</span>
               </span>
               <span className="hidden min-w-0 text-right sm:block">
                 <span className="block truncate text-sm text-ink/80">{m.lastActivity ?? '-'}</span>
-                <span className="block text-xs text-ink/50">{m.lastActivityAt ? formatRelative(m.lastActivityAt) : ''}</span>
+                <span className="block text-xs text-ink/60">{m.lastActivityAt ? formatRelative(m.lastActivityAt) : ''}</span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-ink/40" />
+              <ChevronRight className="size-4 shrink-0 text-ink/60" />
             </Link>
           ))}
         </Card>
@@ -160,7 +160,7 @@ function MembersView({ status }: { status: AuditStatus }) {
                 <span className="flex-1 text-ink/80">
                   {g.adminName} · {g.success ? 'berhasil' : 'jawaban salah'}
                 </span>
-                <span className="text-xs text-ink/50">{formatRelative(g.createdAt)}</span>
+                <span className="text-xs text-ink/60">{formatRelative(g.createdAt)}</span>
               </div>
             ))}
           </Card>
@@ -207,7 +207,7 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
             <MemberAvatar name={m.fullName} photoUrl={m.photoUrl} className="size-12 shrink-0 text-sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-extrabold text-ink">{m.fullName}</p>
-              <p className="truncate text-xs text-ink/50">{m.memberNumber ?? 'Belum punya No. Member'}</p>
+              <p className="truncate text-xs text-ink/60">{m.memberNumber ?? 'Belum punya No. Member'}</p>
             </div>
             <AdminSelect
               value={String(days)}
@@ -237,7 +237,7 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
             <div className={`space-y-5 ${data.isPlaceholderData ? 'opacity-60' : ''}`}>
               {groups.map(([day, items]) => (
                 <section key={day}>
-                  <p className="mb-2 text-xs font-bold text-ink/50">{formatLongDate(day)}</p>
+                  <p className="mb-2 text-xs font-bold text-ink/60">{formatLongDate(day)}</p>
                   <ol className="relative space-y-2 border-l-2 border-gold-200 pl-5">
                     {items.map((a) => (
                       <li key={a.id} className="relative">
@@ -247,14 +247,14 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
                         <div className="rounded-2xl bg-white px-4 py-2.5 shadow-[0_2px_10px_rgba(15,13,10,0.05)]">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-sm font-bold ${a.failed ? 'text-red-700' : 'text-ink'}`}>{a.title}</span>
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${CATEGORY_STYLE[a.category].className}`}>
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${CATEGORY_STYLE[a.category].className}`}>
                               {CATEGORY_STYLE[a.category].label}
                             </span>
-                            <span className="ml-auto text-xs text-ink/50 tabular-nums">{hhmm(a.createdAt)}</span>
+                            <span className="ml-auto text-xs text-ink/60 tabular-nums">{hhmm(a.createdAt)}</span>
                           </div>
                           {a.detail ? <p className="mt-0.5 text-xs text-ink/60">{a.detail}</p> : null}
                           {a.device || a.ip ? (
-                            <p className="mt-0.5 text-[11px] text-ink/40">{[a.device, a.ip ? `IP ${a.ip}` : null].filter(Boolean).join(' · ')}</p>
+                            <p className="mt-0.5 text-xs text-ink/60">{[a.device, a.ip ? `IP ${a.ip}` : null].filter(Boolean).join(' · ')}</p>
                           ) : null}
                         </div>
                       </li>

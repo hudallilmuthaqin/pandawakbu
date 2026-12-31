@@ -126,7 +126,7 @@ export function MembersPage() {
                       </span>
                     </Link>
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-xs whitespace-nowrap">{m.memberNumber ?? <span className="text-ink/40">-</span>}</td>
+                  <td className="px-4 py-3 tabular-nums text-xs whitespace-nowrap">{m.memberNumber ?? <span className="text-ink/60">-</span>}</td>
                   <td className="px-4 py-3"><CategoryText category={m.category} /></td>
                   <td className="px-4 py-3"><StatusBadge status={m.status} /></td>
                   <td className="px-4 py-3 whitespace-nowrap text-ink/60">{formatInstant(m.createdAt)}</td>

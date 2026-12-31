@@ -34,7 +34,7 @@ export function BidSection({ eventId, matchId }: { eventId: number; matchId: num
         <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
           <HandCoins className="size-5 text-gold-600" /> Bid
         </h2>
-        <span className="text-xs text-ink/50">{b.open ? 'ditutup saat skor mulai diisi' : b.winner ? 'pertandingan selesai' : 'bid ditutup'}</span>
+        <span className="text-xs text-ink/60">{b.open ? 'ditutup saat skor mulai diisi' : b.winner ? 'pertandingan selesai' : 'bid ditutup'}</span>
       </div>
 
       {b.open && !b.reason ? (
@@ -62,7 +62,7 @@ export function BidSection({ eventId, matchId }: { eventId: number; matchId: num
           ))}
         </div>
       )}
-      <p className="mt-3 px-1 text-center text-[11px] text-ink/45">Hanya pencatatan antar member. Tidak ada uang atau pembayaran di aplikasi.</p>
+      <p className="mt-3 px-1 text-center text-xs text-ink/60">Hanya pencatatan antar member. Tidak ada uang atau pembayaran di aplikasi.</p>
 
       {sheetOpen ? (
         <CreateSheet
@@ -92,10 +92,10 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
         <MemberAvatar name={bid.creator.fullName} photoUrl={bid.creator.photoUrl} className="size-10 shrink-0 text-xs" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-ink">
-            <b className="font-bold">{bid.mine ? 'Kamu' : bid.creator.fullName}</b> <span className="text-ink/50">bid</span>{' '}
+            <b className="font-bold">{bid.mine ? 'Kamu' : bid.creator.fullName}</b> <span className="text-ink/60">bid</span>{' '}
             <b className="font-bold text-gold-700">{bid.stake}</b> {badge}
           </p>
-          <p className="mt-0.5 text-xs text-ink/55">jagokan {bid.sideLabel}</p>
+          <p className="mt-0.5 text-xs text-ink/60">jagokan {bid.sideLabel}</p>
         </div>
         {bid.mine && open ? (
           <button
@@ -137,8 +137,8 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
               </button>
             ) : null}
           </div>
-          {bid.canJoin ? <p className="mt-1 text-[11px] text-ink/40">Join = kamu jagokan {bid.opponentLabel}</p> : null}
-          {open && bid.joinedByMe ? <p className="mt-1 text-[11px] text-ink/40">Kamu jagokan {bid.opponentLabel}. Ketuk untuk keluar.</p> : null}
+          {bid.canJoin ? <p className="mt-1 text-xs text-ink/60">Join = kamu jagokan {bid.opponentLabel}</p> : null}
+          {open && bid.joinedByMe ? <p className="mt-1 text-xs text-ink/60">Kamu jagokan {bid.opponentLabel}. Ketuk untuk keluar.</p> : null}
         </>
       ) : (
         <Settlement bid={bid} busy={busy} run={run} />
@@ -148,7 +148,7 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
 }
 
 function Settlement({ bid, busy, run }: { bid: Bid; busy: boolean; run: Run }) {
-  if (bid.joins.length === 0) return <p className="mt-3 text-xs text-ink/50">Tidak ada yang join penawaran ini.</p>
+  if (bid.joins.length === 0) return <p className="mt-3 text-xs text-ink/60">Tidak ada yang join penawaran ini.</p>
   const creatorWon = bid.outcome === 'WON'
   const who = bid.mine ? 'kamu' : bid.creator.fullName
   const paid = bid.joins.filter((j) => j.status === 'PAID').length
@@ -212,10 +212,10 @@ function SettleRow({ join: j, busy, run }: { join: BidJoin; busy: boolean; run: 
       <MemberAvatar name={j.member.fullName} photoUrl={j.member.photoUrl} className={`size-8 shrink-0 text-[10px] ${j.status === 'PAID' ? 'ring-2 ring-green-500' : ''}`} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{j.member.fullName}</p>
-        <p className={`truncate text-[11px] ${j.status === 'CLAIMED' ? 'text-gold-700' : j.status === 'PAID' ? 'text-green-700' : 'text-ink/50'}`}>{status}</p>
+        <p className={`truncate text-xs ${j.status === 'CLAIMED' ? 'text-gold-700' : j.status === 'PAID' ? 'text-green-700' : 'text-ink/60'}`}>{status}</p>
       </div>
       {button ?? (
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${j.status === 'PAID' ? 'bg-green-100 text-green-700' : 'bg-gold-100 text-gold-700'}`}>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${j.status === 'PAID' ? 'bg-green-100 text-green-700' : 'bg-gold-100 text-gold-700'}`}>
           {j.status === 'PAID' ? 'Lunas' : 'Belum lunas'}
         </span>
       )}
@@ -296,7 +296,7 @@ function CreateSheet({
         <button type="submit" disabled={busy} className="bg-gold-gradient flex h-12 w-full items-center justify-center rounded-full font-bold text-ink disabled:opacity-60">
           {busy ? 'Menyimpan...' : 'Buka penawaran'}
         </button>
-        <p className="mt-2 text-center text-[11px] text-ink/50">Kalau jagoanmu kalah, kamu mentraktir setiap orang yang join.</p>
+        <p className="mt-2 text-center text-xs text-ink/60">Kalau jagoanmu kalah, kamu mentraktir setiap orang yang join.</p>
       </form>
     </div>
   )
