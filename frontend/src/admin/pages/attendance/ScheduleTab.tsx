@@ -108,7 +108,7 @@ export function ScheduleTab() {
           oleh pengurus / admin. Kalau di hari itu sudah ada sesi lain dengan kategori dan jam yang sama, jadwal dilewati.
         </p>
         <Btn icon={<Plus className="size-4" />} onClick={() => setDraft(emptyDraft)}>
-          Tambah Jadwal
+          Tambah jadwal
         </Btn>
       </Card>
 

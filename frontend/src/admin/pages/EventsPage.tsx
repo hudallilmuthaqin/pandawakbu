@@ -37,7 +37,7 @@ export function EventsPage() {
         description="Buat dan atur event, lihat serta unduh daftar pesertanya."
         actions={
           <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/event/baru')}>
-            Tambah Event
+            Tambah event
           </Btn>
         }
       />

@@ -114,7 +114,7 @@ function TermsDialog({ onClose, onAgree, kind = 'MEMBERSHIP', preview }: Omit<Pr
             onClick={onAgree}
             className="bg-gold-gradient mt-5 flex h-14 w-full items-center justify-center gap-3 rounded-2xl text-lg font-bold text-ink transition active:scale-[0.98] disabled:opacity-50"
           >
-            Setujui &amp; Lanjutkan
+            Setujui &amp; lanjutkan
             <ArrowRight className="size-5" />
           </button>
         </div>

@@ -40,13 +40,13 @@ export function AdminLoginPage() {
   const error = missing
     ? needsCode
       ? 'Masukkan kode 6 digit dari aplikasi authenticator'
-      : 'Username dan password wajib diisi'
+      : 'Nama pengguna dan kata sandi wajib diisi'
     : login.error instanceof ApiError && login.error.twoFactorRequired
       ? null
     : login.error instanceof ApiError
       ? login.error.message
       : login.error
-        ? 'Login gagal, coba lagi.'
+        ? 'Gagal masuk, coba lagi.'
         : null
 
   return (
@@ -75,8 +75,8 @@ export function AdminLoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
-              placeholder="Username"
-              aria-label="Username"
+              placeholder="Nama pengguna"
+              aria-label="Nama pengguna"
               className={`${inputClass} h-13 py-3.5 pl-12`}
             />
           </div>
@@ -86,8 +86,8 @@ export function AdminLoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              placeholder="Password"
-              aria-label="Password"
+              placeholder="Kata Sandi"
+              aria-label="Kata Sandi"
               className={`${inputClass} h-13 py-3.5 pl-12`}
             />
           </div>

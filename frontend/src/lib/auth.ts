@@ -83,8 +83,8 @@ export function useMe() {
 }
 
 const COOKIE_BLOCKED_MESSAGE =
-  'Login berhasil, tapi browser di HP ini tidak menyimpan data login (cookie diblokir). Buka Chrome → Setelan → Setelan situs → ' +
-  'Cookie / data situs, izinkan untuk pbpandawakbu.com, lalu login lagi.'
+  'Berhasil masuk, tapi browser di HP ini tidak menyimpan data masuk (cookie diblokir). Buka Chrome → Setelan → Setelan situs → ' +
+  'Cookie / data situs, izinkan untuk pbpandawakbu.com, lalu masuk lagi.'
 
 export function useLogin() {
   const queryClient = useQueryClient()

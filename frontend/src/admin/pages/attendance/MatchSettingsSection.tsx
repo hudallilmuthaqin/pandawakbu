@@ -102,7 +102,7 @@ function SettingsForm({ initial }: { initial: MatchSettings }) {
         <Row label="Jenis match">
           <Segmented value={v.type} onChange={(x) => set('type', x)} options={[['SINGLES', 'Tunggal'], ['DOUBLES', 'Ganda']]} />
         </Row>
-        <Row label="Gender" hint="Campuran: ganda = tiap tim 1 putra & 1 putri; tunggal = putra lawan putri.">
+        <Row label="Jenis kelamin" hint="Campuran: ganda = tiap tim 1 putra & 1 putri; tunggal = putra lawan putri.">
           <Segmented
             value={v.genderRule}
             onChange={(x) => set('genderRule', x)}

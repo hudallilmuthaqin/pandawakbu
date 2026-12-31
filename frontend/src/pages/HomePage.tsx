@@ -123,7 +123,7 @@ export function HomePage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold text-ink">Informasi Terbaru</h2>
           <Link to="/informasi" className="flex items-center text-sm font-medium text-ink">
-            Lihat Semua
+            Lihat semua
             <ChevronRight className="size-4" />
           </Link>
         </div>

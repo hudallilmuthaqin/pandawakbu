@@ -7,7 +7,7 @@ export type AttendanceMethod = 'BUTTON' | 'QR' | 'MANUAL' | 'CONTINUED' | 'REGIS
 
 export const METHOD_LABEL: Record<AttendanceMethod, string> = {
   BUTTON: 'Tombol',
-  QR: 'Scan QR',
+  QR: 'Pindai QR',
   MANUAL: 'Dicatat pengurus',
   CONTINUED: 'Lanjutan',
   REGISTERED: 'Daftar drilling',

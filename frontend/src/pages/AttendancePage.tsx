@@ -134,7 +134,7 @@ function OutcomeDialog({ outcome, onClose, onRetry }: { outcome: Outcome; onClos
                   to="/profil/edit"
                   className="bg-gold-gradient flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
                 >
-                  <UserRoundPen className="size-4" /> Ubah Profil
+                  <UserRoundPen className="size-4" /> Ubah profil
                 </Link>
               ) : !(['ALREADY_CHECKED_IN', 'SESSION_CLOSED', 'QUOTA_FULL'] as string[]).includes(outcome.failure.code) ? (
                 <button
@@ -142,7 +142,7 @@ function OutcomeDialog({ outcome, onClose, onRetry }: { outcome: Outcome; onClos
                   onClick={() => onRetry(outcome.retry)}
                   className="bg-gold-gradient flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
                 >
-                  <RefreshCw className="size-4" /> Coba Lagi
+                  <RefreshCw className="size-4" /> Coba lagi
                 </button>
               ) : null}
             </div>
@@ -217,7 +217,7 @@ function SessionCard({
             disabled={busy}
             className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink font-bold text-gold-300 active:scale-[0.98] disabled:opacity-70"
           >
-            <QrCode className="size-5" /> Scan QR
+            <QrCode className="size-5" /> Pindai QR
           </button>
         </div>
       )}
@@ -419,7 +419,7 @@ export function AttendancePage() {
                       }}
                       className="bg-gold-gradient h-11 flex-1 rounded-full font-bold text-ink disabled:opacity-70"
                     >
-                      Absen Sekarang
+                      Absen sekarang
                     </button>
                   </div>
                 </section>
@@ -522,7 +522,7 @@ export function AttendancePage() {
                   <>
                     <AttendanceHistoryList items={data.history.slice(0, 3)} />
                     <Link to="/absensi/riwayat" className="mt-3 flex items-center justify-center gap-1 text-sm font-semibold text-gold-700">
-                      Riwayat Kehadiran Saya <ChevronRight className="size-4" />
+                      Riwayat kehadiran saya <ChevronRight className="size-4" />
                     </Link>
                   </>
                 )}

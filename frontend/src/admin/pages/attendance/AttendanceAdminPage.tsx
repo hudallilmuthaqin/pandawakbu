@@ -28,11 +28,11 @@ export function AttendanceAdminPage() {
     <>
       <PageHeader
         title="Absensi"
-        description="Sesi absensi latihan (mis. 20:00–23:59): dibuka otomatis sesuai jadwal atau jam buka, member absen lewat tombol / scan QR dalam radius lapangan. Lewat 00:00 kehadiran dicatat manual."
+        description="Sesi absensi latihan (mis. 20:00–23:59): dibuka otomatis sesuai jadwal atau jam buka, member absen lewat tombol / pindai QR dalam radius lapangan. Lewat 00:00 kehadiran dicatat manual."
         actions={
           tab === 'sesi' ? (
             <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/absensi/baru')} disabled={!!locationMissing}>
-              Buat Sesi
+              Buat sesi
             </Btn>
           ) : null
         }

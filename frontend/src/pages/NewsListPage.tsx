@@ -16,7 +16,7 @@ function isStatus(v: string | null): v is NewsStatus {
   return v === 'ON_GOING' || v === 'COMING_SOON' || v === 'FINISHED'
 }
 
-/** Halaman "Informasi Terbaru" (dari tombol "Lihat Semua" di beranda). */
+/** Halaman "Informasi Terbaru" (dari tombol "Lihat semua" di beranda). */
 export function NewsListPage() {
   // Tab disimpan di URL agar tetap sama saat kembali dari detail informasi
   const [params, setParams] = useSearchParams()

@@ -260,10 +260,10 @@ function MatchesManager({ event }: { event: AdminEvent }) {
         actions={
           <div className="flex flex-wrap gap-2">
             <Btn variant="outline" icon={<FileSpreadsheet className="size-4" />} onClick={() => setImportOpen(true)}>
-              Impor Hasil
+              Impor hasil
             </Btn>
             <Btn icon={<Plus className="size-4" />} onClick={openNew}>
-              Tambah Pertandingan
+              Tambah pertandingan
             </Btn>
           </div>
         }
@@ -564,7 +564,7 @@ function DayImage({ eventId, date, imageUrl }: { eventId: number; date: string; 
           className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-dashed border-gold-400 bg-white px-3 text-sm font-bold text-gold-700 hover:bg-gold-50 disabled:opacity-50"
         >
           <ImagePlus className="size-4" />
-          {save.isPending ? 'Mengunggah...' : 'Upload gambar jadwal'}
+          {save.isPending ? 'Mengunggah...' : 'Unggah gambar jadwal'}
         </button>
         {picker}
       </div>
@@ -960,13 +960,13 @@ function MatchEditor({ event, match, matches }: { event: AdminEvent; match: Matc
               {oneSet
                 ? 'Format 1 set (diatur di Ubah Event), mis. 42 - 35.'
                 : rubber
-                  ? 'Skor 1-1: set 3 dibuka sebagai penentu (rubber).'
+                  ? 'Skor 1-1: set 3 dibuka sebagai set penentu.'
                   : 'Set 3 dibuka otomatis jika skor set 1 dan 2 seri 1-1.'}
             </p>
           )}
           {scoreWinner && !walkover ? (
             <p className="mt-2 rounded-xl bg-green-50 px-3 py-2 text-[13px] font-semibold text-green-800">
-              Pemenang: {scoreWinner} · {oneSet ? `${w1a}-${w1b}` : `${Math.max(setsA, setsB)}-${Math.min(setsA, setsB)} set${setsA + setsB === 3 ? ' (rubber)' : ''}`}
+              Pemenang: {scoreWinner} · {oneSet ? `${w1a}-${w1b}` : `${Math.max(setsA, setsB)}-${Math.min(setsA, setsB)} set${setsA + setsB === 3 ? ' (set penentu)' : ''}`}
             </p>
           ) : null}
         </div>

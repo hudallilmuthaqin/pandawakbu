@@ -77,13 +77,13 @@ export function MemberProfile({
       {justSaved ? (
         <div role="status" className="mx-4 mt-4 flex gap-3 rounded-2xl bg-green-50 p-3 text-[13px] text-green-800">
           <CircleCheck className="size-5 shrink-0" />
-          Profile berhasil diperbarui.
+          Profil berhasil diperbarui.
         </div>
       ) : null}
       {passwordChanged ? (
         <div role="status" className="mx-4 mt-4 flex gap-3 rounded-2xl bg-green-50 p-3 text-[13px] text-green-800">
           <CircleCheck className="size-5 shrink-0" />
-          Password berhasil diganti. Perangkat lain yang memakai akun ini sudah otomatis keluar.
+          Kata sandi berhasil diganti. Perangkat lain yang memakai akun ini sudah otomatis keluar.
         </div>
       ) : null}
 
@@ -94,14 +94,14 @@ export function MemberProfile({
             className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
           >
             <Pencil className="size-4" />
-            Edit Profile
+            Ubah profil
           </Link>
           <Link
             to="/profil/password"
             className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
           >
             <KeyRound className="size-4" />
-            Ubah Password
+            Ubah kata sandi
           </Link>
           {member.status === 'ACTIVE' ? (
             <Link
@@ -109,7 +109,7 @@ export function MemberProfile({
               className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
             >
               <Swords className="size-4" />
-              Riwayat Match
+              Riwayat match
             </Link>
           ) : null}
         </div>

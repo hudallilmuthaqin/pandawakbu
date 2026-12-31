@@ -131,7 +131,7 @@ export function ExplorePage() {
               </>
             ) : (
               <Link to="/" className="bg-gold-gradient rounded-full px-7 py-2.5 text-sm font-bold text-ink active:scale-95">
-                Ke Beranda
+                Ke beranda
               </Link>
             )}
           </div>

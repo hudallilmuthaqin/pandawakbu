@@ -119,7 +119,7 @@ function EventRegisterForm({ event, member }: { event: ClubEvent; member: Member
                 : `Anda sudah terdaftar di semua kategori (${event.myCategories.join(', ')}).`}
             </p>
             <OutlineButton type="button" onClick={() => navigate(`/event/${event.id}`, { replace: true })}>
-              Kembali ke Event
+              Kembali ke event
             </OutlineButton>
           </div>
         ) : (
@@ -199,11 +199,11 @@ function EventRegisterForm({ event, member }: { event: ClubEvent; member: Member
             ) : null}
 
             <GoldButton type="submit" loading={registerEvent.isPending}>
-              Daftar Sekarang
+              Daftar sekarang
             </GoldButton>
             <TextDivider>atau</TextDivider>
             <OutlineButton type="button" onClick={() => navigate(`/event/${event.id}`)}>
-              Kembali ke Event
+              Kembali ke event
             </OutlineButton>
           </form>
         )}

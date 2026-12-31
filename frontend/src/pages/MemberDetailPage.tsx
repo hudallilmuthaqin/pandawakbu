@@ -17,12 +17,12 @@ export function MemberDetailPage() {
 
   return (
     <>
-      <PageHeader variant="detail" title="Profile Member" loading={member.isPending} />
+      <PageHeader variant="detail" title="Profil Member" loading={member.isPending} />
       {member.isError ? (
         <p className="m-4 rounded-2xl bg-white p-4 text-center text-sm text-ink/60">
           {member.error instanceof ApiError && member.error.status === 404
             ? 'Member tidak ditemukan.'
-            : 'Gagal memuat profile member.'}
+            : 'Gagal memuat profil member.'}
         </p>
       ) : (
         <div className="flex flex-col items-center p-6">

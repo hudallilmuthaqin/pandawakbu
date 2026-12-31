@@ -124,7 +124,7 @@ export function OrganizationAdminPage() {
               {preview ? 'Tutup Pratinjau' : 'Pratinjau'}
             </Btn>
             <Btn icon={<Plus className="size-4" />} onClick={() => openNew(maxRow + 1)} disabled={!period}>
-              Tambah Baris
+              Tambah baris
             </Btn>
           </>
         }
@@ -140,7 +140,7 @@ export function OrganizationAdminPage() {
           options={periodOptions.map((p) => ({ value: p, label: p }))}
         />
         <Btn variant="ghost" icon={<Plus className="size-4" />} onClick={() => setNewPeriodOpen(true)}>
-          Periode Baru
+          Periode baru
         </Btn>
       </div>
 

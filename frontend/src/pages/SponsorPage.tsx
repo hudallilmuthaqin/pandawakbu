@@ -45,7 +45,7 @@ export function SponsorPage() {
       <section className="relative overflow-hidden px-5 pt-6 pb-20 text-center text-white">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-90" />
         <div className="relative">
-          <h2 className="text-[26px] font-extrabold">Our Sponsors</h2>
+          <h2 className="text-[26px] font-extrabold">Sponsor Kami</h2>
           <p className="mt-1 text-[15px] text-white/90">Terima kasih atas dukungannya</p>
         </div>
       </section>

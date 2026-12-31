@@ -94,7 +94,7 @@ export function ImportMatchesDialog({
     <Modal
       open={open}
       wide
-      title="Impor Hasil dari Spreadsheet"
+      title="Impor Hasil dari Lembar Kerja"
       onClose={onClose}
       busy={running}
       footer={

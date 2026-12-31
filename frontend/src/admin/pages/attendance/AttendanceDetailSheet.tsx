@@ -9,7 +9,7 @@ import { errorMessage, useToast } from '../../components/toastContext.ts'
 import { CATEGORY_LABEL, wibTime } from './format.ts'
 
 const METHOD_LABEL = {
-  QR: 'Scan QR',
+  QR: 'Pindai QR',
   BUTTON: 'Tombol absen',
   MANUAL: 'Manual',
   CONTINUED: 'Lanjutan dari hari sebelumnya',

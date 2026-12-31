@@ -185,7 +185,7 @@ export function AddParticipantsModal({
             </label>
             {guestError ? <p className="text-sm font-semibold text-red-600">{guestError}</p> : null}
             <p className="text-xs text-ink/60">
-              Non-member tidak punya akun: tidak bisa login, absen, atau menerima notifikasi. Tetap bisa dipasangkan, dijadwalkan, dan masuk klasemen.
+              Non-member tidak punya akun: tidak bisa masuk aplikasi, absen, atau menerima notifikasi. Tetap bisa dipasangkan, dijadwalkan, dan masuk klasemen.
             </p>
           </div>
         ) : (

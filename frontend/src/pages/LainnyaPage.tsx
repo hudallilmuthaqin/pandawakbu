@@ -19,7 +19,7 @@ export function LainnyaPage() {
       <div className="space-y-3 p-4">
         <Link to="/profil" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
           <UserRound className="size-5 text-gold-500" />
-          <span className="flex-1">Profile Saya</span>
+          <span className="flex-1">Profil saya</span>
           <ChevronRight className="size-5 text-ink/60" />
         </Link>
         <Link to="/info" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
@@ -34,7 +34,7 @@ export function LainnyaPage() {
             className="flex w-full items-center gap-3 rounded-card bg-white p-4 text-left font-semibold text-ink shadow-sm"
           >
             <Download className="size-5 text-gold-500" />
-            <span className="flex-1">Pasang Aplikasi</span>
+            <span className="flex-1">Pasang aplikasi</span>
             <ChevronRight className="size-5 text-ink/60" />
           </button>
         )}

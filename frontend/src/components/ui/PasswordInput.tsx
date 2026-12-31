@@ -20,7 +20,7 @@ export function PasswordInput({ className = '', ...rest }: Props) {
         type="button"
         onClick={() => setVisible((v) => !v)}
         className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink/60"
-        aria-label={visible ? 'Sembunyikan password' : 'Tampilkan password'}
+        aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
       >
         {visible ? <Eye className="size-5" /> : <EyeOff className="size-5" />}
       </button>

@@ -32,14 +32,14 @@ export function ConfigAdminPage() {
   const setTab = (t: Tab) => setParams(t === 'club' ? {} : { tab: t }, { replace: true })
   return (
     <>
-      <PageHeader title="Konfigurasi" description="Pengaturan aplikasi member: info klub di menu Lainnya > Info, lokasi absensi, match latihan, dan template pesan notifikasi." />
+      <PageHeader title="Konfigurasi" description="Pengaturan aplikasi member: info klub di menu Lainnya > Info, lokasi absensi, match latihan, dan templat pesan notifikasi." />
       <div role="tablist" className="mb-4 inline-flex max-w-full overflow-x-auto rounded-full bg-ink/5 p-1 whitespace-nowrap">
         {(
           [
             ['club', 'Info Klub'],
             ['absensi', 'Lokasi Absensi'],
             ['match', 'Match Latihan'],
-            ['templates', 'Template Notifikasi'],
+            ['templates', 'Templat Notifikasi'],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -148,7 +148,7 @@ function ClubInfoForm({ info }: { info: ClubInfo }) {
           <Field label="Email" error={errors.email}>
             <input value={draft.email} onChange={(e) => set({ email: e.target.value })} type="email" placeholder="pbpandawa@gmail.com" aria-invalid={!!errors.email} className={adminInput} />
           </Field>
-          <Field label="Instagram" error={errors.instagram} hint="Username saja, tanpa link.">
+          <Field label="Instagram" error={errors.instagram} hint="Nama pengguna saja, tanpa tautan.">
             <input value={draft.instagram} onChange={(e) => set({ instagram: e.target.value })} placeholder="@pbpandawa" aria-invalid={!!errors.instagram} className={adminInput} />
           </Field>
         </div>
@@ -160,7 +160,7 @@ function ClubInfoForm({ info }: { info: ClubInfo }) {
           <Field label="Alamat" error={errors.address}>
             <textarea value={draft.address} onChange={(e) => set({ address: e.target.value })} rows={2} maxLength={500} placeholder="Pandawa Arena, Jl. Bima, Kota Bambu Utara" aria-invalid={!!errors.address} className={textarea} />
           </Field>
-          <Field label="Link Google Maps" error={errors.mapsUrl} hint="Di Google Maps: Bagikan > Salin link, lalu tempel di sini.">
+          <Field label="Tautan Google Maps" error={errors.mapsUrl} hint="Di Google Maps: Bagikan > Salin link, lalu tempel di sini.">
             <input value={draft.mapsUrl} onChange={(e) => set({ mapsUrl: e.target.value })} type="url" placeholder="https://maps.app.goo.gl/..." aria-invalid={!!errors.mapsUrl} className={adminInput} />
           </Field>
         </div>
@@ -237,7 +237,7 @@ const render = (text: string) => text.replace(PLACEHOLDER, (all, key: string) =>
 
 function TemplatesSection() {
   const templates = useNotificationTemplates()
-  if (templates.isError) return <Card className="p-6 text-center text-sm text-red-600">{errorMessage(templates.error, 'Gagal memuat template.')}</Card>
+  if (templates.isError) return <Card className="p-6 text-center text-sm text-red-600">{errorMessage(templates.error, 'Gagal memuat templat.')}</Card>
   if (!templates.data) return <div className="h-96 animate-pulse rounded-2xl bg-ink/10" />
   const byType = new Map(templates.data.map((t) => [t.type, t]))
   return (
@@ -300,7 +300,7 @@ function TemplateCard({ template }: { template: NotificationTemplate }) {
     setErrors(next)
     if (Object.keys(next).length) return
     save.mutate(draft, {
-      onSuccess: () => toast(`Template "${meta.label}" disimpan`),
+      onSuccess: () => toast(`Templat "${meta.label}" disimpan`),
       onError: (e) => setErrors(e instanceof ApiError && Object.keys(e.fieldErrors).length ? e.fieldErrors : { form: errorMessage(e) }),
     })
   }

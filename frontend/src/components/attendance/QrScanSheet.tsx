@@ -32,12 +32,12 @@ export function QrScanSheet({ onResult, onClose }: { onResult: (content: string)
   }, [onResult])
 
   return (
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-ink text-white" role="dialog" aria-modal="true" aria-label="Scan QR absensi">
+    <div className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-ink text-white" role="dialog" aria-modal="true" aria-label="Pindai QR absensi">
       <header className="flex items-center px-2 pt-[calc(1rem+env(safe-area-inset-top))] pb-3">
         <button type="button" onClick={onClose} className="flex size-11 items-center justify-center rounded-full active:bg-white/10" aria-label="Tutup">
           <X className="size-6" />
         </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Scan QR Absensi</h1>
+        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Pindai QR Absensi</h1>
       </header>
       <div className="relative flex-1 overflow-hidden">
         <video ref={videoRef} className="absolute inset-0 size-full object-cover" muted playsInline />

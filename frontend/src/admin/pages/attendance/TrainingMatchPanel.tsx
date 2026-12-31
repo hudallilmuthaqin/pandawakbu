@@ -85,7 +85,7 @@ function Board({ board }: { board: MatchBoard }) {
           Acak 1 Ronde
         </Btn>
         <Btn icon={<Plus className="size-4" />} onClick={() => navigate(`${base}/baru`)}>
-          Buat Match
+          Buat match
         </Btn>
       </div>
 
@@ -169,7 +169,7 @@ function Board({ board }: { board: MatchBoard }) {
                         loading={action.isPending && action.variables?.kind === 'start' && action.variables.matchId === m.id}
                         onClick={() => action.mutate({ kind: 'start', matchId: m.id }, { onSuccess: () => toast('Match dimulai, pemain diberi notifikasi'), onError: fail })}
                       >
-                        Mulai Match
+                        Mulai match
                       </Btn>
                     ) : null}
                   </li>

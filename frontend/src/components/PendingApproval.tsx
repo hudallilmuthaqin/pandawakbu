@@ -24,7 +24,7 @@ export function PendingApproval({ title }: { title: string }) {
           to="/profil"
           className="mt-6 rounded-full border-2 border-gold-400 px-5 py-2 text-sm font-semibold text-ink active:scale-95"
         >
-          Lihat Profil Saya
+          Lihat profil saya
         </Link>
       </div>
     </div>

@@ -66,7 +66,7 @@ export function EventPoster({ event, badge }: { event: ClubEvent; badge: string 
             to={`/event/${event.id}/daftar`}
             className="bg-gold-gradient flex items-center gap-2 rounded-full px-5 py-2.5 font-bold text-ink shadow-[0_6px_16px_rgba(212,152,42,0.35)] active:scale-95"
           >
-            Daftar Sekarang
+            Daftar sekarang
             <ArrowRight className="size-5" />
           </Link>
         ) : null}
@@ -79,7 +79,7 @@ export function EventPoster({ event, badge }: { event: ClubEvent; badge: string 
           <span className="rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/70">Pendaftaran ditutup</span>
         ) : null}
         <Link to={`/event/${event.id}`} className="ml-auto text-sm font-semibold text-gold-300 underline underline-offset-4">
-          Lihat Detail
+          Lihat detail
         </Link>
       </div>
     </article>

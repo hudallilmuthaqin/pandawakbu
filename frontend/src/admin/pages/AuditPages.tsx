@@ -19,7 +19,7 @@ import { adminInput } from '../components/styles.ts'
 import { AdminSelect } from '../components/AdminSelect.tsx'
 
 const CATEGORY_STYLE: Record<ActivityCategory, { label: string; className: string }> = {
-  LOGIN: { label: 'Login', className: 'bg-ink/10 text-ink/70' },
+  LOGIN: { label: 'Masuk', className: 'bg-ink/10 text-ink/70' },
   ABSENSI: { label: 'Absensi', className: 'bg-sky-100 text-sky-800' },
   LATIHAN: { label: 'Latihan', className: 'bg-gold-100 text-gold-700' },
   EVENT: { label: 'Event', className: 'bg-green-100 text-green-700' },
@@ -80,7 +80,7 @@ function AuditGate() {
         </label>
         {error ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
         <Btn type="submit" loading={unlock.isPending} icon={<LockOpen className="size-4" />} className="w-full">
-          Buka Audit
+          Buka audit
         </Btn>
         <p className="text-center text-xs text-ink/60">Salah 5 kali = terkunci 15 menit. Akses terbuka 30 menit lalu terkunci lagi.</p>
       </form>
@@ -117,7 +117,7 @@ function MembersView({ status }: { status: AuditStatus }) {
 
   return (
     <>
-      <PageHeader title="Audit" description="Jejak aktivitas member: login, absensi, latihan, event, dan perubahan profil." />
+      <PageHeader title="Audit" description="Jejak aktivitas member: masuk aplikasi, absensi, latihan, event, dan perubahan profil." />
       <OpenBar status={status} />
       <div className="mb-3 max-w-md">
         <SearchBox value={query} onChange={setQuery} placeholder="Cari nama / No. Member" />

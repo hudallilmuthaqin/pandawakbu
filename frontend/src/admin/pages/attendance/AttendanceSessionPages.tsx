@@ -210,7 +210,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
             Batal
           </Btn>
           <Btn type="submit" loading={save.isPending} className="min-w-40">
-            Simpan Sesi
+            Simpan sesi
           </Btn>
         </div>
       </form>
@@ -273,7 +273,7 @@ export function QrPanel({ sessionId, title }: { sessionId: number; title: string
           onClick={() => setFullscreen(true)}
           className="bg-gold-gradient mt-3 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-ink"
         >
-          <Expand className="size-4" /> Layar Penuh
+          <Expand className="size-4" /> Layar penuh
         </button>
       </div>
 
@@ -293,7 +293,7 @@ export function QrPanel({ sessionId, title }: { sessionId: number; title: string
           </div>
           <div className="aspect-square w-[min(80vw,70vh)] rounded-3xl bg-white p-4">{image}</div>
           <p className="text-lg">
-            Scan dengan aplikasi PB. Pandawa · berganti dalam <b className="text-gold-300">{left}</b> detik
+            Pindai dengan aplikasi PB. Pandawa · berganti dalam <b className="text-gold-300">{left}</b> detik
           </p>
         </div>
       ) : null}
@@ -386,11 +386,11 @@ export function AttendanceSessionDetailPage() {
         <div className="flex flex-wrap gap-2">
           {s.status === 'ENDED' || isRegistration(s) ? null : s.status === 'OPEN' ? (
             <Btn variant="neutral" icon={<Lock className="size-4" />} loading={action.isPending} onClick={() => run('close')}>
-              Tutup Sesi
+              Tutup sesi
             </Btn>
           ) : s.sessionDate < todayWib() ? null : (
             <Btn icon={<Unlock className="size-4" />} loading={action.isPending} onClick={() => run('open')}>
-              {s.status === 'CLOSED' ? 'Buka Kembali' : 'Buka Sekarang'}
+              {s.status === 'CLOSED' ? 'Buka kembali' : 'Buka sekarang'}
             </Btn>
           )}
           {s.status === 'ENDED' ? null : (
@@ -398,7 +398,7 @@ export function AttendanceSessionDetailPage() {
               {/* Akhiri hanya untuk sesi yang sudah pernah dibuka (dibuka / ditutup) */}
               {s.status === 'SCHEDULED' && !isRegistration(s) ? null : (
                 <Btn variant="neutral" icon={<CheckCheck className="size-4" />} onClick={() => setEndOpen(true)}>
-                  Akhiri Sesi
+                  Akhiri sesi
                 </Btn>
               )}
               <Btn variant="outline" icon={<Pencil className="size-4" />} onClick={() => navigate(`/admin/absensi/${s.id}/ubah`)}>
@@ -464,7 +464,7 @@ export function AttendanceSessionDetailPage() {
             </h2>
             {s.status !== 'SCHEDULED' ? (
               <Btn variant="outline" icon={<UserPlus className="size-4" />} onClick={() => navigate(`/admin/absensi/${s.id}/manual`)}>
-                Tandai Manual
+                Tandai manual
               </Btn>
             ) : null}
             {attendees.length > 0 ? (
@@ -822,7 +822,7 @@ export function AttendanceMemberRecapPage() {
   return (
     <>
       <Link to={backUrl} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Rekap Kehadiran
+        <ArrowLeft className="size-4" /> Rekap kehadiran
       </Link>
       <div className="mb-6 flex items-center gap-4">
         <MemberAvatar name={r.fullName} photoUrl={r.photoUrl} className="size-14 shrink-0 text-lg ring-2 ring-gold-300" />
@@ -843,7 +843,7 @@ export function AttendanceMemberRecapPage() {
           <p className="text-sm text-white/70">{r.eligible ? `${r.percent}%` : '-'}</p>
         </Card>
         {[
-          ['Scan QR', recap.data.viaQr],
+          ['Pindai QR', recap.data.viaQr],
           ['Tombol', recap.data.viaButton],
           ['Manual', recap.data.viaManual],
         ]

@@ -36,10 +36,10 @@ export function NewsListPage() {
     <>
       <PageHeader
         title="Informasi"
-        description="Informasi Terbaru yang tampil di beranda member. Status On-Going / Coming Soon dihitung dari periodenya."
+        description="Informasi Terbaru yang tampil di beranda member. Status Berlangsung / Akan Datang dihitung dari periodenya."
         actions={
           <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/informasi/baru')}>
-            Tambah Informasi
+            Tambah informasi
           </Btn>
         }
       />
@@ -180,7 +180,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
             <Field label="Berlaku mulai" error={errors.startDate?.message}>
               <input type="date" {...register('startDate')} aria-invalid={!!errors.startDate} className={adminInput} />
             </Field>
-            <Field label="Berlaku sampai (opsional)" error={errors.endDate?.message} hint="Kosongkan: berlaku terus (On-Going) sejak tanggal mulai">
+            <Field label="Berlaku sampai (opsional)" error={errors.endDate?.message} hint="Kosongkan: berlaku terus (Berlangsung) sejak tanggal mulai">
               <input type="date" {...register('endDate')} aria-invalid={!!errors.endDate} className={adminInput} />
             </Field>
           </div>
@@ -216,7 +216,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
             </Btn>
             {news ? (
               <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
-                Hapus Informasi
+                Hapus informasi
               </Btn>
             ) : null}
           </div>

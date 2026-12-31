@@ -142,7 +142,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             <input {...register('title')} placeholder="PB Pandawa Badminton Championship 2026" aria-invalid={!!errors.title} className={adminInput} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Jenis Event" error={errors.category?.message} hint="Tampil sebagai badge, mis. Turnamen, Latihan">
+            <Field label="Jenis Event" error={errors.category?.message} hint="Tampil sebagai label, mis. Turnamen, Latihan">
               <input {...register('category')} list="event-types" aria-invalid={!!errors.category} className={adminInput} />
               <datalist id="event-types">
                 <option value="Turnamen" />
@@ -255,7 +255,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <p className="mb-2 text-sm font-semibold text-ink">Gambar Banner</p>
+            <p className="mb-2 text-sm font-semibold text-ink">Gambar Sampul</p>
             <ImageInput
               currentUrl={event?.imageUrl ?? null}
               value={image}
@@ -274,11 +274,11 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
           </Card>
           <div className="flex flex-col gap-2">
             <Btn type="submit" loading={save.isPending} disabled={!!event && !isDirty && !image}>
-              {event ? 'Simpan Perubahan' : 'Buat Event'}
+              {event ? 'Simpan perubahan' : 'Buat event'}
             </Btn>
             {event ? (
               <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
-                Hapus Event
+                Hapus event
               </Btn>
             ) : null}
           </div>
@@ -294,7 +294,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             <CalendarDays className="size-6" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-lg font-extrabold">Jadwal Pertandingan</span>
+            <span className="block text-lg font-extrabold">Jadwal pertandingan</span>
             <span className="block text-sm text-white/70">Atur liga, lapangan, pemain, tanggal, jam, dan skor.</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-gold-300" />
@@ -307,7 +307,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
           open={deleteOpen}
           danger
           title="Hapus Event?"
-          confirmLabel="Ya, Hapus Event"
+          confirmLabel="Ya, hapus event"
           cancelLabel="Batal"
           loading={deleteEvent.isPending}
           error={deleteEvent.error ? errorMessage(deleteEvent.error) : null}
@@ -390,7 +390,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
           Peserta Terdaftar <span className="ml-1 rounded-full bg-ink px-2.5 py-0.5 text-sm text-white">{rows.length}</span>
         </h2>
         <Btn icon={<UserPlus className="size-4" />} onClick={() => setAdding(true)}>
-          Tambah Peserta
+          Tambah peserta
         </Btn>
         {rows.length > 0 ? (
           <a

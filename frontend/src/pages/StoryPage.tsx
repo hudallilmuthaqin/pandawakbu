@@ -164,8 +164,8 @@ export function StoryPage() {
 
       {/* Area ketuk: sepertiga kiri = sebelumnya, sisanya = berikutnya */}
       <div className="relative z-10 flex flex-1">
-        <button type="button" aria-label="Story sebelumnya" className="w-1/3" onClick={prev} />
-        <button type="button" aria-label="Story berikutnya" className="flex-1" onClick={next} />
+        <button type="button" aria-label="Cerita sebelumnya" className="w-1/3" onClick={prev} />
+        <button type="button" aria-label="Cerita berikutnya" className="flex-1" onClick={next} />
       </div>
 
       <div key={`text-${slide.key}`} className="pointer-events-none relative z-10 animate-[fade-in_0.4s_ease-out] px-5 pb-6">

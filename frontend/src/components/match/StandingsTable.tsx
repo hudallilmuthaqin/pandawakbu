@@ -44,7 +44,7 @@ export function StandingsTable({
               <th className="w-16 py-2 text-center">Skor memasukkan</th>
               <th className="w-16 py-2 text-center">Skor kemasukkan</th>
               <th className="w-14 py-2 text-center">Selisih skor</th>
-              <th className="w-12 py-2 text-center">Total game</th>
+              <th className="w-12 py-2 text-center">Total gim</th>
               <th className="w-12 py-2 text-center">Menang</th>
               <th className="w-12 py-2 text-center">Kalah</th>
               <th className="w-11 py-2 pr-3 text-center">Poin</th>
@@ -54,8 +54,8 @@ export function StandingsTable({
               <th className="w-9 py-2 pl-3">#</th>
               <th className="py-2">Pasangan</th>
               <th className="w-7 py-2 text-center" title="Main">M</th>
-              <th className="w-7 py-2 text-center" title="Menang">W</th>
-              <th className="w-7 py-2 text-center" title="Kalah">L</th>
+              <th className="w-9 py-2 text-center" title="Menang">Mng</th>
+              <th className="w-9 py-2 text-center" title="Kalah">Klh</th>
               <th className="w-9 py-2 text-center" title="Selisih set">Set</th>
               <th className="w-11 py-2 pr-3 text-center">Poin</th>
             </tr>

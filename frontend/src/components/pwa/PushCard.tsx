@@ -63,7 +63,7 @@ export function PushCard() {
 
       {iosNeedsInstall ? (
         <button type="button" onClick={() => setGuide(true)} className="bg-gold-gradient mt-3 h-11 w-full rounded-full font-bold text-ink">
-          Cara Pasang Aplikasi
+          Cara pasang aplikasi
         </button>
       ) : null}
 
@@ -80,7 +80,7 @@ export function PushCard() {
             }
             className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-ink text-sm font-bold text-gold-300 disabled:opacity-70"
           >
-            <Send className="size-4" /> Kirim Uji
+            <Send className="size-4" /> Kirim uji
           </button>
           <button
             type="button"

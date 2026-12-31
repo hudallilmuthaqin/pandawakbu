@@ -31,7 +31,7 @@ export function EventBanner({ event, badge }: { event: ClubEvent; badge: string 
           draggable={false}
           className="bg-gold-gradient pointer-events-auto mt-auto flex items-center gap-1.5 self-start rounded-full px-4 py-1.5 text-sm font-bold text-ink"
         >
-          {canRegister(event) ? 'Daftar Sekarang' : 'Lihat Detail'}
+          {canRegister(event) ? 'Daftar sekarang' : 'Lihat detail'}
           <ArrowRight className="size-4" />
         </Link>
       </div>

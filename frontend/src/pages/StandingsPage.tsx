@@ -66,7 +66,7 @@ export function StandingsPage() {
               />
             )}
             <p className="px-1 text-xs leading-relaxed text-ink/60">
-              {data.rules.tiebreakers[0] === 'POINT_DIFF' ? 'Geser tabel ke samping untuk melihat semua kolom.' : 'M main · W menang · L kalah · Set selisih set.'} {rulesText(data.rules)}
+              {data.rules.tiebreakers[0] === 'POINT_DIFF' ? 'Geser tabel ke samping untuk melihat semua kolom.' : 'M main · Mng menang · Klh kalah · Set selisih set.'} {rulesText(data.rules)}
               {data.rules.qualifyCount ? ` ${data.rules.qualifyCount} teratas lolos (hijau).` : ''} Ketuk pasangan untuk melihat hasil match-nya.
             </p>
           </>

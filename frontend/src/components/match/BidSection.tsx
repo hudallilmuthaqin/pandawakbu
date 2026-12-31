@@ -43,7 +43,7 @@ export function BidSection({ eventId, matchId }: { eventId: number; matchId: num
           onClick={() => setSheetOpen(true)}
           className="bg-gold-gradient mb-3 flex h-12 w-full items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
         >
-          <HandCoins className="size-5" /> Buka Penawaran
+          <HandCoins className="size-5" /> Buka penawaran
         </button>
       ) : b.open && b.reason ? (
         <p className="mb-3 rounded-2xl bg-ink/5 p-3 text-center text-sm text-ink/60">{b.reason}</p>
@@ -92,7 +92,7 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
         <MemberAvatar name={bid.creator.fullName} photoUrl={bid.creator.photoUrl} className="size-10 shrink-0 text-xs" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-ink">
-            <b className="font-bold">{bid.mine ? 'Kamu' : bid.creator.fullName}</b> <span className="text-ink/60">bid</span>{' '}
+            <b className="font-bold">{bid.mine ? 'Anda' : bid.creator.fullName}</b> <span className="text-ink/60">bid</span>{' '}
             <b className="font-bold text-gold-700">{bid.stake}</b> {badge}
           </p>
           <p className="mt-0.5 text-xs text-ink/60">jagokan {bid.sideLabel}</p>
@@ -115,7 +115,7 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
           <div className="mt-3 flex items-center gap-2">
             <span className="flex-1 text-xs text-ink/60">
               <Users className="mr-1 inline size-3.5" />
-              {bid.joins.length} join{bid.joins.length ? ` · ${bid.joins.map((j) => j.member.fullName).join(', ')}` : ''}
+              {bid.joins.length} ikut{bid.joins.length ? ` · ${bid.joins.map((j) => j.member.fullName).join(', ')}` : ''}
             </span>
             {open && bid.joinedByMe ? (
               <button
@@ -124,7 +124,7 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
                 onClick={() => run({ kind: 'leave', bidId: bid.id })}
                 className="h-9 rounded-full bg-ink px-4 text-xs font-bold text-gold-300"
               >
-                <Check className="mr-1 inline size-3.5" /> Sudah join
+                <Check className="mr-1 inline size-3.5" /> Sudah ikut
               </button>
             ) : bid.canJoin ? (
               <button
@@ -133,12 +133,12 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
                 onClick={() => run({ kind: 'join', bidId: bid.id })}
                 className="h-9 rounded-full border-2 border-gold-400 bg-white px-4 text-xs font-bold text-ink"
               >
-                Join
+                Ikut
               </button>
             ) : null}
           </div>
-          {bid.canJoin ? <p className="mt-1 text-xs text-ink/60">Join = kamu jagokan {bid.opponentLabel}</p> : null}
-          {open && bid.joinedByMe ? <p className="mt-1 text-xs text-ink/60">Kamu jagokan {bid.opponentLabel}. Ketuk untuk keluar.</p> : null}
+          {bid.canJoin ? <p className="mt-1 text-xs text-ink/60">Ikut = Anda menjagokan {bid.opponentLabel}</p> : null}
+          {open && bid.joinedByMe ? <p className="mt-1 text-xs text-ink/60">Anda menjagokan {bid.opponentLabel}. Ketuk untuk keluar.</p> : null}
         </>
       ) : (
         <Settlement bid={bid} busy={busy} run={run} />
@@ -148,16 +148,16 @@ function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: bool
 }
 
 function Settlement({ bid, busy, run }: { bid: Bid; busy: boolean; run: Run }) {
-  if (bid.joins.length === 0) return <p className="mt-3 text-xs text-ink/60">Tidak ada yang join penawaran ini.</p>
+  if (bid.joins.length === 0) return <p className="mt-3 text-xs text-ink/60">Tidak ada yang ikut penawaran ini.</p>
   const creatorWon = bid.outcome === 'WON'
-  const who = bid.mine ? 'kamu' : bid.creator.fullName
+  const who = bid.mine ? 'Anda' : bid.creator.fullName
   const paid = bid.joins.filter((j) => j.status === 'PAID').length
   return (
     <div className="mt-3 rounded-2xl bg-gold-50 p-3">
       <div className="flex items-center justify-between gap-2 text-xs text-ink/60">
         <span className="min-w-0 truncate">
           <UtensilsCrossed className="mr-1 inline size-3.5 text-gold-700" />
-          {creatorWon ? `Yang mentraktir ${who}` : `${bid.mine ? 'Kamu' : bid.creator.fullName} mentraktir`}
+          {creatorWon ? `Yang mentraktir ${who}` : `${bid.mine ? 'Anda' : bid.creator.fullName} mentraktir`}
         </span>
         <span className="shrink-0">
           {paid} dari {bid.joins.length} lunas
@@ -296,7 +296,7 @@ function CreateSheet({
         <button type="submit" disabled={busy} className="bg-gold-gradient flex h-12 w-full items-center justify-center rounded-full font-bold text-ink disabled:opacity-60">
           {busy ? 'Menyimpan...' : 'Buka penawaran'}
         </button>
-        <p className="mt-2 text-center text-xs text-ink/60">Kalau jagoanmu kalah, kamu mentraktir setiap orang yang join.</p>
+        <p className="mt-2 text-center text-xs text-ink/60">Kalau jagoan Anda kalah, Anda mentraktir setiap orang yang ikut.</p>
       </form>
     </div>
   )

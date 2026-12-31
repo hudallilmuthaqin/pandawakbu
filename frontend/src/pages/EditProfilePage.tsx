@@ -79,7 +79,7 @@ function EditProfileForm({ member }: { member: Member }) {
 
   const onSubmit = handleSubmit((values) => {
     if (emailChanged && !values.currentPassword) {
-      setError('currentPassword', { message: 'Masukkan password Anda untuk mengganti email' })
+      setError('currentPassword', { message: 'Masukkan kata sandi Anda untuk mengganti email' })
       return
     }
     updateProfile.mutate(values, {
@@ -103,7 +103,7 @@ function EditProfileForm({ member }: { member: Member }) {
 
   return (
     <div className="pb-8">
-      <PageHeader variant="detail" title="Edit Profile" sticky />
+      <PageHeader variant="detail" title="Ubah Profil" sticky />
 
       <form onSubmit={onSubmit} noValidate className="space-y-5 px-5 pt-6">
         <PhotoPicker
@@ -192,7 +192,7 @@ function EditProfileForm({ member }: { member: Member }) {
 
         <section>
           <h2 className="font-bold text-ink">Privasi</h2>
-          <p className="text-xs text-ink/60">Atur data yang boleh dilihat member lain di profile Anda.</p>
+          <p className="text-xs text-ink/60">Atur data yang boleh dilihat member lain di profil Anda.</p>
           <div className="mt-2 divide-y divide-ink/8 rounded-2xl bg-white px-4 shadow-[0_4px_14px_rgba(15,13,10,0.06)]">
             <Switch
               checked={showEmail}
@@ -225,7 +225,7 @@ function EditProfileForm({ member }: { member: Member }) {
 
         <div className="space-y-3 pt-2">
           <GoldButton type="submit" loading={updateProfile.isPending} disabled={!isDirty} withArrow={false}>
-            Simpan Perubahan
+            Simpan perubahan
           </GoldButton>
           <OutlineButton type="button" onClick={() => navigate(-1)}>
             Batal

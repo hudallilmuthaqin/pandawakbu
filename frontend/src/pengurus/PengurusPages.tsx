@@ -247,7 +247,7 @@ export function PengurusCreatePage() {
         <div className={`${card} text-center text-sm text-ink/70`}>
           Sesi hari ini sudah ada.{' '}
           <Link to="/match" className="font-bold text-gold-700">
-            Kembali ke menu Latihan
+            Kembali ke menu latihan
           </Link>
         </div>
       ) : (

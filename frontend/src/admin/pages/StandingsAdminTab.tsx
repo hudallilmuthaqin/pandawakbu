@@ -52,7 +52,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
     ['pointsWin', 'Menang'],
     ['pointsLoss', 'Kalah'],
     ['pointsRubber', 'Kalah rubber (1-2 set)', 'Bonus untuk yang kalah tipis'],
-    ['pointsWalkout', 'Walk out / tidak hadir'],
+    ['pointsWalkout', 'WO / tidak hadir'],
   ]
 
   return (
