@@ -26,14 +26,14 @@ export function TwoFactorCard({ admin }: { admin: Admin }) {
           <h2 className="font-bold text-ink">Verifikasi 2 Langkah</h2>
           <p className="text-sm text-ink/60">
             {admin.twoFactorEnabled
-              ? 'Aktif (wajib). Login admin membutuhkan password dan kode dari aplikasi authenticator.'
-              : 'Wajib diaktifkan sebelum memakai panel admin, agar akun tetap aman walau password diketahui orang lain.'}
+              ? 'Aktif (wajib). Masuk ke panel admin membutuhkan kata sandi dan kode dari aplikasi autentikator.'
+              : 'Wajib diaktifkan sebelum memakai panel admin, agar akun tetap aman walau kata sandi diketahui orang lain.'}
           </p>
         </div>
       </div>
       {admin.twoFactorEnabled ? (
         <p className="mt-4 text-sm text-ink/60">
-          HP hilang atau aplikasi authenticator terhapus? Hubungi pengelola server untuk mereset verifikasi 2 langkah akun ini.
+          HP hilang atau aplikasi autentikator terhapus? Hubungi pengelola server untuk mereset verifikasi 2 langkah akun ini.
         </p>
       ) : (
         <div className="mt-5">
@@ -98,7 +98,7 @@ function EnableFlow() {
       </div>
       <div className="space-y-4 text-sm text-ink/80">
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Buka aplikasi authenticator di HP Anda.</li>
+          <li>Buka aplikasi autentikator di HP Anda.</li>
           <li>Pindai QR code ini, atau masukkan kunci di bawah secara manual.</li>
           <li>Ketik kode 6 digit yang muncul di aplikasi.</li>
         </ol>
@@ -115,7 +115,7 @@ function EnableFlow() {
         </Field>
         <div className="flex flex-wrap gap-2">
           <Btn type="submit" loading={enable.isPending}>
-            Konfirmasi &amp; Aktifkan
+            Konfirmasi &amp; aktifkan
           </Btn>
           <Btn variant="ghost" onClick={() => setSetup(null)}>
             Batal

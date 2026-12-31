@@ -20,17 +20,17 @@ export function AccountPage() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const v: Record<string, string> = {}
-    if (!current) v.currentPassword = 'Password lama wajib diisi'
+    if (!current) v.currentPassword = 'Kata sandi lama wajib diisi'
     if (next.length < 10 || !/[A-Za-z]/.test(next) || !/[0-9]/.test(next))
-      v.newPassword = 'Password baru minimal 10 karakter dan harus berisi huruf serta angka'
-    if (next !== confirm) v.confirm = 'Konfirmasi password tidak sama'
+      v.newPassword = 'Kata sandi baru minimal 10 karakter dan harus berisi huruf serta angka'
+    if (next !== confirm) v.confirm = 'Konfirmasi kata sandi tidak sama'
     setErrors(v)
     if (Object.keys(v).length) return
     change.mutate(
       { currentPassword: current, newPassword: next },
       {
         onSuccess: () => {
-          toast('Password admin berhasil diganti. Sesi di perangkat lain sudah diakhiri.')
+          toast('Kata sandi admin berhasil diganti. Sesi di perangkat lain sudah diakhiri.')
           setCurrent('')
           setNext('')
           setConfirm('')
@@ -42,33 +42,33 @@ export function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Akun Admin" description="Ganti password dan atur verifikasi 2 langkah akun admin Anda." />
+      <PageHeader title="Akun Admin" description="Ganti kata sandi dan atur verifikasi 2 langkah akun admin Anda." />
       <div className="grid max-w-3xl gap-6 md:grid-cols-[1fr_1.4fr]">
         <Card className="p-5">
           <p className="text-sm text-ink/60">Nama</p>
           <p className="font-bold text-ink">{admin?.fullName}</p>
-          <p className="mt-3 text-sm text-ink/60">Username</p>
+          <p className="mt-3 text-sm text-ink/60">Nama pengguna</p>
           <p className="tabular-nums font-bold text-ink">{admin?.username}</p>
           {admin?.lastLoginAt ? (
             <>
-              <p className="mt-3 text-sm text-ink/60">Login terakhir</p>
+              <p className="mt-3 text-sm text-ink/60">Terakhir masuk</p>
               <p className="text-ink">{formatInstant(admin.lastLoginAt)}</p>
             </>
           ) : null}
         </Card>
         <Card className="p-5">
           <form onSubmit={submit} noValidate className="space-y-4">
-            <Field label="Password lama" error={errors.currentPassword}>
+            <Field label="Kata sandi lama" error={errors.currentPassword}>
               <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" className={adminInput} />
             </Field>
-            <Field label="Password baru" error={errors.newPassword}>
+            <Field label="Kata sandi baru" error={errors.newPassword}>
               <input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" className={adminInput} />
             </Field>
-            <Field label="Ulangi password baru" error={errors.confirm}>
+            <Field label="Ulangi kata sandi baru" error={errors.confirm}>
               <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" className={adminInput} />
             </Field>
             {errors.form ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{errors.form}</p> : null}
-            <Btn type="submit" loading={change.isPending}>Ganti Password</Btn>
+            <Btn type="submit" loading={change.isPending}>Ganti kata sandi</Btn>
           </form>
         </Card>
         {admin ? (

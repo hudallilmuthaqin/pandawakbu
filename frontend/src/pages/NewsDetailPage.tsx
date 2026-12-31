@@ -1,34 +1,22 @@
-import { ArrowLeft, CalendarDays, Clock } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router'
-import { STATUS_BADGE } from '../components/home/newsStatus.ts'
+import { CalendarDays, Clock } from 'lucide-react'
+import { useParams } from 'react-router'
+import { NewsStatusBadge } from '../components/home/NewsStatusBadge.tsx'
 import { PreviewableImage } from '../components/ui/ImagePreview.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useNewsDetail } from '../lib/content.ts'
 import { formatInstant, formatPeriod } from '../lib/format.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 /** Halaman "Detail Informasi". */
 export function NewsDetailPage() {
-  const navigate = useNavigate()
   const id = Number(useParams().id)
   const news = useNewsDetail(id)
   const item = news.data
 
   return (
     <div className="pb-6">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Detail Informasi</h1>
-        <HeaderProgress loading={news.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Detail Informasi" sticky loading={news.isPending} />
 
       {item ? (
         <article>
@@ -39,9 +27,7 @@ export function NewsDetailPage() {
           ) : null}
 
           <div className="relative -mt-6 rounded-t-[2rem] bg-cream px-5 pt-6">
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_BADGE[item.status].className}`}>
-              {STATUS_BADGE[item.status].label}
-            </span>
+            <NewsStatusBadge status={item.status} />
             <h2 className="mt-3 text-[22px] leading-tight font-extrabold text-ink">{item.title}</h2>
 
             <div className="mt-4 space-y-2 rounded-2xl bg-white p-4 text-sm shadow-[0_4px_14px_rgba(15,13,10,0.06)]">

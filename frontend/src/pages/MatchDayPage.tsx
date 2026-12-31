@@ -1,28 +1,22 @@
-import { ArrowLeft, ChevronRight, Expand } from 'lucide-react'
+import { ChevronRight, Expand } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { DivisionSelect } from '../components/match/DivisionSelect.tsx'
 import { ImagePreview } from '../components/ui/ImagePreview.tsx'
 import { useMe } from '../lib/auth.ts'
 import { useEvent } from '../lib/events.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatLongDate } from '../lib/format.ts'
 import { myTeam, scoreLine, sortCourts, teamLabel, useMatchDays, useMatches, type Match, matchGroup } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
-
-function statusOf(m: Match): { label: string; className: string } {
-  if (m.walkover) return { label: 'Walk out', className: 'text-red-700' }
-  if (scoreLine(m) || m.status === 'DONE') return { label: 'Selesai', className: 'text-green-700' }
-  if (m.status === 'ON_GOING') return { label: 'Hari ini', className: 'text-red-700' }
-  return { label: 'Akan datang', className: 'text-ink/60' }
-}
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { matchStatusView } from '../lib/matchStatus.ts'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const sum = (list: Match[]) => list.reduce((n, m) => n + (m.shuttles ?? 0), 0)
 
 /** /event/:id/jadwal/tanggal/:date — semua match di satu tanggal, per lapangan, beserta jumlah kok. */
 export function MatchDayPage() {
-  const navigate = useNavigate()
   const params = useParams()
   const eventId = Number(params.id)
   const date = params.date ?? ''
@@ -60,23 +54,13 @@ export function MatchDayPage() {
 
   return (
     <div className="pb-6">
-      <header className="sticky top-0 z-20 flex items-start gap-1 bg-ink px-2 pt-4 pb-4 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <div className="min-w-0 flex-1 pt-1.5 pr-4">
-          <h1 className="text-xl leading-tight font-extrabold text-gold-300">{date ? formatLongDate(date) : '-'}</h1>
-          <p className="truncate text-sm text-white/80">
-            {event.data?.title ?? '...'} · {shown.length} match
-          </p>
-        </div>
-        <HeaderProgress loading={matches.isPending} />
-      </header>
+      <PageHeader
+        variant="detail"
+        sticky
+        title={date ? formatLongDate(date) : '-'}
+        subtitle={`${event.data?.title ?? '...'} · ${shown.length} pertandingan`}
+        loading={matches.isPending}
+      />
 
       <main className="space-y-3 px-4 pt-4">
         {image ? (
@@ -127,13 +111,13 @@ export function MatchDayPage() {
                     {list.map((m) => {
                       const mine = myTeam(m, fullName)
                       const score = scoreLine(m)
-                      const status = statusOf(m)
+                      const status = matchStatusView(m)
                       return (
                         <li key={m.id}>
                           <Link to={`/event/${eventId}/jadwal/${m.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-gold-50">
                             <span className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-gold-50 py-1.5 leading-tight">
-                              <span className="text-base font-extrabold text-ink tabular-nums">{m.startTime}</span>
-                              <span className="text-[11px] font-semibold text-ink/60">WIB</span>
+                              <span className="text-base font-extrabold text-ink tabular-nums">{formatClock(m.startTime)}</span>
+                              <span className="text-xs font-semibold text-ink/60">WIB</span>
                             </span>
                             <span className="min-w-0 flex-1">
                               {(['a', 'b'] as const).map((side) => (
@@ -144,13 +128,12 @@ export function MatchDayPage() {
                                   <span className="shrink-0 font-bold text-ink tabular-nums">{m.walkover === side.toUpperCase() ? 'WO' : score ? score[side] : '-'}</span>
                                 </span>
                               ))}
-                              <span className="mt-0.5 flex items-center gap-2 text-xs">
-                                <span className="truncate text-ink/60">
-                                  {matchGroup(m)} · <span className={status.className}>{status.label}</span>
-                                </span>
+                              <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                                <span className="basis-full truncate text-ink/70">{matchGroup(m)}</span>
+                                <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                                 <span
                                   className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-gold-200 bg-gold-50 px-2 py-0.5 font-semibold ${
-                                    m.shuttles === null ? 'text-ink/50' : 'text-gold-700'
+                                    m.shuttles === null ? 'text-ink/60' : 'text-gold-700'
                                   }`}
                                 >
                                   {m.shuttles === null ? (
@@ -164,7 +147,7 @@ export function MatchDayPage() {
                                 </span>
                               </span>
                             </span>
-                            <ChevronRight className="size-5 shrink-0 text-ink/40" />
+                            <ChevronRight className="size-5 shrink-0 text-ink/60" />
                           </Link>
                         </li>
                       )

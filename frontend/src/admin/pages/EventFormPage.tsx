@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CalendarDays, ChevronRight, Download, Trash2, UserMinus, UserPlus } from 'lucide-react'
+import { CalendarDays, ChevronRight, Download, Trash2, UserMinus, UserPlus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -26,7 +26,7 @@ import { EventPairsSection } from '../components/EventPairsSection.tsx'
 import { ImageInput } from '../components/ImageInput.tsx'
 import { Stepper } from './attendance/Stepper.tsx'
 import { errorMessage, useToast } from '../components/toastContext.ts'
-import { Btn, Card, EmptyState, Field } from '../components/ui.tsx'
+import { Btn, Card, EmptyState, Field, PageHeader } from '../components/ui.tsx'
 import { adminInput } from '../components/styles.ts'
 
 const schema = z
@@ -134,10 +134,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
 
   return (
     <>
-      <Link to="/admin/event" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Daftar event
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{event ? 'Ubah Event' : 'Tambah Event'}</h1>
+      <PageHeader back={{ to: '/admin/event', label: 'Daftar event' }} title={event ? 'Ubah Event' : 'Tambah Event'} />
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4 p-5">
@@ -145,7 +142,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             <input {...register('title')} placeholder="PB Pandawa Badminton Championship 2026" aria-invalid={!!errors.title} className={adminInput} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Jenis Event" error={errors.category?.message} hint="Tampil sebagai badge, mis. Turnamen, Latihan">
+            <Field label="Jenis Event" error={errors.category?.message} hint="Tampil sebagai label, mis. Turnamen, Latihan">
               <input {...register('category')} list="event-types" aria-invalid={!!errors.category} className={adminInput} />
               <datalist id="event-types">
                 <option value="Turnamen" />
@@ -198,14 +195,14 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
                   }`}
                 >
                   <span className="block text-sm font-bold">{title}</span>
-                  <span className={`block text-xs ${scoreSets === value ? 'text-gold-300' : 'text-ink/50'}`}>{desc}</span>
+                  <span className={`block text-xs ${scoreSets === value ? 'text-gold-300' : 'text-ink/60'}`}>{desc}</span>
                 </button>
               ))}
             </div>
             {errors.scoreSets?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.scoreSets.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">Menentukan kolom skor di form pertandingan dan cara hitung klasemen</span>
+              <span className="mt-1 block text-xs text-ink/60">Menentukan kolom skor di form pertandingan dan cara hitung klasemen</span>
             )}
           </div>
           {/* Bukan <Field>: label pembungkus akan ikut menekan tombol stepper saat teksnya diklik */}
@@ -224,7 +221,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             {errors.courtCount?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.courtCount.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">Jadi pilihan "Lapangan 1 … {courtCount}" di form pertandingan</span>
+              <span className="mt-1 block text-xs text-ink/60">Jadi pilihan "Lapangan 1 … {courtCount}" di form pertandingan</span>
             )}
           </div>
           {/* Bukan <Field>: Field berupa <label>, klik judul akan ikut mencentang kategori pertama. */}
@@ -238,7 +235,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             {errors.competitionTypes?.message ? (
               <span className="mt-1 block text-[13px] text-red-600">{errors.competitionTypes.message}</span>
             ) : (
-              <span className="mt-1 block text-xs text-ink/50">
+              <span className="mt-1 block text-xs text-ink/60">
                 Pilih satu atau lebih; jadi pilihan di form pendaftaran member. Kategori ganda disusun pasangannya di bawah Peserta Terdaftar.
               </span>
             )}
@@ -258,7 +255,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <p className="mb-2 text-sm font-semibold text-ink">Gambar Banner</p>
+            <p className="mb-2 text-sm font-semibold text-ink">Gambar Sampul</p>
             <ImageInput
               currentUrl={event?.imageUrl ?? null}
               value={image}
@@ -273,15 +270,15 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
               }}
               error={errors.removeImage?.message}
             />
-            <p className="mt-2 text-xs text-ink/50">Disarankan gambar landscape. Bagian kanan gambar paling terlihat di aplikasi.</p>
+            <p className="mt-2 text-xs text-ink/60">Disarankan gambar landscape. Bagian kanan gambar paling terlihat di aplikasi.</p>
           </Card>
           <div className="flex flex-col gap-2">
             <Btn type="submit" loading={save.isPending} disabled={!!event && !isDirty && !image}>
-              {event ? 'Simpan Perubahan' : 'Buat Event'}
+              {event ? 'Simpan perubahan' : 'Buat event'}
             </Btn>
             {event ? (
               <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
-                Hapus Event
+                Hapus event
               </Btn>
             ) : null}
           </div>
@@ -297,7 +294,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
             <CalendarDays className="size-6" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-lg font-extrabold">Jadwal Pertandingan</span>
+            <span className="block text-lg font-extrabold">Jadwal pertandingan</span>
             <span className="block text-sm text-white/70">Atur liga, lapangan, pemain, tanggal, jam, dan skor.</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-gold-300" />
@@ -310,7 +307,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
           open={deleteOpen}
           danger
           title="Hapus Event?"
-          confirmLabel="Ya, Hapus Event"
+          confirmLabel="Ya, hapus event"
           cancelLabel="Batal"
           loading={deleteEvent.isPending}
           error={deleteEvent.error ? errorMessage(deleteEvent.error) : null}
@@ -368,7 +365,7 @@ function ParticipantAvatar({ r, className }: { r: Registration; className: strin
 }
 
 function GuestBadge({ className = 'ml-1.5' }: { className?: string }) {
-  return <span className={`inline-block rounded-full bg-[#FAECE7] px-2 py-0.5 text-[11px] font-bold text-[#993C1D] ${className}`}>Non-member</span>
+  return <span className={`inline-block rounded-full bg-[#FAECE7] px-2 py-0.5 text-xs font-bold text-[#993C1D] ${className}`}>Non-member</span>
 }
 
 function RegistrationsSection({ event }: { event: AdminEvent }) {
@@ -393,7 +390,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
           Peserta Terdaftar <span className="ml-1 rounded-full bg-ink px-2.5 py-0.5 text-sm text-white">{rows.length}</span>
         </h2>
         <Btn icon={<UserPlus className="size-4" />} onClick={() => setAdding(true)}>
-          Tambah Peserta
+          Tambah peserta
         </Btn>
         {rows.length > 0 ? (
           <a
@@ -452,7 +449,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                     <span className="rounded-full bg-gold-100 px-2 py-0.5 font-semibold text-gold-700">{r.competitionCategory}</span>
                     {r.club ?? ''}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-ink/50">
+                  <span className="mt-0.5 block truncate text-xs text-ink/60">
                     {r.phone} · daftar {formatInstant(r.registeredAt)}
                   </span>
                 </span>
@@ -491,7 +488,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                         {r.guest ? (
                           <GuestBadge className="ml-0" />
                         ) : (
-                          <span className="block tabular-nums text-xs text-ink/50">{r.memberNumber ?? 'belum ada No. Member'}</span>
+                          <span className="block tabular-nums text-xs text-ink/60">{r.memberNumber ?? 'belum ada No. Member'}</span>
                         )}
                       </span>
                     </PersonLink>
@@ -503,7 +500,7 @@ function RegistrationsSection({ event }: { event: AdminEvent }) {
                     <span className="block">{r.phone}</span>
                     <span className="block text-ink/60">{r.email}</span>
                   </td>
-                  <td className="px-4 py-3">{r.club ?? <span className="text-ink/40">-</span>}</td>
+                  <td className="px-4 py-3">{r.club ?? <span className="text-ink/60">-</span>}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-ink/60">{formatInstant(r.registeredAt)}</td>
                   <td className="px-4 py-3 text-right">
                     <button

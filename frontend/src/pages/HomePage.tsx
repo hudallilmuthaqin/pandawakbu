@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, ClipboardCheck, Clock, Swords } from 'lucide-react'
+import { ChevronRight, ClipboardCheck, Clock, Swords } from 'lucide-react'
 import { Link } from 'react-router'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { MemberAvatar } from '../components/MemberAvatar.tsx'
@@ -12,7 +12,8 @@ import { useMe } from '../lib/auth.ts'
 import { useLatestNews, useUpcomingEvents } from '../lib/content.ts'
 import { useUnreadCount } from '../lib/notifications.ts'
 import { Skeleton, SkeletonNewsCard } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { NotificationBell } from '../components/ui/NotificationBell.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 export function HomePage() {
   const { data: member } = useMe()
@@ -28,31 +29,22 @@ export function HomePage() {
   return (
     <div className="pb-4">
       {/* Header */}
-      <header className="relative flex items-center gap-3 bg-ink px-5 pt-5 pb-14 text-white">
-        <img src="/logo.webp" alt="Logo PB. Pandawa" className="size-14" />
-        <div className="flex-1">
-          <p className="text-lg leading-tight font-extrabold">PB. PANDAWA</p>
-          <p className="text-sm text-white/85">Kota Bambu Utara</p>
-        </div>
-        <Link
-          to="/notifikasi"
-          aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'}
-          className="relative flex size-11 items-center justify-center rounded-full active:bg-white/10"
-        >
-          <Bell className="size-7 text-gold-400" />
-          {unread ? (
-            <span className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] leading-none font-bold text-white ring-2 ring-ink">
-              {unread > 99 ? '99+' : unread}
-            </span>
-          ) : null}
-        </Link>
-        {member ? (
-          <Link to="/profil" aria-label="Profile saya" className="rounded-full active:scale-95">
-            <MemberAvatar name={member.fullName} photoUrl={member.photoUrl} className="size-10 text-sm ring-2 ring-gold-400" />
-          </Link>
-        ) : null}
-        <HeaderProgress loading={events.isPending || news.isPending} className="bottom-12" />
-      </header>
+      <PageHeader
+        variant="hero"
+        className="pb-11"
+        progressClassName="bottom-12"
+        loading={events.isPending || news.isPending}
+        actions={
+          <>
+            <NotificationBell unread={unread} />
+            {member ? (
+              <Link to="/profil" aria-label="Profil saya" className="ml-1 rounded-full active:scale-95">
+                <MemberAvatar name={member.fullName} photoUrl={member.photoUrl} className="size-10 text-sm ring-2 ring-gold-400" />
+              </Link>
+            ) : null}
+          </>
+        }
+      />
 
       {/* Sapaan */}
       <section className="relative mx-4 -mt-10 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,var(--color-gold-100),var(--color-gold-200))] px-5 py-6 shadow-[0_8px_20px_rgba(15,13,10,0.12)]">
@@ -131,7 +123,7 @@ export function HomePage() {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold text-ink">Informasi Terbaru</h2>
           <Link to="/informasi" className="flex items-center text-sm font-medium text-ink">
-            Lihat Semua
+            Lihat semua
             <ChevronRight className="size-4" />
           </Link>
         </div>

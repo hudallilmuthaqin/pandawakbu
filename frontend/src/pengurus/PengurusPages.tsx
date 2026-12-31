@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { Switch } from '../components/ui/Switch.tsx'
 import { ApiError } from '../lib/api.ts'
-import { formatLongDate, todayWib } from '../lib/format.ts'
+import { formatInstantClock, formatLongDate, todayWib } from '../lib/format.ts'
 import { useAttendanceSession, useSessionAction, type AttendanceSessionRow, type AttendeeRow } from '../admin/api.ts'
 import { errorMessage, useToast } from '../admin/components/toastContext.ts'
 import { QrPanel } from '../admin/pages/attendance/AttendanceSessionPages.tsx'
@@ -22,6 +22,9 @@ import { isRegistration } from '../admin/components/SessionCategoryFields.tsx'
 const card = 'rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,13,10,0.06)]'
 const primaryBtn =
   'flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-gold-300 active:scale-[0.98] disabled:opacity-50'
+/** Tutup / Akhiri sesi: aksi penting tapi bukan berbahaya, jadi abu bergaris (merah hanya untuk error & hapus). */
+const neutralBtn =
+  'flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink/25 bg-white px-4 text-sm font-bold text-ink active:scale-[0.98] disabled:opacity-50'
 const outlineBtn =
   'flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-gold-300 bg-white px-4 text-sm font-bold text-ink active:scale-[0.98] disabled:opacity-50'
 
@@ -102,11 +105,11 @@ export function PengurusHomePage() {
                     <p className="mt-0.5 text-sm text-ink/60">{timeRange(s)}</p>
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-ink/70">
                       <span className="inline-flex items-center gap-1">
-                        <Users className="size-4 text-ink/50" /> {s.attendeeCount} hadir
+                        <Users className="size-4 text-ink/60" /> {s.attendeeCount} hadir
                       </span>
                       <span>{s.courts} lapangan</span>
                     </p>
-                    <p className="mt-1 text-xs text-ink/50">
+                    <p className="mt-1 text-xs text-ink/60">
                       {s.continuedFromDate
                         ? 'Dibuka otomatis, peserta dari hari sebelumnya (kok mulai 0)'
                         : !s.createdByPengurus && s.createdBy?.startsWith('Otomatis')
@@ -124,7 +127,7 @@ export function PengurusHomePage() {
                   </div>
                 ))}
                 {data.todaySessions.some((s) => s.category === 'LATIHAN') ? (
-                  <p className="px-1 text-xs text-ink/50">Sesi latihan hari ini sudah ada, jadi sesi latihan baru tidak bisa dibuat lagi.</p>
+                  <p className="px-1 text-xs text-ink/60">Sesi latihan hari ini sudah ada, jadi sesi latihan baru tidak bisa dibuat lagi.</p>
                 ) : (
                   <button type="button" className={`${outlineBtn} w-full`} onClick={() => navigate('/match/baru')}>
                     <Plus className="size-4" /> Buat sesi latihan hari ini
@@ -144,7 +147,7 @@ export function PengurusHomePage() {
                       <p className="flex items-center gap-1.5 font-semibold text-ink">
                         <span className="truncate">{s.title}</span>
                         {s.category === 'DRILLING' ? (
-                          <span className="shrink-0 rounded-full bg-ink px-2 py-px text-[10px] font-bold text-gold-300">Drilling</span>
+                          <span className="shrink-0 rounded-full bg-ink px-2 py-px text-xs font-bold text-gold-300">Drilling</span>
                         ) : null}
                       </p>
                       <p className="text-xs text-ink/60">
@@ -192,8 +195,7 @@ export function PengurusHomePage() {
 // ===================== /match/baru =====================
 
 const WEEKDAY = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'Asia/Jakarta' })
-const nowHhmm = () =>
-  new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date())
+const nowHhmm = () => formatInstantClock(new Date())
 
 export function PengurusCreatePage() {
   const navigate = useNavigate()
@@ -245,7 +247,7 @@ export function PengurusCreatePage() {
         <div className={`${card} text-center text-sm text-ink/70`}>
           Sesi hari ini sudah ada.{' '}
           <Link to="/match" className="font-bold text-gold-700">
-            Kembali ke menu Latihan
+            Kembali ke menu latihan
           </Link>
         </div>
       ) : (
@@ -261,7 +263,7 @@ export function PengurusCreatePage() {
               <Lock className="size-4 shrink-0" />
               <span className="truncate">Hari ini{today ? `, ${formatLongDate(today)}` : ''}</span>
             </div>
-            <p className="mt-1 text-xs text-ink/50">Pengurus hanya bisa membuat sesi untuk hari ini. Jadwal hari lain dibuat admin.</p>
+            <p className="mt-1 text-xs text-ink/60">Pengurus hanya bisa membuat sesi untuk hari ini. Jadwal hari lain dibuat admin.</p>
           </div>
 
           <label className="block min-w-0">
@@ -293,13 +295,13 @@ export function PengurusCreatePage() {
               <span className="flex-1 text-sm font-semibold text-ink/70">Lapangan dipakai</span>
               {courtsLocked ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-3 py-2 font-bold text-ink">
-                  <Lock className="size-4 text-ink/50" /> {courts} lapangan
+                  <Lock className="size-4 text-ink/60" /> {courts} lapangan
                 </span>
               ) : (
                 <Stepper value={courts} min={1} max={20} onChange={setCourts} label="Jumlah lapangan" />
               )}
             </div>
-            {courtsLocked ? <p className="mt-1 text-xs text-ink/50">Mengikuti pengaturan admin (tidak bisa diubah pengurus).</p> : null}
+            {courtsLocked ? <p className="mt-1 text-xs text-ink/60">Mengikuti pengaturan admin (tidak bisa diubah pengurus).</p> : null}
           </div>
 
           <p className="flex gap-2 rounded-2xl bg-gold-50 p-3 text-xs text-gold-700">
@@ -424,7 +426,7 @@ export function PengurusSessionPage() {
               </button>
             ) : null}
             {isRegistration(s) ? null : s.status === 'OPEN' ? (
-              <button type="button" disabled={action.isPending} onClick={() => run('close')} className={`${primaryBtn} bg-red-700 text-white`}>
+              <button type="button" disabled={action.isPending} onClick={() => run('close')} className={neutralBtn}>
                 <Lock className="size-4" /> Tutup sesi
               </button>
             ) : pastDay ? null : (
@@ -443,7 +445,7 @@ export function PengurusSessionPage() {
                 type="button"
                 disabled={action.isPending}
                 onClick={() => setEndOpen(true)}
-                className={`${primaryBtn} col-span-2 bg-red-600 text-white`}
+                className={`${neutralBtn} col-span-2`}
               >
                 <CheckCheck className="size-4" /> Akhiri sesi
               </button>
@@ -463,7 +465,7 @@ export function PengurusSessionPage() {
             <p>{END_SESSION_TEXT.body(s.title)}</p>
           </ConfirmDialog>
           {s.status === 'OPEN' && !s.closeTime ? (
-            <p className="text-center text-xs text-ink/50">Kalau tidak ditutup, sesi ditutup otomatis pukul 23:59 hari ini.</p>
+            <p className="text-center text-xs text-ink/60">Kalau tidak ditutup, sesi ditutup otomatis pukul 23:59 hari ini.</p>
           ) : null}
 
           <section>
@@ -485,7 +487,7 @@ export function PengurusSessionPage() {
                       <MemberAvatar name={a.fullName} photoUrl={a.photoUrl} className="size-9 shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-ink">{a.fullName}</p>
-                        <p className="truncate text-xs text-ink/50">
+                        <p className="truncate text-xs text-ink/60">
                           {wibTime(a.attendedAt)}
                           {a.method === 'MANUAL' && a.recordedBy ? ` · dicatat ${a.recordedBy}` : ''}
                         </p>

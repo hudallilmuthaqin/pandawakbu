@@ -1,9 +1,8 @@
-import { ArrowLeft, AtSign, ExternalLink, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { AtSign, ExternalLink, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { useClubInfo, whatsappNumber } from '../lib/clubInfo.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 function ContactRow({ icon: Icon, label, value, href }: { icon: LucideIcon; label: string; value: string; href: string }) {
   const external = href.startsWith('http')
@@ -30,7 +29,6 @@ function ContactRow({ icon: Icon, label, value, href }: { icon: LucideIcon; labe
 
 /** Halaman "Info" (menu Lainnya): logo, nama, kontak, dan lokasi klub; isinya diatur admin di menu Konfigurasi. */
 export function InfoPage() {
-  const navigate = useNavigate()
   const info = useClubInfo()
   const c = info.data
 
@@ -45,18 +43,7 @@ export function InfoPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-ink">
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Info</h1>
-        <HeaderProgress loading={info.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Info" loading={info.isPending} />
 
       <section className="relative overflow-hidden px-6 pt-4 pb-20 text-center text-white">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-90" />

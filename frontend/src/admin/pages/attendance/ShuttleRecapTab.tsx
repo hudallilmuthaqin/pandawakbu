@@ -55,7 +55,7 @@ export function ShuttleRecapTab() {
             className={`${adminInput} w-44`}
           />
         </label>
-        <span className="pb-3 text-sm text-ink/50">atau</span>
+        <span className="pb-3 text-sm text-ink/60">atau</span>
         <label className="block">
           <span className="mb-1 block text-xs font-semibold text-ink/60">Dari</span>
           <input type="date" value={from} max={to} onChange={(e) => e.target.value && update({ dari: e.target.value })} className={`${adminInput} w-40`} />
@@ -99,13 +99,13 @@ export function ShuttleRecapTab() {
               ['Rata-rata kok / match', recap.data.averagePerMatch.toLocaleString('id-ID'), null],
             ].map(([label, value, sub]) => (
               <Card key={label} className="p-3 sm:p-4">
-                <p className="text-[11px] leading-tight font-semibold text-ink/60 sm:text-xs">{label}</p>
+                <p className="text-xs leading-tight font-semibold text-ink/60 sm:text-xs">{label}</p>
                 <p className="mt-1 text-lg font-extrabold text-ink sm:text-2xl">{value}</p>
-                {sub ? <p className="mt-0.5 text-[11px] leading-tight text-ink/50">{sub}</p> : null}
+                {sub ? <p className="mt-0.5 text-xs leading-tight text-ink/60">{sub}</p> : null}
               </Card>
             ))}
           </div>
-          <p className="mb-4 text-xs text-ink/50">
+          <p className="mb-4 text-xs text-ink/60">
             Kok terpakai = kok fisik dari semua match + kok yang diisi di Detail Absensi. Kok member = kok dari setiap match yang diikutinya
             (satu match 3 kok → setiap pemainnya tercatat 3 kok) + kok absensinya.
           </p>
@@ -154,7 +154,7 @@ export function ShuttleRecapTab() {
                             <MemberAvatar name={r.fullName} photoUrl={r.photoUrl} className="size-9 shrink-0 text-xs" />
                             <span className="min-w-0">
                               <span className="block font-semibold text-ink">{r.fullName}</span>
-                              <span className="block text-xs text-ink/50">{r.category ? CATEGORY_LABEL[r.category] : '-'}</span>
+                              <span className="block text-xs text-ink/60">{r.category ? CATEGORY_LABEL[r.category] : '-'}</span>
                             </span>
                           </span>
                         </td>
@@ -165,7 +165,7 @@ export function ShuttleRecapTab() {
                         <td className="px-3 py-3 text-right sm:px-4">
                           <span className="block text-base font-extrabold tabular-nums">{r.shuttles}</span>
                           {r.attendanceShuttles > 0 ? (
-                            <span className="block text-[11px] whitespace-nowrap text-ink/50 sm:hidden">
+                            <span className="block text-xs whitespace-nowrap text-ink/60 sm:hidden">
                               {r.matchShuttles} + {r.attendanceShuttles} absensi
                             </span>
                           ) : null}
@@ -184,7 +184,7 @@ export function ShuttleRecapTab() {
                 <div key={s.sessionId} className="flex items-center gap-3 p-3 sm:px-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{s.title}</p>
-                    <p className="text-xs text-ink/50">
+                    <p className="text-xs text-ink/60">
                       {formatLongDate(s.sessionDate)} · {s.matches} match
                       {s.attendanceShuttles > 0 ? ` · ${s.matchShuttles} kok match + ${s.attendanceShuttles} kok absensi` : ''}
                     </p>

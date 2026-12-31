@@ -121,10 +121,10 @@ export function OrganizationAdminPage() {
         actions={
           <>
             <Btn variant="outline" icon={<Eye className="size-4" />} onClick={() => setPreview((v) => !v)}>
-              {preview ? 'Tutup Pratinjau' : 'Pratinjau'}
+              {preview ? 'Tutup pratinjau' : 'Pratinjau'}
             </Btn>
             <Btn icon={<Plus className="size-4" />} onClick={() => openNew(maxRow + 1)} disabled={!period}>
-              Tambah Baris
+              Tambah baris
             </Btn>
           </>
         }
@@ -140,7 +140,7 @@ export function OrganizationAdminPage() {
           options={periodOptions.map((p) => ({ value: p, label: p }))}
         />
         <Btn variant="ghost" icon={<Plus className="size-4" />} onClick={() => setNewPeriodOpen(true)}>
-          Periode Baru
+          Periode baru
         </Btn>
       </div>
 
@@ -182,7 +182,7 @@ export function OrganizationAdminPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-bold text-ink">{p.title}</p>
-                          <p className="text-[11px] font-semibold text-ink/50">Kolom {p.colNo}</p>
+                          <p className="text-xs font-semibold text-ink/60">Kolom {p.colNo}</p>
                         </div>
                       </div>
                       <ul className="mt-2 flex-1 text-sm text-ink/85">
@@ -261,7 +261,7 @@ export function OrganizationAdminPage() {
               error={draftErrors.holders}
             />
             {draftErrors.form ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{draftErrors.form}</p> : null}
-            <p className="text-xs text-ink/50">Periode: {period}</p>
+            <p className="text-xs text-ink/60">Periode: {period}</p>
           </div>
         ) : null}
       </Modal>

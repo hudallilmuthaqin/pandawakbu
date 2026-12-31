@@ -45,7 +45,7 @@ export function InstallBanner() {
             setHidden(true)
           }}
           aria-label="Tutup ajakan pasang aplikasi"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink/40 hover:bg-ink/5"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full text-ink/60 hover:bg-ink/5"
         >
           <X className="size-4" />
         </button>

@@ -1,7 +1,6 @@
-import {
-  ArrowLeft,
-  CalendarDays,
+import { CalendarDays,
   ChevronRight,
+  CircleCheck,
   Clock,
   Hand,
   Info,
@@ -16,7 +15,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { AttendanceSuccessArt } from '../components/attendance/AttendanceSuccessArt.tsx'
 import { AttendanceHistoryList } from '../components/attendance/AttendanceHistoryList.tsx'
 import { MatchDayStats } from '../components/attendance/MatchDayStats.tsx'
@@ -35,13 +34,13 @@ import {
   type CheckInResult,
   type OpenSession,
 } from '../lib/attendance.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatClockRange, formatInstantClock, formatLongDate } from '../lib/format.ts'
 import { useNow } from '../lib/useNow.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
-const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-const wib = (instant: string) => `${timeFormatter.format(new Date(instant)).replace('.', ':')} WIB`
+const wib = (instant: string) => `${formatInstantClock(instant)} WIB`
 
 // Kamera & pemindai QR baru dimuat saat member menekan "Scan QR"
 const QrScanSheet = lazy(() => import('../components/attendance/QrScanSheet.tsx').then((m) => ({ default: m.QrScanSheet })))
@@ -135,7 +134,7 @@ function OutcomeDialog({ outcome, onClose, onRetry }: { outcome: Outcome; onClos
                   to="/profil/edit"
                   className="bg-gold-gradient flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
                 >
-                  <UserRoundPen className="size-4" /> Ubah Profil
+                  <UserRoundPen className="size-4" /> Ubah profil
                 </Link>
               ) : !(['ALREADY_CHECKED_IN', 'SESSION_CLOSED', 'QUOTA_FULL'] as string[]).includes(outcome.failure.code) ? (
                 <button
@@ -143,7 +142,7 @@ function OutcomeDialog({ outcome, onClose, onRetry }: { outcome: Outcome; onClos
                   onClick={() => onRetry(outcome.retry)}
                   className="bg-gold-gradient flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
                 >
-                  <RefreshCw className="size-4" /> Coba Lagi
+                  <RefreshCw className="size-4" /> Coba lagi
                 </button>
               ) : null}
             </div>
@@ -169,9 +168,7 @@ function SessionCard({
   return (
     <section className={`rounded-2xl bg-white p-4 shadow-[0_4px_14px_rgba(15,13,10,0.07)] ${mine ? '' : 'ring-2 ring-gold-400'}`}>
       <span className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">
-          <span className="size-1.5 animate-pulse rounded-full bg-green-600" /> Dibuka
-        </span>
+        <StatusBadge tone="live">Dibuka</StatusBadge>
         {session.category === 'DRILLING' ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-gold-300">
             <Target className="size-3.5" /> Drilling
@@ -183,8 +180,7 @@ function SessionCard({
         <CalendarDays className="size-4 text-gold-600" /> {formatLongDate(session.sessionDate)}
       </p>
       <p className="mt-0.5 flex items-center gap-2 text-sm text-ink/70">
-        <Clock className="size-4 text-gold-600" /> Dibuka {session.openTime.slice(0, 5)}
-        {session.closeTime ? ` – ${session.closeTime.slice(0, 5)}` : ''} WIB
+        <Clock className="size-4 text-gold-600" /> Dibuka {formatClockRange(session.openTime, session.closeTime)}
       </p>
       {session.category === 'DRILLING' && (session.quotaMale !== null || session.quotaFemale !== null) ? (
         <div className="mt-3 rounded-xl bg-gold-50 p-3">
@@ -193,13 +189,16 @@ function SessionCard({
           </p>
           <QuotaMeter label="Putra" used={session.maleCount} quota={session.quotaMale} />
           <QuotaMeter label="Putri" used={session.femaleCount} quota={session.quotaFemale} />
-          <p className="mt-1.5 text-[11px] text-ink/50">Kuota terisi sesuai urutan absen.</p>
+          <p className="mt-1.5 text-xs text-ink/60">Kuota terisi sesuai urutan absen.</p>
         </div>
       ) : null}
 
       {mine ? (
-        <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">
-          ✅ Anda sudah hadir — {wib(mine.attendedAt)} ({METHOD_LABEL[mine.method]})
+        <p className="mt-4 flex items-start gap-2 rounded-xl bg-status-live p-3 text-sm font-semibold text-status-live-ink">
+          <CircleCheck className="mt-px size-[18px] shrink-0" aria-hidden="true" />
+          <span>
+            Anda sudah hadir — {wib(mine.attendedAt)} ({METHOD_LABEL[mine.method]})
+          </span>
         </p>
       ) : (
         <div className="mt-4 grid gap-2.5">
@@ -210,7 +209,7 @@ function SessionCard({
             className="bg-gold-gradient flex h-12 items-center justify-center gap-2 rounded-full font-bold text-ink shadow-[0_6px_16px_rgba(212,152,42,0.3)] active:scale-[0.98] disabled:opacity-70"
           >
             {busy ? <LoaderCircle className="size-5 animate-spin" /> : <Hand className="size-5" />}
-            {busy ? 'Membaca lokasi...' : 'Absen Sekarang'}
+            {busy ? 'Membaca lokasi...' : 'Absen sekarang'}
           </button>
           <button
             type="button"
@@ -218,7 +217,7 @@ function SessionCard({
             disabled={busy}
             className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink font-bold text-gold-300 active:scale-[0.98] disabled:opacity-70"
           >
-            <QrCode className="size-5" /> Scan QR
+            <QrCode className="size-5" /> Pindai QR
           </button>
         </div>
       )}
@@ -234,14 +233,16 @@ function DrillingRegistration({ session: u }: { session: UpcomingSession }) {
     setError(null)
     reg.mutate({ sessionId: u.id, register }, { onError: (e) => setError(e instanceof ApiError ? e.message : 'Gagal menyimpan. Coba lagi.') })
   }
-  const deadline = `${formatLongDate(u.sessionDate).replace(/^\S+, /, '')} ${u.openTime.slice(0, 5)} WIB`
+  const deadline = `${formatLongDate(u.sessionDate).replace(/^\S+, /, '')} ${formatClock(u.openTime)} WIB`
   return (
     <div className="mt-2 rounded-xl bg-gold-50 p-3">
       <QuotaMeter label="Putra" used={u.maleCount} quota={u.quotaMale} />
       <QuotaMeter label="Putri" used={u.femaleCount} quota={u.quotaFemale} />
       {u.registered ? (
         <div className="mt-2.5 flex items-center gap-2">
-          <p className="flex-1 text-sm font-bold text-green-700">✅ Anda sudah terdaftar</p>
+          <p className="flex flex-1 items-center gap-1.5 text-sm font-bold text-status-live-ink">
+            <CircleCheck className="size-[18px] shrink-0" aria-hidden="true" /> Anda sudah terdaftar
+          </p>
           {u.registrationOpen ? (
             <button
               type="button"
@@ -268,7 +269,7 @@ function DrillingRegistration({ session: u }: { session: UpcomingSession }) {
         </button>
       )}
       {error ? <p className="mt-2 text-xs font-semibold text-red-600">{error}</p> : null}
-      {u.registrationOpen ? <p className="mt-1.5 text-[11px] text-ink/50">Pendaftaran ditutup {deadline} atau saat kuota penuh.</p> : null}
+      {u.registrationOpen ? <p className="mt-1.5 text-xs text-ink/60">Pendaftaran ditutup {deadline} atau saat kuota penuh.</p> : null}
     </div>
   )
 }
@@ -279,7 +280,7 @@ function QuotaMeter({ label, used, quota }: { label: string; used: number; quota
     <div className="mt-1 flex items-center gap-2 text-xs">
       <span className="w-10 font-semibold text-ink/70">{label}</span>
       {quota === null ? (
-        <span className="text-ink/50">Tanpa batas · {used} hadir</span>
+        <span className="text-ink/60">Tanpa batas · {used} hadir</span>
       ) : (
         <>
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10">
@@ -297,7 +298,6 @@ function QuotaMeter({ label, used, quota }: { label: string; used: number; quota
 
 /** /absensi — absen latihan lewat tombol (GPS) atau scan QR, ringkasan & riwayat kehadiran. */
 export function AttendancePage() {
-  const navigate = useNavigate()
   const overview = useAttendance()
   const checkIn = useCheckIn()
   const [params, setParams] = useSearchParams()
@@ -371,18 +371,7 @@ export function AttendancePage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Absensi</h1>
-        <HeaderProgress loading={overview.isPending} />
-      </header>
+      <PageHeader variant="tab" title="Absensi" loading={overview.isPending} />
 
       <main className="flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
         <div className="reveal space-y-4 px-4">
@@ -430,7 +419,7 @@ export function AttendancePage() {
                       }}
                       className="bg-gold-gradient h-11 flex-1 rounded-full font-bold text-ink disabled:opacity-70"
                     >
-                      Absen Sekarang
+                      Absen sekarang
                     </button>
                   </div>
                 </section>
@@ -484,21 +473,20 @@ export function AttendancePage() {
                           <p className="flex items-center gap-1.5 font-semibold text-ink">
                             <span className="truncate">{u.title}</span>
                             <span
-                              className={`shrink-0 rounded-full px-2 py-px text-[10px] font-bold ${u.category === 'DRILLING' ? 'bg-ink text-gold-300' : 'bg-gold-100 text-gold-700'}`}
+                              className={`shrink-0 rounded-full px-2 py-px text-xs font-bold ${u.category === 'DRILLING' ? 'bg-ink text-gold-300' : 'bg-gold-100 text-gold-700'}`}
                             >
                               {u.category === 'DRILLING' ? 'Drilling' : 'Latihan'}
                             </span>
                           </p>
                           <p className="text-xs text-ink/60">
-                            {formatLongDate(u.sessionDate)} · buka {u.openTime.slice(0, 5)}
-                            {u.closeTime ? `–${u.closeTime.slice(0, 5)}` : ''} WIB
+                            {formatLongDate(u.sessionDate)} · buka {formatClockRange(u.openTime, u.closeTime)}
                           </p>
                           {u.registration ? <DrillingRegistration session={u} /> : null}
                         </div>
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 px-1 text-xs text-ink/50">
+                  <p className="mt-1.5 px-1 text-xs text-ink/60">
                     Latihan: absen saat sesi dibuka.
                     {data.upcomingSessions.some((u) => u.registration) ? ' Drilling berkuota: daftar sebelum jam buka, selama kuota masih ada.' : ''}
                   </p>
@@ -534,7 +522,7 @@ export function AttendancePage() {
                   <>
                     <AttendanceHistoryList items={data.history.slice(0, 3)} />
                     <Link to="/absensi/riwayat" className="mt-3 flex items-center justify-center gap-1 text-sm font-semibold text-gold-700">
-                      Riwayat Kehadiran Saya <ChevronRight className="size-4" />
+                      Riwayat kehadiran saya <ChevronRight className="size-4" />
                     </Link>
                   </>
                 )}

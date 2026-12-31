@@ -16,7 +16,7 @@ export function ConnectionProblem({ onRetry }: { onRetry: () => unknown }) {
       <WifiOff className="size-14 text-gold-600" aria-hidden />
       <h1 className="mt-4 text-xl font-extrabold text-ink">Belum bisa terhubung</h1>
       <p className="mt-2 mb-6 text-base text-ink/70">
-        Periksa koneksi internet Anda. Anda tidak perlu login ulang, aplikasi akan mencoba lagi otomatis.
+        Periksa koneksi internet Anda. Anda tidak perlu masuk ulang, aplikasi akan mencoba lagi otomatis.
       </p>
       <GoldButton type="button" onClick={() => onRetry()}>
         Coba lagi

@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ChevronRight, ImageOff, Plus, Trash2 } from 'lucide-react'
+import { ChevronRight, ImageOff, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
-import { STATUS_BADGE } from '../../components/home/newsStatus.ts'
+import { NewsStatusBadge } from '../../components/home/NewsStatusBadge.tsx'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { formatInstant, formatPeriod } from '../../lib/format.ts'
@@ -36,10 +36,10 @@ export function NewsListPage() {
     <>
       <PageHeader
         title="Informasi"
-        description="Informasi Terbaru yang tampil di beranda member. Status On-Going / Coming Soon dihitung dari periodenya."
+        description="Informasi Terbaru yang tampil di beranda member. Status Berlangsung / Akan Datang dihitung dari periodenya."
         actions={
           <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/informasi/baru')}>
-            Tambah Informasi
+            Tambah informasi
           </Btn>
         }
       />
@@ -67,11 +67,9 @@ export function NewsListPage() {
                   <p className="mt-0.5 text-xs text-ink/60">
                     {formatPeriod(n.startDate, n.endDate)} · dipublikasikan {formatInstant(n.publishedAt)}
                   </p>
-                  <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_BADGE[n.status].className}`}>
-                    {STATUS_BADGE[n.status].label}
-                  </span>
+                  <NewsStatusBadge status={n.status} className="mt-2" />
                 </div>
-                <ChevronRight className="size-4 shrink-0 text-ink/40" />
+                <ChevronRight className="size-4 shrink-0 text-ink/60" />
               </Link>
             </li>
           ))}
@@ -171,10 +169,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
 
   return (
     <>
-      <Link to="/admin/informasi" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Daftar informasi
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{news ? 'Ubah Informasi' : 'Tambah Informasi'}</h1>
+      <PageHeader back={{ to: '/admin/informasi', label: 'Daftar informasi' }} title={news ? 'Ubah Informasi' : 'Tambah Informasi'} />
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4 p-5">
@@ -185,7 +180,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
             <Field label="Berlaku mulai" error={errors.startDate?.message}>
               <input type="date" {...register('startDate')} aria-invalid={!!errors.startDate} className={adminInput} />
             </Field>
-            <Field label="Berlaku sampai (opsional)" error={errors.endDate?.message} hint="Kosongkan: berlaku terus (On-Going) sejak tanggal mulai">
+            <Field label="Berlaku sampai (opsional)" error={errors.endDate?.message} hint="Kosongkan: berlaku terus (Berlangsung) sejak tanggal mulai">
               <input type="date" {...register('endDate')} aria-invalid={!!errors.endDate} className={adminInput} />
             </Field>
           </div>
@@ -217,11 +212,11 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
           </Card>
           <div className="flex flex-col gap-2">
             <Btn type="submit" loading={save.isPending} disabled={!!news && !isDirty && !image}>
-              {news ? 'Simpan Perubahan' : 'Publikasikan'}
+              {news ? 'Simpan perubahan' : 'Publikasikan'}
             </Btn>
             {news ? (
               <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
-                Hapus Informasi
+                Hapus informasi
               </Btn>
             ) : null}
           </div>

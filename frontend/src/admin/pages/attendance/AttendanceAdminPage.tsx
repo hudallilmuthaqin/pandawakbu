@@ -28,11 +28,11 @@ export function AttendanceAdminPage() {
     <>
       <PageHeader
         title="Absensi"
-        description="Sesi absensi latihan (mis. 20:00–23:59): dibuka otomatis sesuai jadwal atau jam buka, member absen lewat tombol / scan QR dalam radius lapangan. Lewat 00:00 kehadiran dicatat manual."
+        description="Sesi absensi latihan (mis. 20:00–23:59): dibuka otomatis sesuai jadwal atau jam buka, member absen lewat tombol / pindai QR dalam radius lapangan. Lewat 00:00 kehadiran dicatat manual."
         actions={
           tab === 'sesi' ? (
             <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/absensi/baru')} disabled={!!locationMissing}>
-              Buat Sesi
+              Buat sesi
             </Btn>
           ) : null
         }
@@ -105,12 +105,12 @@ function SessionsTab() {
                   <SessionStatusBadge status={s.status} />
                   <ContinuationBadge from={s.continuedFromDate} to={s.continuedToDate} />
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink/70">
-                    <Users className="size-4 text-ink/50" /> {s.attendeeCount} hadir
+                    <Users className="size-4 text-ink/60" /> {s.attendeeCount} hadir
                   </span>
                   <CreatorBadge name={s.createdBy} pengurus={s.createdByPengurus} />
                 </span>
               </span>
-              <ChevronRight className="size-5 shrink-0 text-ink/40" />
+              <ChevronRight className="size-5 shrink-0 text-ink/60" />
             </Link>
           </li>
         ))}
@@ -139,7 +139,7 @@ function SessionsTab() {
                 <td className="px-4 py-3 whitespace-nowrap">{formatLongDate(s.sessionDate)}</td>
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                   {hhmm(s.openTime)}
-                  {s.closeTime ? ` – ${hhmm(s.closeTime)}` : ' – (manual)'}
+                  {s.closeTime ? `–${hhmm(s.closeTime)}` : '–(manual)'}
                 </td>
                 <td className="px-4 py-3">
                   <span className="flex flex-wrap gap-1">
@@ -150,7 +150,7 @@ function SessionsTab() {
                 </td>
                 <td className="px-4 py-3">
                   <span className="inline-flex items-center gap-1 font-semibold">
-                    <Users className="size-4 text-ink/50" /> {s.attendeeCount}
+                    <Users className="size-4 text-ink/60" /> {s.attendeeCount}
                   </span>
                 </td>
                 <td className="max-w-[180px] px-4 py-3">
@@ -244,7 +244,7 @@ function RecapTab() {
             className={`${adminInput} w-44`}
           />
         </label>
-        <span className="pb-3 text-sm text-ink/50">atau</span>
+        <span className="pb-3 text-sm text-ink/60">atau</span>
         <label className="block">
           <span className="mb-1 block text-xs font-semibold text-ink/60">Dari</span>
           <input type="date" value={from} max={to} onChange={(e) => e.target.value && update({ dari: e.target.value })} className={`${adminInput} w-40`} />
@@ -288,7 +288,7 @@ function RecapTab() {
               ['Rata-rata kehadiran', `${recap.data.averagePercent}%`],
             ].map(([label, value]) => (
               <Card key={label} className="p-3 sm:p-4">
-                <p className="text-[11px] leading-tight font-semibold text-ink/60 sm:text-xs">{label}</p>
+                <p className="text-xs leading-tight font-semibold text-ink/60 sm:text-xs">{label}</p>
                 <p className="mt-1 text-lg font-extrabold text-ink sm:text-2xl">{value}</p>
               </Card>
             ))}
@@ -306,7 +306,7 @@ function RecapTab() {
                     <MemberAvatar name={r.fullName} photoUrl={r.photoUrl} className="size-10 shrink-0 text-xs" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{r.fullName}</span>
-                      <span className="block truncate text-xs text-ink/50">
+                      <span className="block truncate text-xs text-ink/60">
                         Hadir {r.attended}x · absen {r.absent}
                         {r.lastAttended ? ` · terakhir ${formatLongDate(r.lastAttended).replace(/^\S+, /, '')}` : ''}
                       </span>
@@ -317,7 +317,7 @@ function RecapTab() {
                         <span className="w-10 text-right text-xs font-bold tabular-nums">{r.eligible ? `${r.percent}%` : '-'}</span>
                       </span>
                     </span>
-                    <ChevronRight className="size-5 shrink-0 text-ink/40" />
+                    <ChevronRight className="size-5 shrink-0 text-ink/60" />
                   </Link>
                 </li>
               ))}
@@ -350,13 +350,13 @@ function RecapTab() {
                 <tbody className="divide-y divide-ink/8">
                   {rows.map((r, i) => (
                     <tr key={r.memberId} className="hover:bg-gold-50/50">
-                      <td className="px-4 py-3 text-ink/50">{i + 1}</td>
+                      <td className="px-4 py-3 text-ink/60">{i + 1}</td>
                       <td className="px-4 py-3">
                         <Link to={`/admin/absensi/rekap/${r.memberId}?dari=${from}&sampai=${to}&jenis=${jenis}`} className="flex items-center gap-3">
                           <MemberAvatar name={r.fullName} photoUrl={r.photoUrl} className="size-9 shrink-0 text-xs" />
                           <span>
                             <span className="block font-semibold text-ink">{r.fullName}</span>
-                            <span className="block text-xs text-ink/50">
+                            <span className="block text-xs text-ink/60">
                               {r.memberNumber ?? '-'}
                               {r.category ? ` · ${CATEGORY_LABEL[r.category]}` : ''}
                             </span>
@@ -390,7 +390,7 @@ function RecapTab() {
             </div>
             </>
           )}
-          <p className="mt-2 text-xs text-ink/50">
+          <p className="mt-2 text-xs text-ink/60">
             Hadir = absen lewat QR, tombol, atau dicatat manual. Sesi sebelum member bergabung tidak dihitung sebagai tidak hadir.
           </p>
         </div>

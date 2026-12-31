@@ -1,15 +1,14 @@
-import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { NewsList } from '../components/home/NewsList.tsx'
 import { useNewsList, type NewsStatus } from '../lib/content.ts'
 import { SkeletonNewsCard } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const TABS: { value: NewsStatus | null; label: string }[] = [
   { value: null, label: 'Semua' },
-  { value: 'ON_GOING', label: 'On-Going' },
-  { value: 'COMING_SOON', label: 'Coming Soon' },
+  { value: 'ON_GOING', label: 'Berlangsung' },
+  { value: 'COMING_SOON', label: 'Akan Datang' },
   { value: 'FINISHED', label: 'Selesai' },
 ]
 
@@ -17,9 +16,8 @@ function isStatus(v: string | null): v is NewsStatus {
   return v === 'ON_GOING' || v === 'COMING_SOON' || v === 'FINISHED'
 }
 
-/** Halaman "Informasi Terbaru" (dari tombol "Lihat Semua" di beranda). */
+/** Halaman "Informasi Terbaru" (dari tombol "Lihat semua" di beranda). */
 export function NewsListPage() {
-  const navigate = useNavigate()
   // Tab disimpan di URL agar tetap sama saat kembali dari detail informasi
   const [params, setParams] = useSearchParams()
   const statusParam = params.get('status')
@@ -43,19 +41,7 @@ export function NewsListPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 bg-ink text-white">
-        <div className="relative flex items-center px-2 pt-4 pb-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className="flex-1 pr-11 text-center text-lg font-bold">Informasi Terbaru</h1>
-          <HeaderProgress loading={news.isPending} />
-        </div>
+      <PageHeader variant="detail" title="Informasi Terbaru" sticky loading={news.isPending}>
 
         <div role="tablist" aria-label="Status informasi" className="flex gap-2 overflow-x-auto rounded-t-3xl bg-cream px-4 pt-4 pb-2">
           {TABS.map(({ value, label }) => {
@@ -86,7 +72,7 @@ export function NewsListPage() {
             )
           })}
         </div>
-      </header>
+      </PageHeader>
 
       <main className="flex-1 px-4 pt-2 pb-4">
         {news.isPending ? (
@@ -103,7 +89,7 @@ export function NewsListPage() {
           <div className={`transition-opacity ${news.isPlaceholderData ? 'opacity-60' : ''}`}>
             <NewsList items={items} />
             <div ref={sentinelRef} className="h-10">
-              {isFetchingNextPage ? <p className="pt-3 text-center text-xs text-ink/50">Memuat...</p> : null}
+              {isFetchingNextPage ? <p className="pt-3 text-center text-xs text-ink/60">Memuat...</p> : null}
             </div>
           </div>
         )}

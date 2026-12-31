@@ -1,6 +1,7 @@
 import { ChevronRight, ImageOff, Plus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { formatDateRange } from '../../lib/format.ts'
 import { useAdminEvents, type AdminEvent } from '../api.ts'
 import { Btn, EmptyState, PageHeader, Pagination, SearchBox } from '../components/ui.tsx'
@@ -8,12 +9,8 @@ import { Btn, EmptyState, PageHeader, Pagination, SearchBox } from '../component
 const today = new Date().toISOString().slice(0, 10)
 
 function EventState({ event }: { event: AdminEvent }) {
-  if (event.endDate && event.endDate < today) return <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold text-ink/60">Selesai</span>
-  return event.registrationOpen ? (
-    <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">Pendaftaran dibuka</span>
-  ) : (
-    <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-bold text-gold-700">Pendaftaran ditutup</span>
-  )
+  if (event.endDate && event.endDate < today) return <StatusBadge tone="done">Selesai</StatusBadge>
+  return event.registrationOpen ? <StatusBadge tone="live">Pendaftaran dibuka</StatusBadge> : <StatusBadge tone="neutral">Pendaftaran ditutup</StatusBadge>
 }
 
 export function EventsPage() {
@@ -40,7 +37,7 @@ export function EventsPage() {
         description="Buat dan atur event, lihat serta unduh daftar pesertanya."
         actions={
           <Btn icon={<Plus className="size-4" />} onClick={() => navigate('/admin/event/baru')}>
-            Tambah Event
+            Tambah event
           </Btn>
         }
       />
@@ -74,7 +71,7 @@ export function EventsPage() {
                     <span className="flex items-center gap-1 text-xs font-semibold text-ink/70">
                       <Users className="size-3.5" /> {e.registrantCount} peserta
                     </span>
-                    <ChevronRight className="ml-auto size-4 text-ink/40" />
+                    <ChevronRight className="ml-auto size-4 text-ink/60" />
                   </div>
                 </div>
               </Link>

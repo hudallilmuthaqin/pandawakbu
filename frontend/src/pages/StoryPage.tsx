@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { useMe } from '../lib/auth.ts'
-import { formatDateRange, formatLongDate, formatRelative } from '../lib/format.ts'
-import { formatClock, markStorySeen, usePublicHome, type PublicHome } from '../lib/publicHome.ts'
+import { formatClockRange, formatDateRange, formatLongDate, formatRelative } from '../lib/format.ts'
+import { markStorySeen, usePublicHome, type PublicHome } from '../lib/publicHome.ts'
 
 /** Lama satu story sebelum pindah otomatis */
 const SLIDE_MS = 5000
@@ -40,7 +40,7 @@ function buildSlides(data: PublicHome): Slide[] {
     title: t.title,
     lines: [
       { icon: CalendarDays, text: formatLongDate(t.sessionDate) },
-      { icon: Clock, text: `${formatClock(t.openTime)}${t.closeTime ? ` - ${formatClock(t.closeTime)}` : ''} WIB` },
+      { icon: Clock, text: formatClockRange(t.openTime, t.closeTime) },
     ],
     imageUrl: null,
     highlight: t.open ? 'Absen sedang dibuka' : undefined,
@@ -164,8 +164,8 @@ export function StoryPage() {
 
       {/* Area ketuk: sepertiga kiri = sebelumnya, sisanya = berikutnya */}
       <div className="relative z-10 flex flex-1">
-        <button type="button" aria-label="Story sebelumnya" className="w-1/3" onClick={prev} />
-        <button type="button" aria-label="Story berikutnya" className="flex-1" onClick={next} />
+        <button type="button" aria-label="Cerita sebelumnya" className="w-1/3" onClick={prev} />
+        <button type="button" aria-label="Cerita berikutnya" className="flex-1" onClick={next} />
       </div>
 
       <div key={`text-${slide.key}`} className="pointer-events-none relative z-10 animate-[fade-in_0.4s_ease-out] px-5 pb-6">

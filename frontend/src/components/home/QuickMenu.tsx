@@ -18,7 +18,7 @@ export function QuickMenu() {
           className="flex aspect-[0.92] flex-col items-center justify-center gap-2 rounded-2xl bg-white px-1 text-center shadow-[0_4px_14px_rgba(15,13,10,0.07)] active:scale-95"
         >
           <Icon className="size-7 text-ink" strokeWidth={2.2} />
-          <span className="text-[11px] leading-tight font-medium text-ink">{label}</span>
+          <span className="text-xs leading-tight font-medium text-ink">{label}</span>
         </Link>
       ))}
     </nav>

@@ -1,6 +1,6 @@
-import { ArrowLeft, CalendarDays, Clock, Trophy, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Clock, Trophy, type LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { BidSection } from '../components/match/BidSection.tsx'
@@ -8,10 +8,10 @@ import { CourtIcon } from '../components/match/CourtIcon.tsx'
 import { MatchStatusBadge } from '../components/match/MatchStatusBadge.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useEvent } from '../lib/events.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatLongDate } from '../lib/format.ts'
 import { matchWinner, useMatch, type Match } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 function TeamBadge({ name, gold }: { name: string; gold?: boolean }) {
   return (
@@ -64,7 +64,6 @@ function ScoreTable({ match }: { match: Match }) {
 
 /** /event/:id/jadwal/:matchId — detail satu pertandingan. */
 export function MatchDetailPage() {
-  const navigate = useNavigate()
   const params = useParams()
   const eventId = Number(params.id)
   const match = useMatch(eventId, Number(params.matchId))
@@ -74,7 +73,7 @@ export function MatchDetailPage() {
   const info: [LucideIcon | ComponentType<{ className?: string }>, string][] = m
     ? [
         [CalendarDays, formatLongDate(m.matchDate)],
-        [Clock, `${m.startTime} WIB`],
+        [Clock, `${formatClock(m.startTime)} WIB`],
         [CourtIcon, m.court],
         [Trophy, event.data ? `${m.division} – ${event.data.title}` : m.division],
       ]
@@ -82,18 +81,7 @@ export function MatchDetailPage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Detail Pertandingan</h1>
-        <HeaderProgress loading={match.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Detail Pertandingan" loading={match.isPending} />
 
       {match.isError ? (
         <p className="mx-4 mt-6 rounded-2xl bg-white p-4 text-center text-sm text-ink/60">
@@ -126,7 +114,7 @@ export function MatchDetailPage() {
           <main className="relative -mt-8 flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
             <div className="mx-4 rounded-2xl bg-white p-3 shadow-[0_4px_14px_rgba(15,13,10,0.07)]">
               <div className="flex items-center gap-3 rounded-xl bg-ink/[0.04] px-3 py-2.5">
-                <MatchStatusBadge status={m.status} />
+                <MatchStatusBadge match={m} />
                 <span className="h-6 w-px bg-ink/15" />
                 <span className="flex-1 text-right text-lg font-semibold text-ink">{m.court}</span>
               </div>

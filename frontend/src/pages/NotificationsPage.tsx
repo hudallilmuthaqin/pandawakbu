@@ -1,11 +1,11 @@
-import { ArrowLeft, Ban, Bell, CheckCheck, CircleCheck, ClipboardCheck, Megaphone, Swords, Trophy, UtensilsCrossed, type LucideIcon } from 'lucide-react'
+import { Ban, Bell, CheckCheck, CircleCheck, ClipboardCheck, Megaphone, Swords, Trophy, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { PushCard } from '../components/pwa/PushCard.tsx'
 import { formatRelative } from '../lib/format.ts'
 import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification, type NotificationType } from '../lib/notifications.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { headerIconButton, PageHeader } from '../components/ui/PageHeader.tsx'
 
 const ICONS: Record<NotificationType, LucideIcon> = {
   MEMBER_APPROVED: CircleCheck,
@@ -35,7 +35,7 @@ function NotificationItem({ item, fresh, onOpen }: { item: AppNotification; fres
           unread ? 'bg-gold-50 ring-1 ring-gold-200' : 'bg-white'
         }`}
       >
-        <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${unread ? 'bg-gold-gradient text-ink' : 'bg-ink/5 text-ink/50'}`}>
+        <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${unread ? 'bg-gold-gradient text-ink' : 'bg-ink/5 text-ink/60'}`}>
           <Icon className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ function NotificationItem({ item, fresh, onOpen }: { item: AppNotification; fres
             {unread ? <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-red-600" aria-label="baru" /> : null}
           </span>
           <span className="mt-1 block text-sm leading-snug text-ink/70">{item.body}</span>
-          <span className="mt-1.5 block text-xs text-ink/50">{formatRelative(item.createdAt)}</span>
+          <span className="mt-1.5 block text-xs text-ink/60">{formatRelative(item.createdAt)}</span>
         </span>
       </button>
     </li>
@@ -94,27 +94,23 @@ export function NotificationsPage() {
 
   return (
     <div className="pb-6">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 text-center text-lg font-bold">Notifikasi</h1>
-        <button
-          type="button"
-          onClick={() => markAllRead.mutate()}
-          disabled={!hasUnread || markAllRead.isPending}
-          aria-label="Tandai semua sudah dibaca"
-          className="flex size-11 items-center justify-center rounded-full text-gold-300 active:bg-white/10 disabled:opacity-30"
-        >
-          <CheckCheck className="size-6" />
-        </button>
-        <HeaderProgress loading={notifications.isPending} />
-      </header>
+      <PageHeader
+        variant="detail"
+        sticky
+        title="Notifikasi"
+        loading={notifications.isPending}
+        actions={
+          <button
+            type="button"
+            onClick={() => markAllRead.mutate()}
+            disabled={!hasUnread || markAllRead.isPending}
+            aria-label="Tandai semua sudah dibaca"
+            className={`${headerIconButton} text-gold-300 disabled:opacity-30`}
+          >
+            <CheckCheck className="size-6" />
+          </button>
+        }
+      />
 
       <PushCard />
 

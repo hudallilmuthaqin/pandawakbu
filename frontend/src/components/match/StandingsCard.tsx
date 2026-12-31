@@ -45,7 +45,7 @@ export function StandingsCard({ eventId }: { eventId: number }) {
         to={`/event/${eventId}/klasemen?liga=${encodeURIComponent(division.division)}`}
         className="bg-gold-gradient mt-3 flex h-11 items-center justify-center gap-2 rounded-full font-bold text-ink active:scale-[0.98]"
       >
-        Lihat Klasemen Lengkap
+        Lihat klasemen lengkap
         <ArrowRight className="size-4" />
       </Link>
     </section>

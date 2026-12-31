@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { useMe } from '../lib/auth.ts'
-import { formatDateRange, formatRelative } from '../lib/format.ts'
-import { formatClock, usePublicHome, type PublicEvent, type PublicNews, type PublicTraining } from '../lib/publicHome.ts'
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { formatClockRange, formatDateRange, formatRelative } from '../lib/format.ts'
+import { usePublicHome, type PublicEvent, type PublicNews, type PublicTraining } from '../lib/publicHome.ts'
 
 const TABS = [
   { value: 'event', label: 'Event' },
@@ -27,7 +28,7 @@ function DateBox({ iso, className = '' }: { iso: string; className?: string }) {
 
 /** Detail perlu login: tamu melihat gembok, member langsung masuk. */
 function DetailHint({ guest }: { guest: boolean }) {
-  return guest ? <Lock className="size-4 shrink-0 text-ink/35" aria-label="Perlu masuk" /> : <ChevronRight className="size-5 shrink-0 text-ink/40" />
+  return guest ? <Lock className="size-4 shrink-0 text-ink/35" aria-label="Perlu masuk" /> : <ChevronRight className="size-5 shrink-0 text-ink/60" />
 }
 
 function EventCard({ event, guest }: { event: PublicEvent; guest: boolean }) {
@@ -41,7 +42,7 @@ function EventCard({ event, guest }: { event: PublicEvent; guest: boolean }) {
         )}
         <DateBox iso={event.startDate} className="absolute top-3 left-3 size-12 bg-white text-ink" />
         {event.registrationAvailable ? (
-          <span className="absolute top-3 right-3 rounded-full bg-gold-400 px-2.5 py-1 text-[11px] font-bold text-ink">Pendaftaran dibuka</span>
+          <span className="absolute top-3 right-3 rounded-full bg-gold-400 px-2.5 py-1 text-xs font-bold text-ink">Pendaftaran dibuka</span>
         ) : null}
       </div>
       <div className="flex items-center gap-3 p-3.5">
@@ -68,7 +69,7 @@ function NewsRow({ news, guest }: { news: PublicNews; guest: boolean }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 font-bold text-ink">{news.title}</p>
-        <p className="mt-1 text-xs text-ink/55">{formatRelative(news.publishedAt)}</p>
+        <p className="mt-1 text-xs text-ink/60">{formatRelative(news.publishedAt)}</p>
       </div>
       <DetailHint guest={guest} />
     </Link>
@@ -82,11 +83,12 @@ function TrainingRow({ training, guest }: { training: PublicTraining; guest: boo
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-ink">{training.title}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/60">
-          <Clock className="size-3.5" /> {formatClock(training.openTime)}
-          {training.closeTime ? ` - ${formatClock(training.closeTime)}` : ''} WIB
+          <Clock className="size-3.5" /> {formatClockRange(training.openTime, training.closeTime)}
         </p>
         {training.open ? (
-          <span className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Absen sedang dibuka</span>
+          <StatusBadge tone="live" className="mt-1">
+            Absen sedang dibuka
+          </StatusBadge>
         ) : null}
       </div>
       <DetailHint guest={guest} />
@@ -116,7 +118,7 @@ export function ExplorePage() {
         <div className="relative">
           <img src="/logo.webp" alt="" className="mx-auto size-20 rounded-full shadow-[0_0_30px_rgba(226,174,54,0.35)]" />
           <h1 className="mt-3 text-xl font-extrabold tracking-wide">PB. PANDAWA</h1>
-          <p className="mt-0.5 text-[11px] tracking-[0.3em] text-white/70">KOTA BAMBU UTARA</p>
+          <p className="mt-0.5 text-xs tracking-[0.3em] text-white/70">KOTA BAMBU UTARA</p>
           <div className="mt-5 flex justify-center gap-3">
             {guest ? (
               <>
@@ -129,7 +131,7 @@ export function ExplorePage() {
               </>
             ) : (
               <Link to="/" className="bg-gold-gradient rounded-full px-7 py-2.5 text-sm font-bold text-ink active:scale-95">
-                Ke Beranda
+                Ke beranda
               </Link>
             )}
           </div>
@@ -154,7 +156,7 @@ export function ExplorePage() {
           ))}
         </div>
 
-        {guest ? <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink/55"><Lock className="size-3.5" /> Masuk untuk melihat detail & mendaftar</p> : null}
+        {guest ? <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink/60"><Lock className="size-3.5" /> Masuk untuk melihat detail & mendaftar</p> : null}
 
         <div className={`mt-3 space-y-3 ${home.isPending ? '' : 'reveal'}`}>
           {home.isPending ? (
@@ -172,7 +174,7 @@ export function ExplorePage() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-xs text-ink/45">PB. Pandawa · Bersama, Berprestasi, Untuk Negeri</p>
+        <p className="mt-6 text-center text-xs text-ink/60">PB. Pandawa · Bersama, Berprestasi, Untuk Negeri</p>
       </main>
     </div>
   )

@@ -2,14 +2,13 @@ import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router'
 import type { News } from '../../lib/content.ts'
 import { formatPeriod } from '../../lib/format.ts'
-import { STATUS_BADGE } from './newsStatus.ts'
+import { NewsStatusBadge } from './NewsStatusBadge.tsx'
 
 /** Daftar "Informasi Terbaru": thumbnail di kiri; judul, periode, dan status di kanan. */
 export function NewsList({ items }: { items: News[] }) {
   return (
     <ul className="reveal space-y-3">
       {items.map((news) => {
-        const badge = STATUS_BADGE[news.status]
         return (
           <li key={news.id}>
             <Link
@@ -32,9 +31,7 @@ export function NewsList({ items }: { items: News[] }) {
                   <CalendarDays className="size-3.5 shrink-0" />
                   {formatPeriod(news.startDate, news.endDate)}
                 </p>
-                <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${badge.className}`}>
-                  {badge.label}
-                </span>
+                <NewsStatusBadge status={news.status} />
               </div>
             </Link>
           </li>

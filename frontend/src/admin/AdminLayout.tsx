@@ -6,7 +6,7 @@ import { ToastProvider } from './components/Toast.tsx'
 import { TwoFactorSetupPage } from './pages/TwoFactorSetupPage.tsx'
 
 const NAV = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin', label: 'Dasbor', icon: LayoutDashboard, end: true },
   { to: '/admin/member', label: 'Member', icon: Users },
   { to: '/admin/event', label: 'Event', icon: CalendarDays },
   { to: '/admin/absensi', label: 'Absensi', icon: ClipboardCheck },

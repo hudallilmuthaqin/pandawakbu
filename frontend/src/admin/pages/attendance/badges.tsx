@@ -1,27 +1,12 @@
-import { ArrowRight, CheckCheck, Moon } from 'lucide-react'
+import { ArrowRight, Moon } from 'lucide-react'
+import { StatusBadge } from '../../../components/ui/StatusBadge.tsx'
 import type { AttendanceMethod } from '../../../lib/attendance.ts'
 import type { AttendanceSessionStatus } from '../../api.ts'
 
 export function SessionStatusBadge({ status }: { status: AttendanceSessionStatus }) {
-  if (status === 'OPEN') {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-green-700">
-        <span className="size-1.5 animate-pulse rounded-full bg-green-600" /> Dibuka
-      </span>
-    )
-  }
-  if (status === 'ENDED') {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-gold-300">
-        <CheckCheck className="size-3.5" /> Selesai
-      </span>
-    )
-  }
-  return status === 'CLOSED' ? (
-    <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink/60">Ditutup</span>
-  ) : (
-    <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-gold-700">Belum dibuka</span>
-  )
+  if (status === 'OPEN') return <StatusBadge tone="live">Dibuka</StatusBadge>
+  if (status === 'ENDED') return <StatusBadge tone="done">Selesai</StatusBadge>
+  return status === 'CLOSED' ? <StatusBadge tone="neutral">Ditutup</StatusBadge> : <StatusBadge tone="upcoming">Belum dibuka</StatusBadge>
 }
 
 export function MethodBadge({ method }: { method: AttendanceMethod }) {

@@ -1,24 +1,52 @@
-import { ChevronLeft, ChevronRight, LoaderCircle, Search } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, LoaderCircle, Search } from 'lucide-react'
+import { Link } from 'react-router'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { MemberCategory, MemberStatus } from '../../lib/auth.ts'
 import { adminInput } from './styles.ts'
 
 
-/** Judul halaman admin + tombol aksi di kanan. */
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+/**
+ * Header halaman admin bersama (DIG-16): tautan kembali opsional, judul, badge status, deskripsi, dan aksi di kanan.
+ * Semua halaman panel admin memakai ini agar judul & tombol kembali seragam.
+ */
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+  badges,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+  /** Tautan kembali di atas judul, mis. { to: '/admin/event', label: 'Daftar event' }. */
+  back?: { to: string; label: ReactNode }
+  /** Badge di samping judul (status, kategori). */
+  badges?: ReactNode
+}) {
   return (
-    <div className="mb-6 flex flex-wrap items-end gap-3">
-      <div className="min-w-0 flex-[1_1_18rem]">
-        <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-ink/60">{description}</p> : null}
+    <>
+      {back ? (
+        <Link to={back.to} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/70 hover:text-ink">
+          <ArrowLeft className="size-4" /> {back.label}
+        </Link>
+      ) : null}
+      <div className="mb-6 flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-[1_1_18rem]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
+            {badges}
+          </div>
+          {description ? <div className="mt-1 text-sm text-ink/70">{description}</div> : null}
+        </div>
+        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-    </div>
+    </>
   )
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'outline' | 'danger' | 'ghost'
+  variant?: 'primary' | 'outline' | 'neutral' | 'danger' | 'ghost'
   loading?: boolean
   icon?: ReactNode
 }
@@ -27,7 +55,9 @@ export function Btn({ variant = 'primary', loading, icon, children, className = 
   const styles = {
     primary: 'bg-gold-gradient text-ink shadow-[0_4px_12px_rgba(212,152,42,0.3)]',
     outline: 'border-2 border-gold-400 bg-white text-ink',
-    danger: 'bg-red-600 text-white',
+    // Aksi penting tapi bukan berbahaya (mis. Tutup / Akhiri Sesi): abu bergaris, bukan merah
+    neutral: 'border-2 border-ink/25 bg-white text-ink hover:bg-ink/5',
+    danger: 'bg-status-danger text-white',
     ghost: 'text-ink/70 hover:bg-ink/5',
   }[variant]
   return (
@@ -48,7 +78,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-[13px] text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-ink/50">{hint}</span> : null}
+      {error ? <span className="mt-1 block text-[13px] text-red-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-ink/60">{hint}</span> : null}
     </label>
   )
 }
@@ -56,7 +86,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <label className="relative block w-full sm:max-w-xs">
-      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/50" />
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/60" />
       <input
         type="search"
         value={value}
@@ -109,9 +139,9 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
 }
 
 const STATUS_STYLE: Record<MemberStatus, [string, string]> = {
-  PENDING: ['Menunggu', 'bg-gold-100 text-gold-700'],
-  ACTIVE: ['Aktif', 'bg-green-100 text-green-700'],
-  INACTIVE: ['Nonaktif', 'bg-ink/10 text-ink/60'],
+  PENDING: ['Menunggu', 'bg-status-upcoming text-status-upcoming-ink'],
+  ACTIVE: ['Aktif', 'bg-status-live text-status-live-ink'],
+  INACTIVE: ['Nonaktif', 'bg-status-done text-status-done-ink'],
 }
 
 export function StatusBadge({ status }: { status: MemberStatus }) {
@@ -120,5 +150,5 @@ export function StatusBadge({ status }: { status: MemberStatus }) {
 }
 
 export function CategoryText({ category }: { category: MemberCategory | null }) {
-  return category ? <>{{ ATLET: 'Anggota', PELATIH: 'Pelatih', PENGURUS: 'Pengurus' }[category]}</> : <span className="text-ink/40">-</span>
+  return category ? <>{{ ATLET: 'Anggota', PELATIH: 'Pelatih', PENGURUS: 'Pengurus' }[category]}</> : <span className="text-ink/60">-</span>
 }

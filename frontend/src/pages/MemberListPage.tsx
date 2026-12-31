@@ -1,12 +1,12 @@
-import { ArrowDownAZ, ArrowLeft, ArrowUpZA, Check, ChevronRight, Filter, Search, Users, X } from 'lucide-react'
+import { ArrowDownAZ, ArrowUpZA, Check, ChevronRight, Filter, Search, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { MemberAvatar } from '../components/MemberAvatar.tsx'
 import { categoryLabel, GENDER_OPTIONS, isGender } from '../components/profile/labels.ts'
 import { useMe, type Gender, type MemberCategory } from '../lib/auth.ts'
 import { useMemberList, type MemberSort } from '../lib/members.ts'
 import { SkeletonRow } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const TABS: { value: MemberCategory | null; label: string }[] = [
   { value: null, label: 'Semua' },
@@ -25,7 +25,6 @@ function isCategory(v: string | null): v is MemberCategory {
 }
 
 export function MemberListPage() {
-  const navigate = useNavigate()
   // Pencarian, tab, dan urutan disimpan di URL agar tetap sama saat kembali dari profil member
   const [params, setParams] = useSearchParams()
   const categoryParam = params.get('kategori')
@@ -89,19 +88,7 @@ export function MemberListPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 bg-ink text-white">
-        <div className="relative flex items-center px-2 pt-4 pb-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className="flex-1 pr-11 text-center text-lg font-bold">Member</h1>
-          <HeaderProgress loading={members.isPending} />
-        </div>
+      <PageHeader variant="tab" title="Member" sticky loading={members.isPending}>
 
         <div className="rounded-t-3xl bg-cream px-4 pt-4">
           <div className="flex items-center gap-3">
@@ -113,13 +100,13 @@ export function MemberListPage() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari nama member..."
                 aria-label="Cari nama member"
-                className="h-12 w-full rounded-full bg-white pr-10 pl-12 text-[15px] text-ink shadow-[0_2px_10px_rgba(15,13,10,0.06)] outline-none placeholder:text-ink/45 focus:ring-2 focus:ring-gold-200 [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-full bg-white pr-10 pl-12 text-[15px] text-ink shadow-[0_2px_10px_rgba(15,13,10,0.06)] outline-none placeholder:text-ink/60 focus:ring-2 focus:ring-gold-200 [&::-webkit-search-cancel-button]:hidden"
               />
               {searchInput ? (
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/50"
+                  className="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/60"
                   aria-label="Hapus pencarian"
                 >
                   <X className="size-4" />
@@ -142,7 +129,7 @@ export function MemberListPage() {
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setSortOpen(false)} />
                   <div className="absolute top-14 right-0 z-20 w-52 overflow-hidden rounded-2xl bg-white py-1 text-sm text-ink shadow-xl">
-                  <p className="px-4 pt-2 pb-1 text-xs font-semibold text-ink/50">Urutkan</p>
+                  <p className="px-4 pt-2 pb-1 text-xs font-semibold text-ink/60">Urutkan</p>
                   <ul>
                     {SORTS.map(({ value, label, icon: Icon }) => (
                       <li key={value}>
@@ -161,7 +148,7 @@ export function MemberListPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1 border-t border-ink/8 px-4 pt-3 pb-1 text-xs font-semibold text-ink/50">Jenis Kelamin</p>
+                  <p className="mt-1 border-t border-ink/8 px-4 pt-3 pb-1 text-xs font-semibold text-ink/60">Jenis Kelamin</p>
                   <ul>
                     {[{ value: null, label: 'Semua', icon: Users }, ...GENDER_OPTIONS].map(({ value, label, icon: Icon }) => (
                       <li key={label}>
@@ -205,7 +192,7 @@ export function MemberListPage() {
             })}
           </div>
         </div>
-      </header>
+      </PageHeader>
 
       <main className="flex-1 px-4 pt-2">
         {members.isPending ? (
@@ -228,7 +215,7 @@ export function MemberListPage() {
           </p>
         ) : (
           <>
-            <p className="pt-1 pb-1 text-xs text-ink/50">
+            <p className="pt-1 pb-1 text-xs text-ink/60">
               {total} member
               {gender ? ` · ${GENDER_OPTIONS.find((o) => o.value === gender)?.label}` : ''}
             </p>
@@ -241,7 +228,7 @@ export function MemberListPage() {
                       <p className="flex items-center gap-2 text-[17px] font-bold text-ink">
                         <span className="truncate">{m.fullName}</span>
                         {m.id === me?.id ? (
-                          <span className="shrink-0 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-gold-300">Anda</span>
+                          <span className="shrink-0 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-gold-300">Anda</span>
                         ) : null}
                       </p>
                       {m.status === 'PENDING' ? (
@@ -258,7 +245,7 @@ export function MemberListPage() {
               ))}
             </ul>
             <div ref={sentinelRef} className="h-10">
-              {isFetchingNextPage ? <p className="text-center text-xs text-ink/50">Memuat...</p> : null}
+              {isFetchingNextPage ? <p className="text-center text-xs text-ink/60">Memuat...</p> : null}
             </div>
           </>
         )}

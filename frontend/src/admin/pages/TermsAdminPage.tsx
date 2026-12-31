@@ -215,7 +215,7 @@ export function TermsAdminPage() {
               disabled={draft.items.length >= MAX_ITEMS}
               className="mt-2"
             >
-              Tambah Poin
+              Tambah poin
             </Btn>
           </div>
 
@@ -238,7 +238,7 @@ export function TermsAdminPage() {
             </Btn>
             {dirty ? (
               <Btn variant="ghost" onClick={reset} disabled={save.isPending}>
-                Batalkan Perubahan
+                Batalkan perubahan
               </Btn>
             ) : null}
             <Btn icon={<Save className="size-4" />} onClick={submit} loading={save.isPending} disabled={!dirty} className="ml-auto">

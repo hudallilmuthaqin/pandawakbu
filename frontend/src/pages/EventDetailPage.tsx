@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, CalendarDays, CircleCheck, Expand, Info, MapPin, Trophy, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, CircleCheck, Expand, Info, MapPin, Trophy, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { MemberAvatar } from '../components/MemberAvatar.tsx'
 import { EventScheduleSection } from '../components/match/EventScheduleSection.tsx'
 import { StandingsCard } from '../components/match/StandingsCard.tsx'
@@ -11,7 +11,7 @@ import { useMe } from '../lib/auth.ts'
 import { canRegister, useCancelRegistration, useEvent, useParticipants, type Participant } from '../lib/events.ts'
 import { formatDateRange } from '../lib/format.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 export type EventDetailLocationState = { registeredCategory?: string }
 
@@ -22,8 +22,8 @@ function ParticipantRow({ participant, onCancel, cancelling }: { participant: Pa
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold text-ink">
           {participant.fullName}
-          {participant.mine ? <span className="ml-1.5 text-xs font-bold text-gold-600">(Anda)</span> : null}
-          {participant.guest ? <span className="ml-1.5 rounded-full bg-[#FAECE7] px-2 py-0.5 text-[11px] font-bold text-[#993C1D]">Non-member</span> : null}
+          {participant.mine ? <span className="ml-1.5 text-xs font-bold text-gold-700">(Anda)</span> : null}
+          {participant.guest ? <span className="ml-1.5 rounded-full bg-[#FAECE7] px-2 py-0.5 text-xs font-bold text-[#993C1D]">Non-member</span> : null}
         </p>
         <p className="truncate text-xs text-ink/60">{participant.club ?? '-'}</p>
       </div>
@@ -41,7 +41,6 @@ function ParticipantRow({ participant, onCancel, cancelling }: { participant: Pa
 
 /** Halaman "Detail Event": info event, tombol daftar, dan siapa saja yang sudah mendaftar. */
 export function EventDetailPage() {
-  const navigate = useNavigate()
   const state = (useLocation().state ?? {}) as EventDetailLocationState
   const id = Number(useParams().id)
   const event = useEvent(id)
@@ -59,18 +58,7 @@ export function EventDetailPage() {
   }, [cancel])
 
   const header = (
-    <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-        aria-label="Kembali"
-      >
-        <ArrowLeft className="size-6" />
-      </button>
-      <h1 className="flex-1 pr-11 text-center text-lg font-bold">Detail Event</h1>
-      <HeaderProgress loading={event.isPending} />
-    </header>
+    <PageHeader variant="detail" title="Detail Event" sticky loading={event.isPending} />
   )
 
   if (!event.data) {
@@ -128,7 +116,7 @@ export function EventDetailPage() {
             <button type="button" onClick={() => setPosterOpen(true)} aria-label="Lihat poster event" className="absolute inset-0 cursor-zoom-in" />
             <span className="pointer-events-none absolute right-3 bottom-8 flex items-center gap-1.5 rounded-full bg-ink/60 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm">
               <Expand className="size-3.5" />
-              Lihat Poster
+              Lihat poster
             </span>
             <ImagePreview src={e.imageUrl} alt={`Poster ${e.title}`} open={posterOpen} onClose={closePoster} />
           </>
@@ -173,7 +161,7 @@ export function EventDetailPage() {
               to={`/event/${e.id}/daftar`}
               className="bg-gold-gradient flex h-14 w-full items-center justify-center gap-2 rounded-full text-lg font-bold text-ink shadow-[0_6px_16px_rgba(212,152,42,0.35)] active:scale-[0.98]"
             >
-              {e.myCategories.length > 0 ? 'Daftar Kategori Lain' : 'Daftar Sekarang'}
+              {e.myCategories.length > 0 ? 'Daftar kategori lain' : 'Daftar sekarang'}
               <ArrowRight className="size-5" />
             </Link>
           ) : (

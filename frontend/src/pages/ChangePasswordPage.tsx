@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, KeyRound, Lock, ShieldCheck } from 'lucide-react'
+import { KeyRound, Lock, ShieldCheck } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
@@ -9,22 +9,23 @@ import { PasswordInput } from '../components/ui/PasswordInput.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useChangePassword } from '../lib/auth.ts'
 import type { ProfileLocationState } from './EditProfilePage.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const schema = z
   .object({
-    currentPassword: z.string().min(1, 'Masukkan password saat ini'),
+    currentPassword: z.string().min(1, 'Masukkan kata sandi saat ini'),
     newPassword: z
       .string()
-      .min(8, 'Password minimal 8 karakter')
-      .max(72, 'Password maksimal 72 karakter')
-      .regex(/[A-Za-z]/, 'Password harus berisi huruf')
-      .regex(/[0-9]/, 'Password harus berisi angka'),
-    confirmPassword: z.string().min(1, 'Ulangi password baru'),
+      .min(8, 'Kata sandi minimal 8 karakter')
+      .max(72, 'Kata sandi maksimal 72 karakter')
+      .regex(/[A-Za-z]/, 'Kata sandi harus berisi huruf')
+      .regex(/[0-9]/, 'Kata sandi harus berisi angka'),
+    confirmPassword: z.string().min(1, 'Ulangi kata sandi baru'),
   })
-  .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: 'Konfirmasi password tidak sama' })
+  .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: 'Konfirmasi kata sandi tidak sama' })
   .refine((v) => !v.newPassword || v.newPassword !== v.currentPassword, {
     path: ['newPassword'],
-    message: 'Password baru harus berbeda dari password saat ini',
+    message: 'Kata sandi baru harus berbeda dari kata sandi saat ini',
   })
 
 type FormValues = z.infer<typeof schema>
@@ -62,27 +63,17 @@ export function ChangePasswordPage() {
     changePassword.error instanceof ApiError && Object.keys(changePassword.error.fieldErrors).length === 0
       ? changePassword.error.message
       : changePassword.error && !(changePassword.error instanceof ApiError)
-        ? 'Gagal mengganti password, coba lagi.'
+        ? 'Gagal mengganti kata sandi, coba lagi.'
         : null
 
   return (
     <div className="pb-8">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Ubah Password</h1>
-      </header>
+      <PageHeader variant="detail" title="Ubah Kata Sandi" sticky />
 
       <form onSubmit={onSubmit} noValidate className="space-y-5 px-5 pt-6">
         <p className="flex gap-3 rounded-2xl bg-white p-4 text-[13px] text-ink/75 shadow-[0_4px_14px_rgba(15,13,10,0.05)]">
           <ShieldCheck className="size-5 shrink-0 text-gold-600" />
-          Setelah password diganti, akun Anda otomatis keluar dari perangkat lain. Di HP ini Anda tetap masuk.
+          Setelah kata sandi diganti, akun Anda otomatis keluar dari perangkat lain. Di HP ini Anda tetap masuk.
         </p>
 
         <LabeledField label="Password Saat Ini" icon={Lock} htmlFor="currentPassword" error={errors.currentPassword?.message}>
@@ -90,7 +81,7 @@ export function ChangePasswordPage() {
             id="currentPassword"
             {...register('currentPassword')}
             autoComplete="current-password"
-            placeholder="Masukkan password saat ini"
+            placeholder="Masukkan kata sandi saat ini"
             aria-invalid={!!errors.currentPassword}
             className={`${inputClass} h-12`}
           />
@@ -107,12 +98,12 @@ export function ChangePasswordPage() {
           />
         </LabeledField>
 
-        <LabeledField label="Ulangi Password Baru" icon={KeyRound} htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
+        <LabeledField label="Ulangi Kata Sandi Baru" icon={KeyRound} htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
           <PasswordInput
             id="confirmPassword"
             {...register('confirmPassword')}
             autoComplete="new-password"
-            placeholder="Ketik ulang password baru"
+            placeholder="Ketik ulang kata sandi baru"
             aria-invalid={!!errors.confirmPassword}
             className={`${inputClass} h-12`}
           />
@@ -126,7 +117,7 @@ export function ChangePasswordPage() {
 
         <div className="space-y-3 pt-2">
           <GoldButton type="submit" loading={changePassword.isPending} withArrow={false}>
-            Simpan Password
+            Simpan kata sandi
           </GoldButton>
           <OutlineButton type="button" onClick={() => navigate(-1)}>
             Batal

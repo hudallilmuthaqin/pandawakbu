@@ -27,7 +27,7 @@ import {
 } from '../../api.ts'
 import { useAttendanceScope } from '../../attendanceScope.ts'
 import { errorMessage, useToast } from '../../components/toastContext.ts'
-import { Btn, Card, EmptyState, Field } from '../../components/ui.tsx'
+import { Btn, Card, EmptyState, Field, PageHeader } from '../../components/ui.tsx'
 import { adminInput } from '../../components/styles.ts'
 import { AttendanceDetailSheet } from './AttendanceDetailSheet.tsx'
 import { ContinuationBadge, MethodBadge, SessionStatusBadge } from './badges.tsx'
@@ -128,10 +128,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
 
   return (
     <>
-      <Link to={backUrl} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> {s ? s.title : 'Absensi'}
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{s ? 'Ubah Sesi Absensi' : 'Buat Sesi Absensi'}</h1>
+      <PageHeader back={{ to: backUrl, label: s ? s.title : 'Absensi' }} title={s ? 'Ubah Sesi Absensi' : 'Buat Sesi Absensi'} />
 
       <form onSubmit={onSubmit} noValidate className="max-w-2xl space-y-5">
         <Card className="space-y-4 p-5">
@@ -213,7 +210,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
             Batal
           </Btn>
           <Btn type="submit" loading={save.isPending} className="min-w-40">
-            Simpan Sesi
+            Simpan sesi
           </Btn>
         </div>
       </form>
@@ -276,7 +273,7 @@ export function QrPanel({ sessionId, title }: { sessionId: number; title: string
           onClick={() => setFullscreen(true)}
           className="bg-gold-gradient mt-3 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-ink"
         >
-          <Expand className="size-4" /> Layar Penuh
+          <Expand className="size-4" /> Layar penuh
         </button>
       </div>
 
@@ -296,7 +293,7 @@ export function QrPanel({ sessionId, title }: { sessionId: number; title: string
           </div>
           <div className="aspect-square w-[min(80vw,70vh)] rounded-3xl bg-white p-4">{image}</div>
           <p className="text-lg">
-            Scan dengan aplikasi PB. Pandawa · berganti dalam <b className="text-gold-300">{left}</b> detik
+            Pindai dengan aplikasi PB. Pandawa · berganti dalam <b className="text-gold-300">{left}</b> detik
           </p>
         </div>
       ) : null}
@@ -382,26 +379,26 @@ export function AttendanceSessionDetailPage() {
         {s.createdByPengurus ? (
           <p className="order-last basis-full rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
             Sesi ini dibuat oleh pengurus <b>{s.createdBy}</b> dari aplikasi member pukul{' '}
-            {new Date(s.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB. Admin tetap bisa
+            {wibTime(s.createdAt)} WIB. Admin tetap bisa
             mengubah, menutup, atau menghapusnya.
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
           {s.status === 'ENDED' || isRegistration(s) ? null : s.status === 'OPEN' ? (
-            <Btn variant="danger" icon={<Lock className="size-4" />} loading={action.isPending} onClick={() => run('close')}>
-              Tutup Sesi
+            <Btn variant="neutral" icon={<Lock className="size-4" />} loading={action.isPending} onClick={() => run('close')}>
+              Tutup sesi
             </Btn>
           ) : s.sessionDate < todayWib() ? null : (
             <Btn icon={<Unlock className="size-4" />} loading={action.isPending} onClick={() => run('open')}>
-              {s.status === 'CLOSED' ? 'Buka Kembali' : 'Buka Sekarang'}
+              {s.status === 'CLOSED' ? 'Buka kembali' : 'Buka sekarang'}
             </Btn>
           )}
           {s.status === 'ENDED' ? null : (
             <>
               {/* Akhiri hanya untuk sesi yang sudah pernah dibuka (dibuka / ditutup) */}
               {s.status === 'SCHEDULED' && !isRegistration(s) ? null : (
-                <Btn variant="danger" icon={<CheckCheck className="size-4" />} onClick={() => setEndOpen(true)}>
-                  Akhiri Sesi
+                <Btn variant="neutral" icon={<CheckCheck className="size-4" />} onClick={() => setEndOpen(true)}>
+                  Akhiri sesi
                 </Btn>
               )}
               <Btn variant="outline" icon={<Pencil className="size-4" />} onClick={() => navigate(`/admin/absensi/${s.id}/ubah`)}>
@@ -467,7 +464,7 @@ export function AttendanceSessionDetailPage() {
             </h2>
             {s.status !== 'SCHEDULED' ? (
               <Btn variant="outline" icon={<UserPlus className="size-4" />} onClick={() => navigate(`/admin/absensi/${s.id}/manual`)}>
-                Tandai Manual
+                Tandai manual
               </Btn>
             ) : null}
             {attendees.length > 0 ? (
@@ -496,7 +493,7 @@ export function AttendanceSessionDetailPage() {
                       <span className="font-bold text-ink tabular-nums">{wibTime(a.attendedAt)}</span>
                       <MethodBadge method={a.method} />
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-ink/50">
+                    <p className="mt-0.5 truncate text-xs text-ink/60">
                       {a.method === 'MANUAL'
                         ? `${a.manualReason ?? ''} · oleh ${a.recordedBy ?? 'admin'}`
                         : a.method === 'CONTINUED'
@@ -550,7 +547,7 @@ export function AttendanceSessionDetailPage() {
                           <MemberAvatar name={a.fullName} photoUrl={a.photoUrl} className="size-9 shrink-0 text-xs" />
                           <span>
                             <span className="block font-semibold text-ink">{a.fullName}</span>
-                            <span className="block text-xs text-ink/50">{a.memberNumber ?? '-'}</span>
+                            <span className="block text-xs text-ink/60">{a.memberNumber ?? '-'}</span>
                           </span>
                         </span>
                       </td>
@@ -562,14 +559,14 @@ export function AttendanceSessionDetailPage() {
                         {a.method === 'MANUAL' ? (
                           <>
                             {a.manualReason}
-                            <span className="block text-ink/50">oleh {a.recordedBy ?? 'admin'}</span>
+                            <span className="block text-ink/60">oleh {a.recordedBy ?? 'admin'}</span>
                           </>
                         ) : a.method === 'CONTINUED' ? (
                           <>Lanjutan dari sesi hari sebelumnya</>
                         ) : (
                           <>
                             {a.distance} m dari lapangan
-                            {a.accuracy !== null ? <span className="block text-ink/50">akurasi GPS ±{a.accuracy} m</span> : null}
+                            {a.accuracy !== null ? <span className="block text-ink/60">akurasi GPS ±{a.accuracy} m</span> : null}
                           </>
                         )}
                         {a.manualNote ? <span className="block text-gold-700">Catatan: {a.manualNote}</span> : null}
@@ -577,7 +574,7 @@ export function AttendanceSessionDetailPage() {
                       <td className="px-4 py-3 tabular-nums">
                         <b>{a.shuttles + a.matchShuttles}</b>
                         {a.shuttles > 0 && a.matchShuttles > 0 ? (
-                          <span className="block text-xs text-ink/50">
+                          <span className="block text-xs text-ink/60">
                             {a.matchShuttles} match + {a.shuttles}
                           </span>
                         ) : null}
@@ -736,14 +733,14 @@ export function AttendanceManualPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="p-4">
           <label className="relative mb-3 block">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/50" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink/60" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama / No. Member..." className={`${adminInput} pl-10`} />
           </label>
-          <p className="mb-1 text-xs font-semibold text-ink/50">Member aktif yang belum absen ({candidates.data?.length ?? 0})</p>
+          <p className="mb-1 text-xs font-semibold text-ink/60">Member aktif yang belum absen ({candidates.data?.length ?? 0})</p>
           {candidates.isPending ? (
             <div className="h-48 animate-pulse rounded-xl bg-ink/10" />
           ) : list.length === 0 ? (
-            <p className="py-8 text-center text-sm text-ink/50">{query ? 'Tidak ada yang cocok.' : 'Semua member aktif sudah tercatat hadir.'}</p>
+            <p className="py-8 text-center text-sm text-ink/60">{query ? 'Tidak ada yang cocok.' : 'Semua member aktif sudah tercatat hadir.'}</p>
           ) : (
             <ul className="max-h-[60vh] divide-y divide-ink/8 overflow-y-auto">
               {list.map((c) => (
@@ -753,7 +750,7 @@ export function AttendanceManualPage() {
                     <MemberAvatar name={c.fullName} photoUrl={c.photoUrl} className="size-9 shrink-0 text-xs" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{c.fullName}</span>
-                      <span className="block text-xs text-ink/50">
+                      <span className="block text-xs text-ink/60">
                         {c.memberNumber ?? '-'}
                         {c.category ? ` · ${CATEGORY_LABEL[c.category]}` : ''}
                       </span>
@@ -825,7 +822,7 @@ export function AttendanceMemberRecapPage() {
   return (
     <>
       <Link to={backUrl} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Rekap Kehadiran
+        <ArrowLeft className="size-4" /> Rekap kehadiran
       </Link>
       <div className="mb-6 flex items-center gap-4">
         <MemberAvatar name={r.fullName} photoUrl={r.photoUrl} className="size-14 shrink-0 text-lg ring-2 ring-gold-300" />
@@ -846,7 +843,7 @@ export function AttendanceMemberRecapPage() {
           <p className="text-sm text-white/70">{r.eligible ? `${r.percent}%` : '-'}</p>
         </Card>
         {[
-          ['Scan QR', recap.data.viaQr],
+          ['Pindai QR', recap.data.viaQr],
           ['Tombol', recap.data.viaButton],
           ['Manual', recap.data.viaManual],
         ]
@@ -884,10 +881,10 @@ export function AttendanceMemberRecapPage() {
                     {h.attended && h.attendedAt && h.method ? (
                       <span className="flex flex-wrap items-center gap-2 text-green-700">
                         <b>Hadir {wibTime(h.attendedAt)}</b> <MethodBadge method={h.method} />
-                        {h.manualReason ? <span className="text-xs text-ink/50">{h.manualReason}</span> : null}
+                        {h.manualReason ? <span className="text-xs text-ink/60">{h.manualReason}</span> : null}
                       </span>
                     ) : (
-                      <b className="text-red-600">Tidak hadir</b>
+                      <b className="text-status-warn-ink">Tidak hadir</b>
                     )}
                   </td>
                 </tr>

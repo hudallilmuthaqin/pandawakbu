@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronRight, Lock, LockOpen, ShieldAlert, ShieldCheck } fro
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { MemberAvatar } from '../../components/MemberAvatar.tsx'
-import { formatLongDate, formatRelative } from '../../lib/format.ts'
+import { formatInstantClock, formatLongDate, formatRelative } from '../../lib/format.ts'
 import {
   useAuditActivities,
   useAuditGateLog,
@@ -19,7 +19,7 @@ import { adminInput } from '../components/styles.ts'
 import { AdminSelect } from '../components/AdminSelect.tsx'
 
 const CATEGORY_STYLE: Record<ActivityCategory, { label: string; className: string }> = {
-  LOGIN: { label: 'Login', className: 'bg-ink/10 text-ink/70' },
+  LOGIN: { label: 'Masuk', className: 'bg-ink/10 text-ink/70' },
   ABSENSI: { label: 'Absensi', className: 'bg-sky-100 text-sky-800' },
   LATIHAN: { label: 'Latihan', className: 'bg-gold-100 text-gold-700' },
   EVENT: { label: 'Event', className: 'bg-green-100 text-green-700' },
@@ -27,9 +27,8 @@ const CATEGORY_STYLE: Record<ActivityCategory, { label: string; className: strin
   AKUN: { label: 'Akun', className: 'bg-ink text-gold-300' },
 }
 
-const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 const dayKey = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date(iso))
-const hhmm = (iso: string) => timeFmt.format(new Date(iso)).replace('.', ':')
+const hhmm = formatInstantClock
 
 /** Semua halaman Audit dibungkus gerbang: konten hanya tampil (dan diambil dari server) saat gerbang terbuka. */
 function AuditGuard({ children }: { children: (status: AuditStatus) => ReactNode }) {
@@ -81,9 +80,9 @@ function AuditGate() {
         </label>
         {error ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
         <Btn type="submit" loading={unlock.isPending} icon={<LockOpen className="size-4" />} className="w-full">
-          Buka Audit
+          Buka audit
         </Btn>
-        <p className="text-center text-xs text-ink/50">Salah 5 kali = terkunci 15 menit. Akses terbuka 30 menit lalu terkunci lagi.</p>
+        <p className="text-center text-xs text-ink/60">Salah 5 kali = terkunci 15 menit. Akses terbuka 30 menit lalu terkunci lagi.</p>
       </form>
     </Card>
   )
@@ -118,7 +117,7 @@ function MembersView({ status }: { status: AuditStatus }) {
 
   return (
     <>
-      <PageHeader title="Audit" description="Jejak aktivitas member: login, absensi, latihan, event, dan perubahan profil." />
+      <PageHeader title="Audit" description="Jejak aktivitas member: masuk aplikasi, absensi, latihan, event, dan perubahan profil." />
       <OpenBar status={status} />
       <div className="mb-3 max-w-md">
         <SearchBox value={query} onChange={setQuery} placeholder="Cari nama / No. Member" />
@@ -139,13 +138,13 @@ function MembersView({ status }: { status: AuditStatus }) {
                   <span className="truncate font-semibold text-ink">{m.fullName}</span>
                   {m.status !== 'ACTIVE' ? <StatusBadge status={m.status} /> : null}
                 </span>
-                <span className="block truncate text-xs text-ink/50">{m.memberNumber ?? 'Belum punya No. Member'}</span>
+                <span className="block truncate text-xs text-ink/60">{m.memberNumber ?? 'Belum punya No. Member'}</span>
               </span>
               <span className="hidden min-w-0 text-right sm:block">
                 <span className="block truncate text-sm text-ink/80">{m.lastActivity ?? '-'}</span>
-                <span className="block text-xs text-ink/50">{m.lastActivityAt ? formatRelative(m.lastActivityAt) : ''}</span>
+                <span className="block text-xs text-ink/60">{m.lastActivityAt ? formatRelative(m.lastActivityAt) : ''}</span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-ink/40" />
+              <ChevronRight className="size-4 shrink-0 text-ink/60" />
             </Link>
           ))}
         </Card>
@@ -161,7 +160,7 @@ function MembersView({ status }: { status: AuditStatus }) {
                 <span className="flex-1 text-ink/80">
                   {g.adminName} · {g.success ? 'berhasil' : 'jawaban salah'}
                 </span>
-                <span className="text-xs text-ink/50">{formatRelative(g.createdAt)}</span>
+                <span className="text-xs text-ink/60">{formatRelative(g.createdAt)}</span>
               </div>
             ))}
           </Card>
@@ -208,7 +207,7 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
             <MemberAvatar name={m.fullName} photoUrl={m.photoUrl} className="size-12 shrink-0 text-sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-extrabold text-ink">{m.fullName}</p>
-              <p className="truncate text-xs text-ink/50">{m.memberNumber ?? 'Belum punya No. Member'}</p>
+              <p className="truncate text-xs text-ink/60">{m.memberNumber ?? 'Belum punya No. Member'}</p>
             </div>
             <AdminSelect
               value={String(days)}
@@ -238,7 +237,7 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
             <div className={`space-y-5 ${data.isPlaceholderData ? 'opacity-60' : ''}`}>
               {groups.map(([day, items]) => (
                 <section key={day}>
-                  <p className="mb-2 text-xs font-bold text-ink/50">{formatLongDate(day)}</p>
+                  <p className="mb-2 text-xs font-bold text-ink/60">{formatLongDate(day)}</p>
                   <ol className="relative space-y-2 border-l-2 border-gold-200 pl-5">
                     {items.map((a) => (
                       <li key={a.id} className="relative">
@@ -248,14 +247,14 @@ function MemberTimeline({ status }: { status: AuditStatus }) {
                         <div className="rounded-2xl bg-white px-4 py-2.5 shadow-[0_2px_10px_rgba(15,13,10,0.05)]">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-sm font-bold ${a.failed ? 'text-red-700' : 'text-ink'}`}>{a.title}</span>
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${CATEGORY_STYLE[a.category].className}`}>
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${CATEGORY_STYLE[a.category].className}`}>
                               {CATEGORY_STYLE[a.category].label}
                             </span>
-                            <span className="ml-auto text-xs text-ink/50 tabular-nums">{hhmm(a.createdAt)}</span>
+                            <span className="ml-auto text-xs text-ink/60 tabular-nums">{hhmm(a.createdAt)}</span>
                           </div>
                           {a.detail ? <p className="mt-0.5 text-xs text-ink/60">{a.detail}</p> : null}
                           {a.device || a.ip ? (
-                            <p className="mt-0.5 text-[11px] text-ink/40">{[a.device, a.ip ? `IP ${a.ip}` : null].filter(Boolean).join(' · ')}</p>
+                            <p className="mt-0.5 text-xs text-ink/60">{[a.device, a.ip ? `IP ${a.ip}` : null].filter(Boolean).join(' · ')}</p>
                           ) : null}
                         </div>
                       </li>

@@ -164,12 +164,12 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
         <MemberAvatar name={p.fullName} photoUrl={p.photoUrl} className="size-8 shrink-0 text-xs" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-ink">{p.fullName}</span>
-          <span className="block text-xs text-ink/50">{p.played}x main</span>
+          <span className="block text-xs text-ink/60">{p.played}x main</span>
         </span>
-        <X className="size-4 text-ink/40" aria-label={`Keluarkan ${p.fullName}`} />
+        <X className="size-4 text-ink/60" aria-label={`Keluarkan ${p.fullName}`} />
       </button>
     ) : (
-      <div className="rounded-2xl border-2 border-dashed border-ink/15 px-3 py-3 text-sm text-ink/40">+ {label}</div>
+      <div className="rounded-2xl border-2 border-dashed border-ink/15 px-3 py-3 text-sm text-ink/60">+ {label}</div>
     )
   }
 
@@ -218,7 +218,7 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
                   }`}
                 >
                   {c.court}
-                  <span className="ml-1 text-xs font-normal text-ink/50">
+                  <span className="ml-1 text-xs font-normal text-ink/60">
                     {c.playing ? '· main' : ''}
                     {c.queue.length ? ` · ${c.queue.length} antre` : ''}
                   </span>
@@ -236,13 +236,13 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <p className="text-xs font-bold text-ink/50 uppercase">Tim A</p>
+                <p className="text-xs font-bold text-ink/60 uppercase">Tim A</p>
                 {teamA.map((id, i) => (
                   <div key={i}>{slot(id, 'Pilih pemain')}</div>
                 ))}
               </div>
               <div className="space-y-2">
-                <p className="text-xs font-bold text-ink/50 uppercase">Tim B</p>
+                <p className="text-xs font-bold text-ink/60 uppercase">Tim B</p>
                 {teamB.map((id, i) => (
                   <div key={i}>{slot(id, 'Pilih pemain')}</div>
                 ))}
@@ -253,7 +253,7 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
           {error ? <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
 
           <Btn className="w-full" loading={action.isPending} onClick={submit}>
-            {editing ? 'Simpan Perubahan' : `Simpan ke Antrean Lapangan ${court}`}
+            {editing ? 'Simpan perubahan' : `Simpan ke antrean lapangan ${court}`}
           </Btn>
         </Card>
 
@@ -277,7 +277,7 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
                     <MemberAvatar name={p.fullName} photoUrl={p.photoUrl} className="size-9 shrink-0 text-xs" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-ink">{p.fullName}</span>
-                      <span className="block text-xs text-ink/50">
+                      <span className="block text-xs text-ink/60">
                         {p.played}x main
                         {p.gender ? ` · ${GENDER_SHORT[p.gender]}` : ''}
                         {p.category ? ` · ${CATEGORY_LABEL[p.category]}` : ''}
@@ -361,7 +361,7 @@ function ResultForm({ sessionId, match }: { sessionId: number; match: TrainingMa
 
         <div>
           <p className="mb-2 text-sm font-semibold text-ink">
-            Skor <span className="font-normal text-ink/50">(boleh dikosongkan)</span>
+            Skor <span className="font-normal text-ink/60">(boleh dikosongkan)</span>
           </p>
           <div className="grid grid-cols-2 gap-3">
             {(
@@ -393,7 +393,7 @@ function ResultForm({ sessionId, match }: { sessionId: number; match: TrainingMa
             <Feather className="size-5 text-gold-600" /> Kok dipakai
           </span>
           <Stepper value={shuttles} min={1} max={99} onChange={setShuttles} label="Kok dipakai" />
-          <p className="w-full text-xs text-ink/50">Wajib, minimal 1.</p>
+          <p className="w-full text-xs text-ink/60">Wajib, minimal 1.</p>
         </div>
 
         <div className="rounded-2xl bg-ink/[0.03] p-4">
@@ -411,7 +411,7 @@ function ResultForm({ sessionId, match }: { sessionId: number; match: TrainingMa
         {error ? <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
 
         <Btn className="w-full" loading={action.isPending} onClick={submit}>
-          {done ? 'Simpan Hasil' : 'Simpan & Kosongkan Lapangan'}
+          {done ? 'Simpan hasil' : 'Simpan & kosongkan lapangan'}
         </Btn>
       </Card>
     </>

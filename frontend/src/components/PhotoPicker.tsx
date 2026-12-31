@@ -60,7 +60,7 @@ export function PhotoPicker({
         }`}
       >
         {(previewUrl && value) || currentUrl ? (
-          <img src={previewUrl && value ? previewUrl : currentUrl!} alt="Pratinjau foto profile" className="size-full rounded-full object-cover" />
+          <img src={previewUrl && value ? previewUrl : currentUrl!} alt="Pratinjau foto profil" className="size-full rounded-full object-cover" />
         ) : (
           <Camera className="size-9 text-gold-500" />
         )}
@@ -75,12 +75,12 @@ export function PhotoPicker({
         accept="image/jpeg,image/png,image/webp"
         className="sr-only"
         aria-invalid={!!shownError}
-        aria-label="Unggah foto profile"
+        aria-label="Unggah foto profil"
         onChange={(e) => onFileSelected(e.target.files?.[0])}
       />
       <p className="mt-2 text-sm font-semibold text-ink">
-        {value || currentUrl ? 'Ganti Foto Profile' : 'Unggah Foto Profile'}
-        {optional && !value && !currentUrl ? <span className="font-normal text-ink/50"> (opsional)</span> : null}
+        {value || currentUrl ? 'Ganti foto profil' : 'Unggah foto profil'}
+        {optional && !value && !currentUrl ? <span className="font-normal text-ink/60"> (opsional)</span> : null}
       </p>
       <p className="text-xs text-ink/60">Wajah terlihat jelas, format JPG/PNG</p>
       <FieldError message={shownError} />

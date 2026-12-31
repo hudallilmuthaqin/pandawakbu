@@ -34,7 +34,7 @@ export function AuditAnswersCard() {
         <ShieldCheck className="size-5 text-gold-600" /> Pertanyaan keamanan menu Audit
       </h2>
       <p className="mt-1 mb-4 text-sm text-ink/60">
-        Jawaban disimpan sebagai hash (tidak bisa dibaca siapa pun), huruf besar/kecil tidak dibedakan. Setelah diganti, semua admin harus
+        Jawaban disimpan teracak (tidak bisa dibaca siapa pun), huruf besar/kecil tidak dibedakan. Setelah diganti, semua admin harus
         menjawab ulang.
       </p>
       <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
@@ -53,7 +53,7 @@ export function AuditAnswersCard() {
         {error ? <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">{error}</p> : null}
         <div className="sm:col-span-2">
           <Btn type="submit" loading={change.isPending}>
-            Ganti Jawaban
+            Ganti jawaban
           </Btn>
         </div>
       </form>

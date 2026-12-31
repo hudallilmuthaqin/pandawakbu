@@ -200,7 +200,7 @@ export function UnplayedTab({ event, matches }: { event: AdminEvent; matches: Ma
           {save.isPending ? `Menyimpan ${progress}/${chosen.length}` : `Jadwalkan ${chosen.length} pertandingan`}
         </Btn>
         {error ? <p className="basis-full text-sm font-semibold text-red-600">{error}</p> : null}
-        <p className="basis-full text-xs text-ink/50">
+        <p className="basis-full text-xs text-ink/60">
           Usulan: tiap pasangan maksimal sekali per tanggal, mendahulukan yang sisa lawannya paling banyak lalu yang paling lama tidak main.
         </p>
       </Card>
@@ -222,9 +222,9 @@ export function UnplayedTab({ event, matches }: { event: AdminEvent; matches: Ma
                   <input type="checkbox" checked={checked} onChange={() => toggle(m.key)} className="size-4 shrink-0 accent-gold-500" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-ink">
-                      {pairLabel(m.a)} <span className="font-normal text-ink/40">vs</span> {pairLabel(m.b)}
+                      {pairLabel(m.a)} <span className="font-normal text-ink/60">vs</span> {pairLabel(m.b)}
                     </span>
-                    <span className="block text-xs text-ink/50">
+                    <span className="block text-xs text-ink/60">
                       Sisa lawan {sa?.remaining ?? 0} · {sb?.remaining ?? 0} · terakhir main {shortDate(sa?.lastDate ?? null)} · {shortDate(sb?.lastDate ?? null)}
                     </span>
                     {conflict ? <span className="mt-0.5 block text-xs font-semibold text-red-600">{conflict}</span> : null}

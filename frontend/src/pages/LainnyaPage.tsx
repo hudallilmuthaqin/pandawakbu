@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { InstallGuideSheet } from '../components/pwa/InstallGuideSheet.tsx'
 import { useLogout } from '../lib/auth.ts'
 import { promptInstall, useInstallState } from '../lib/pwa.ts'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 // Menu lain-lain: profil, info klub, pasang aplikasi (bila belum terpasang), dan tombol keluar.
 export function LainnyaPage() {
@@ -14,17 +15,17 @@ export function LainnyaPage() {
 
   return (
     <>
-      <header className="bg-ink px-5 py-5 text-center font-semibold text-white">Lainnya</header>
+      <PageHeader variant="tab" title="Lainnya" />
       <div className="space-y-3 p-4">
         <Link to="/profil" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
           <UserRound className="size-5 text-gold-500" />
-          <span className="flex-1">Profile Saya</span>
-          <ChevronRight className="size-5 text-ink/40" />
+          <span className="flex-1">Profil saya</span>
+          <ChevronRight className="size-5 text-ink/60" />
         </Link>
         <Link to="/info" className="flex w-full items-center gap-3 rounded-card bg-white p-4 font-semibold text-ink shadow-sm">
           <Info className="size-5 text-gold-500" />
           <span className="flex-1">Info</span>
-          <ChevronRight className="size-5 text-ink/40" />
+          <ChevronRight className="size-5 text-ink/60" />
         </Link>
         {install.standalone ? null : (
           <button
@@ -33,8 +34,8 @@ export function LainnyaPage() {
             className="flex w-full items-center gap-3 rounded-card bg-white p-4 text-left font-semibold text-ink shadow-sm"
           >
             <Download className="size-5 text-gold-500" />
-            <span className="flex-1">Pasang Aplikasi</span>
-            <ChevronRight className="size-5 text-ink/40" />
+            <span className="flex-1">Pasang aplikasi</span>
+            <ChevronRight className="size-5 text-ink/60" />
           </button>
         )}
         <button

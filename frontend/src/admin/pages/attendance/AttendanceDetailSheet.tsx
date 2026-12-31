@@ -9,7 +9,7 @@ import { errorMessage, useToast } from '../../components/toastContext.ts'
 import { CATEGORY_LABEL, wibTime } from './format.ts'
 
 const METHOD_LABEL = {
-  QR: 'Scan QR',
+  QR: 'Pindai QR',
   BUTTON: 'Tombol absen',
   MANUAL: 'Manual',
   CONTINUED: 'Lanjutan dari hari sebelumnya',
@@ -19,7 +19,7 @@ const METHOD_LABEL = {
 function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 py-1.5">
-      <span className="flex shrink-0 items-center gap-2 text-ink/55">
+      <span className="flex shrink-0 items-center gap-2 text-ink/60">
         <Icon className="size-4" /> {label}
       </span>
       <span className="min-w-0 text-right text-ink">{children}</span>
@@ -116,7 +116,7 @@ export function AttendanceDetailSheet({
             <MemberAvatar name={attendee.fullName} photoUrl={attendee.photoUrl} className="size-14 shrink-0 text-lg" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-extrabold text-ink">{attendee.fullName}</p>
-              {subtitle ? <p className="truncate text-xs text-ink/55">{subtitle}</p> : null}
+              {subtitle ? <p className="truncate text-xs text-ink/60">{subtitle}</p> : null}
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-700">
               <Check className="size-3.5" /> Hadir
@@ -161,7 +161,7 @@ export function AttendanceDetailSheet({
           <Feather className="size-6 shrink-0 text-gold-600" />
           <div className="min-w-0 flex-1">
             <p className="font-bold whitespace-nowrap text-ink">Kok digunakan</p>
-            <p className="text-xs text-ink/55">
+            <p className="text-xs text-ink/60">
               {fromMatches > 0 ? `${fromMatches} dari match${extra > 0 ? ` + ${extra} tambahan` : ''}` : extra > 0 ? `${extra} tambahan` : 'Ikut dihitung di Rekap Kok'}
             </p>
           </div>

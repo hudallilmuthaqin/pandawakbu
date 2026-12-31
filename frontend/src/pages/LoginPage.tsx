@@ -15,7 +15,7 @@ import { useLogin } from '../lib/auth.ts'
 
 const schema = z.object({
   identifier: z.string().trim().min(1, 'Email / No. Member wajib diisi'),
-  password: z.string().min(1, 'Password wajib diisi'),
+  password: z.string().min(1, 'Kata sandi wajib diisi'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -41,7 +41,7 @@ export function LoginPage() {
     login.mutate({ ...values, rememberMe: true }, { onSuccess: () => navigate(state.from ?? '/', { replace: true }) }),
   )
 
-  const loginError = login.error instanceof ApiError ? login.error.message : login.error ? 'Login gagal, coba lagi.' : null
+  const loginError = login.error instanceof ApiError ? login.error.message : login.error ? 'Gagal masuk, coba lagi.' : null
 
   return (
     // Muat satu layar HP tanpa scroll: hero mengisi sisa tinggi layar (dvh) dan mengecil di layar pendek;
@@ -75,13 +75,13 @@ export function LoginPage() {
 
       {/* Kartu login */}
       <main className="relative z-10 mx-4 -mt-10 shrink-0 rounded-[2rem] bg-cream px-6 pt-5 pb-5 shadow-xl">
-        <h2 className="text-[1.5rem] leading-tight font-extrabold text-ink">Login Member</h2>
+        <h2 className="text-[1.5rem] leading-tight font-extrabold text-ink">Masuk Member</h2>
         <p className="mt-1 text-[15px] leading-snug text-ink/75">Masuk untuk mengakses berbagai fitur dan informasi terbaru.</p>
 
         {state.registeredEmail ? (
           <div className="mt-4 flex gap-3 rounded-xl bg-green-50 p-3 text-sm text-green-800">
             <CircleCheck className="size-5 shrink-0" />
-            Pendaftaran berhasil! Silakan login dengan email dan password yang baru Anda buat.
+            Pendaftaran berhasil! Silakan masuk dengan email dan kata sandi yang baru Anda buat.
           </div>
         ) : null}
 
@@ -109,8 +109,8 @@ export function LoginPage() {
               <PasswordInput
                 {...register('password')}
                 autoComplete="current-password"
-                placeholder="Password"
-                aria-label="Password"
+                placeholder="Kata Sandi"
+                aria-label="Kata Sandi"
                 aria-invalid={!!errors.password}
                 className={`${inputClass} h-12 pl-14 text-base`}
               />
@@ -124,13 +124,13 @@ export function LoginPage() {
               onClick={() => setShowForgot((v) => !v)}
               className="font-semibold text-gold-700 underline underline-offset-2"
             >
-              Lupa Password?
+              Lupa kata sandi?
             </button>
           </div>
 
           {showForgot ? (
             <p className="rounded-xl bg-gold-50 p-3 text-sm text-ink/80">
-              Untuk mengatur ulang password, silakan hubungi pengurus PB. Pandawa.
+              Untuk mengatur ulang kata sandi, silakan hubungi pengurus PB. Pandawa.
             </p>
           ) : null}
 
@@ -141,7 +141,7 @@ export function LoginPage() {
           ) : null}
 
           <GoldButton type="submit" loading={login.isPending} className="mt-1">
-            Login
+            Masuk
           </GoldButton>
         </form>
 

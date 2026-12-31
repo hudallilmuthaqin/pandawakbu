@@ -35,7 +35,7 @@ export function SponsorPromoSheet({ sponsor, onClose }: { sponsor: Sponsor; onCl
         <div className="relative h-40 overflow-hidden bg-ink">
           <GoldSwoosh className="absolute inset-0 h-full w-full opacity-80" />
           {sponsor.promoBadge ? (
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-gold-400/70 bg-gold-400/15 px-3 py-1 text-[11px] font-bold tracking-wider text-gold-200 uppercase">
+            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-gold-400/70 bg-gold-400/15 px-3 py-1 text-xs font-bold tracking-wider text-gold-200 uppercase">
               <Sparkles className="size-3.5" /> {sponsor.promoBadge}
             </span>
           ) : null}
@@ -78,7 +78,7 @@ export function SponsorPromoSheet({ sponsor, onClose }: { sponsor: Sponsor; onCl
               <ArrowUpRight className="size-5" />
             </span>
           </a>
-          <button type="button" onClick={onClose} className="mt-2 h-11 w-full text-sm font-semibold text-ink/55 active:text-ink">
+          <button type="button" onClick={onClose} className="mt-2 h-11 w-full text-sm font-semibold text-ink/60 active:text-ink">
             Nanti saja
           </button>
         </div>

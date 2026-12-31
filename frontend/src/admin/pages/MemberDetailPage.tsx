@@ -182,17 +182,17 @@ function MemberEditor({ member }: { member: MemberDetail }) {
 
   const submitPassword = () => {
     if (newPassword !== newPassword.trim()) {
-      setPasswordError('Password tidak boleh diawali atau diakhiri spasi')
+      setPasswordError('Kata sandi tidak boleh diawali atau diakhiri spasi')
       return
     }
     if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-      setPasswordError('Password minimal 8 karakter dan harus berisi huruf serta angka')
+      setPasswordError('Kata sandi minimal 8 karakter dan harus berisi huruf serta angka')
       return
     }
     setPassword.mutate(newPassword, {
       onSuccess: () => {
         closePassword()
-        toast('Password member berhasil diganti')
+        toast('Kata sandi member berhasil diganti')
       },
       onError: (e) => setPasswordError(errorMessage(e)),
     })
@@ -272,7 +272,7 @@ function MemberEditor({ member }: { member: MemberDetail }) {
                       onChange={(v) => field.onChange(v as MemberUpdate['status'])}
                       options={[
                         { value: 'ACTIVE', label: 'Aktif' },
-                        { value: 'INACTIVE', label: 'Nonaktif', hint: 'Tidak bisa login' },
+                        { value: 'INACTIVE', label: 'Nonaktif', hint: 'Tidak bisa masuk' },
                       ]}
                     />
                   )}
@@ -323,15 +323,15 @@ function MemberEditor({ member }: { member: MemberDetail }) {
             <div>
               <span className="mb-1.5 block text-sm font-semibold text-ink">No. Member</span>
               <p className="flex h-11 items-center rounded-xl bg-ink/[0.04] px-3.5 tabular-nums text-[15px] text-ink">
-                {member.memberNumber ?? <span className="font-sans text-sm text-ink/50">Dibuat otomatis saat disetujui</span>}
+                {member.memberNumber ?? <span className="font-sans text-sm text-ink/60">Dibuat otomatis saat disetujui</span>}
               </p>
-              <span className="mt-1 block text-xs text-ink/50">Format: PDW + tgl disetujui + tgl lahir + nomor urut</span>
+              <span className="mt-1 block text-xs text-ink/60">Format: PDW + tgl disetujui + tgl lahir + nomor urut</span>
             </div>
           </div>
           {pending ? (
             <div className="mt-5 flex justify-end">
               <Btn onClick={onApprove} loading={approve.isPending} icon={<ShieldCheck className="size-4" />}>
-                Setujui Member
+                Setujui member
               </Btn>
             </div>
           ) : null}
@@ -385,34 +385,34 @@ function MemberEditor({ member }: { member: MemberDetail }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <Btn type="submit" loading={update.isPending} disabled={!isDirty}>
-            Simpan Perubahan
+            Simpan perubahan
           </Btn>
           <div className="flex-1" />
           <Btn variant="outline" icon={<KeyRound className="size-4" />} onClick={() => setPasswordOpen(true)}>
-            Reset Password
+            Atur ulang kata sandi
           </Btn>
           <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
-            Hapus Member
+            Hapus member
           </Btn>
         </div>
       </form>
 
       <Modal
         open={passwordOpen}
-        title="Reset Password Member"
+        title="Atur Ulang Kata Sandi Member"
         onClose={closePassword}
         busy={setPassword.isPending}
         footer={
           <>
             <Btn variant="outline" className="flex-1" onClick={closePassword}>Batal</Btn>
-            <Btn className="flex-1" loading={setPassword.isPending} onClick={submitPassword}>Simpan Password</Btn>
+            <Btn className="flex-1" loading={setPassword.isPending} onClick={submitPassword}>Simpan kata sandi</Btn>
           </>
         }
       >
         <p className="mb-4 text-sm text-ink/70">
-          Buat password baru untuk <b>{member.fullName}</b>, lalu sampaikan ke member yang bersangkutan.
+          Buat kata sandi baru untuk <b>{member.fullName}</b>, lalu sampaikan ke member yang bersangkutan.
         </p>
-        <Field label="Password baru" error={passwordError}>
+        <Field label="Kata sandi baru" error={passwordError}>
           <input
             type="text"
             value={newPassword}
@@ -427,7 +427,7 @@ function MemberEditor({ member }: { member: MemberDetail }) {
           />
         </Field>
         <p className="mt-2 text-xs text-ink/60">
-          Password membedakan huruf besar & kecil. Pastikan sama persis dengan yang disampaikan ke member.
+          Kata sandi membedakan huruf besar & kecil. Pastikan sama persis dengan yang disampaikan ke member.
         </p>
       </Modal>
 
@@ -435,7 +435,7 @@ function MemberEditor({ member }: { member: MemberDetail }) {
         open={deleteOpen}
         danger
         title="Hapus Member?"
-        confirmLabel="Ya, Hapus Permanen"
+        confirmLabel="Ya, hapus permanen"
         cancelLabel="Batal"
         loading={deleteMember.isPending}
         error={deleteMember.error ? errorMessage(deleteMember.error) : null}
@@ -452,7 +452,7 @@ function MemberEditor({ member }: { member: MemberDetail }) {
         <p>
           Data <b className="text-ink">{member.fullName}</b>, fotonya, dan semua pendaftaran event-nya akan dihapus permanen.
         </p>
-        <p className="mt-2 text-sm text-ink/60">Kalau hanya ingin memblokir login, ubah status menjadi Nonaktif.</p>
+        <p className="mt-2 text-sm text-ink/60">Kalau hanya ingin memblokir akses masuk, ubah status menjadi Nonaktif.</p>
       </ConfirmDialog>
     </>
   )

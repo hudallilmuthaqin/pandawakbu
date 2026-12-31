@@ -81,7 +81,7 @@ export function ImageInput({
           className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border-2 border-gold-400 bg-white px-4 text-sm font-semibold text-ink"
         >
           <ImagePlus className="size-4" />
-          {shown ? 'Ganti Gambar' : 'Pilih Gambar'}
+          {shown ? 'Ganti gambar' : 'Pilih gambar'}
         </label>
         {shown && onRemove ? (
           <button
@@ -90,7 +90,7 @@ export function ImageInput({
             className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold text-red-600 hover:bg-red-50"
           >
             <Trash2 className="size-4" />
-            Hapus Gambar
+            Hapus gambar
           </button>
         ) : null}
       </div>

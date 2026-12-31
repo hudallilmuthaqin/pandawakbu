@@ -35,17 +35,17 @@ const schema = z
     email: z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid'),
     password: z
       .string()
-      .min(8, 'Password minimal 8 karakter')
-      .max(72, 'Password maksimal 72 karakter')
-      .regex(/[A-Za-z]/, 'Password harus berisi huruf')
-      .regex(/[0-9]/, 'Password harus berisi angka'),
-    confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi'),
+      .min(8, 'Kata sandi minimal 8 karakter')
+      .max(72, 'Kata sandi maksimal 72 karakter')
+      .regex(/[A-Za-z]/, 'Kata sandi harus berisi huruf')
+      .regex(/[0-9]/, 'Kata sandi harus berisi angka'),
+    confirmPassword: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
     agreeTerms: z.boolean().refine((v) => v, 'Anda harus menyetujui Syarat & Ketentuan'),
     photo: z.custom<Blob | null>((v) => v === null || v instanceof Blob),
   })
   .refine((v) => v.password === v.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Konfirmasi password tidak sama',
+    message: 'Konfirmasi kata sandi tidak sama',
   })
 
 export function RegisterPage() {
@@ -199,11 +199,11 @@ export function RegisterPage() {
                 }`}
               />
               {birthDate ? null : (
-                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[15px] text-ink/40">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[15px] text-ink/60">
                   Pilih tanggal lahir
                 </span>
               )}
-              <CalendarDays className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink/50" />
+              <CalendarDays className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-ink/60" />
             </div>
           </LabeledField>
 
@@ -231,7 +231,7 @@ export function RegisterPage() {
             />
           </LabeledField>
 
-          <LabeledField label="Password" icon={Lock} htmlFor="password" error={errors.password?.message}>
+          <LabeledField label="Kata Sandi" icon={Lock} htmlFor="password" error={errors.password?.message}>
             <PasswordInput
               id="password"
               {...register('password')}
@@ -242,12 +242,12 @@ export function RegisterPage() {
             />
           </LabeledField>
 
-          <LabeledField label="Konfirmasi Password" icon={KeyRound} htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
+          <LabeledField label="Konfirmasi Kata Sandi" icon={KeyRound} htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
             <PasswordInput
               id="confirmPassword"
               {...register('confirmPassword')}
               autoComplete="new-password"
-              placeholder="Ulangi password Anda"
+              placeholder="Ulangi kata sandi Anda"
               aria-invalid={!!errors.confirmPassword}
               className={`${inputClass} h-12`}
             />
@@ -271,7 +271,7 @@ export function RegisterPage() {
               </button>
               <p>
                 Saya menyetujui{' '}
-                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-600">
+                <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-gold-700 underline underline-offset-2">
                   Syarat &amp; Ketentuan
                 </button>{' '}
                 yang berlaku
@@ -287,14 +287,14 @@ export function RegisterPage() {
           ) : null}
 
           <GoldButton type="submit" loading={registerMember.isPending}>
-            Daftar Sekarang
+            Daftar sekarang
           </GoldButton>
         </form>
 
         <div className="mt-6 space-y-3">
           <TextDivider>Sudah punya akun?</TextDivider>
           <OutlineButton type="button" onClick={() => navigate('/login')}>
-            Login di sini
+            Masuk di sini
           </OutlineButton>
         </div>
       </main>

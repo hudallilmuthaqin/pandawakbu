@@ -100,7 +100,7 @@ export function myTeam(m: Match, fullName: string | undefined): 'a' | 'b' | null
 }
 
 /** Skor ringkas per tim, mis. a: "21 21", b: "17 19"; null bila belum ada skor. */
-export function scoreLine(m: Match): { a: string; b: string } | null {
+export function scoreLine(m: Pick<Match, 'sets'>): { a: string; b: string } | null {
   const played = m.sets.filter((s) => s.a !== null && s.b !== null)
   if (played.length === 0) return null
   return { a: played.map((s) => s.a).join('  '), b: played.map((s) => s.b).join('  ') }

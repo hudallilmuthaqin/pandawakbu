@@ -52,7 +52,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
     ['pointsWin', 'Menang'],
     ['pointsLoss', 'Kalah'],
     ['pointsRubber', 'Kalah rubber (1-2 set)', 'Bonus untuk yang kalah tipis'],
-    ['pointsWalkout', 'Walk out / tidak hadir'],
+    ['pointsWalkout', 'WO / tidak hadir'],
   ]
 
   return (
@@ -74,7 +74,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
               <div key={key} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="text-sm text-ink">
                   {label}
-                  {hint ? <span className="block text-xs text-ink/50">{hint}</span> : null}
+                  {hint ? <span className="block text-xs text-ink/60">{hint}</span> : null}
                 </span>
                 <Stepper value={draft[key] as number} min={0} max={20} label={label} onChange={(n) => set({ [key]: n })} />
               </div>
@@ -84,7 +84,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
 
         <Card className="p-4">
           <h3 className="font-extrabold text-ink">Jika poin sama, urutkan dengan</h3>
-          <p className="text-xs text-ink/50">Pakai panah untuk mengubah urutan.</p>
+          <p className="text-xs text-ink/60">Pakai panah untuk mengubah urutan.</p>
           <ol className="mt-2 space-y-2">
             {draft.tiebreakers.map((t, i) => (
               <li key={t} className="flex items-center gap-1 rounded-xl border border-ink/10 bg-cream/60 py-1.5 pr-1.5 pl-2.5 text-sm">
@@ -131,7 +131,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
         <Card className="flex items-center justify-between gap-3 p-4">
           <span>
             <span className="block font-extrabold text-ink">Zona lolos</span>
-            <span className="block text-xs text-ink/50">
+            <span className="block text-xs text-ink/60">
               {draft.qualifyCount ? `${draft.qualifyCount} teratas per kategori ditandai hijau` : 'Tidak ditandai'}
             </span>
           </span>
@@ -158,7 +158,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
               })
             }
           >
-            {dirty ? 'Simpan Aturan' : 'Tersimpan'}
+            {dirty ? 'Simpan aturan' : 'Tersimpan'}
           </Btn>
         </div>
       </div>
@@ -202,7 +202,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
             ) : (
               <EmptyState>Belum ada match {current?.division} yang skornya lengkap.</EmptyState>
             )}
-            <p className="mt-2 text-xs text-ink/50">{rulesText(draft)} Pratinjau langsung berubah saat aturan diubah (sebelum disimpan).</p>
+            <p className="mt-2 text-xs text-ink/60">{rulesText(draft)} Pratinjau langsung berubah saat aturan diubah (sebelum disimpan).</p>
 
             {current && current.pending.length > 0 ? (
               <Card className="mt-4 border border-gold-300 bg-gold-50 p-4">
@@ -214,9 +214,9 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
                       <Link to={`/admin/event/${eventId}/jadwal/${p.matchId}`} className="flex items-center gap-2 py-2 text-sm">
                         <span className="min-w-0 flex-1">
                           <span className="block text-ink">
-                            {p.teamA} <span className="font-bold text-gold-600">vs</span> {p.teamB}
+                            {p.teamA} <span className="font-bold text-gold-700">vs</span> {p.teamB}
                           </span>
-                          <span className="text-xs text-ink/50">
+                          <span className="text-xs text-ink/60">
                             {formatLongDate(p.matchDate)} · {p.startTime}
                           </span>
                         </span>

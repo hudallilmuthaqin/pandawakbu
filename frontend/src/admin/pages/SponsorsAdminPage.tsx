@@ -77,10 +77,10 @@ export function SponsorsAdminPage() {
     if (!draft) return
     const next: Record<string, string> = {}
     if (!draft.name.trim()) next.name = 'Nama sponsor wajib diisi'
-    if (draft.websiteUrl && !/^https?:\/\/.+/.test(draft.websiteUrl.trim())) next.websiteUrl = 'Website harus diawali http:// atau https://'
+    if (draft.websiteUrl && !/^https?:\/\/.+/.test(draft.websiteUrl.trim())) next.websiteUrl = 'Alamat situs web harus diawali http:// atau https://'
     if (!draft.sponsor && !logo) next.image = 'Logo sponsor wajib diunggah'
     if (draft.whatsappOn && draft.whatsappNumber.replace(/\D/g, '').length < 9) next.whatsappNumber = 'Isi nomor WhatsApp sponsor'
-    if (draft.whatsappOn && !draft.promoTitle.trim()) next.promoTitle = 'Judul popup wajib diisi'
+    if (draft.whatsappOn && !draft.promoTitle.trim()) next.promoTitle = 'Judul pop-up wajib diisi'
     setErrors(next)
     if (Object.keys(next).length) return
 
@@ -117,7 +117,7 @@ export function SponsorsAdminPage() {
         description="Logo sponsor di halaman Sponsor aplikasi member. Urutan terkecil tampil paling atas; kalau jumlahnya ganjil, sponsor pertama tampil lebar."
         actions={
           <Btn icon={<Plus className="size-4" />} onClick={openNew}>
-            Tambah Sponsor
+            Tambah sponsor
           </Btn>
         }
       />
@@ -200,7 +200,7 @@ export function SponsorsAdminPage() {
             <Field label="Nama Sponsor" error={errors.name}>
               <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} className={adminInput} />
             </Field>
-            <Field label="Website (opsional)" error={errors.websiteUrl} hint="Kartu sponsor bisa diketuk untuk membuka website">
+            <Field label="Situs web (opsional)" error={errors.websiteUrl} hint="Kartu sponsor bisa diketuk untuk membuka situs web">
               <input
                 value={draft.websiteUrl}
                 onChange={(e) => setDraft({ ...draft, websiteUrl: e.target.value })}
@@ -212,11 +212,11 @@ export function SponsorsAdminPage() {
               <Switch
                 checked={draft.whatsappOn}
                 onChange={(v) => setDraft({ ...draft, whatsappOn: v })}
-                label="Arahkan ke WhatsApp (popup promo)"
+                label="Arahkan ke WhatsApp (pop-up promo)"
               />
               {draft.whatsappOn ? (
                 <div className="space-y-4 pb-4">
-                  <p className="text-xs text-ink/60">Saat kartu diketuk, member melihat popup promo dengan tombol chat WhatsApp. Website diabaikan.</p>
+                  <p className="text-xs text-ink/60">Saat kartu diketuk, member melihat pop-up promo dengan tombol chat WhatsApp. Situs web diabaikan.</p>
                   <Field label="Nomor WhatsApp" error={errors.whatsappNumber} hint="Contoh: 0812 3456 7890">
                     <input
                       value={draft.whatsappNumber}
@@ -229,7 +229,7 @@ export function SponsorsAdminPage() {
                   <Field label="Label promo (opsional)" error={errors.promoBadge} hint="Tampil kecil di atas, mis. Promo Qurban">
                     <input value={draft.promoBadge} maxLength={30} onChange={(e) => setDraft({ ...draft, promoBadge: e.target.value })} className={adminInput} />
                   </Field>
-                  <Field label="Judul popup" error={errors.promoTitle}>
+                  <Field label="Judul pop-up" error={errors.promoTitle}>
                     <input
                       value={draft.promoTitle}
                       maxLength={100}

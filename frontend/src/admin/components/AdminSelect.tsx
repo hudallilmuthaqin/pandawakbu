@@ -193,8 +193,8 @@ export function AdminSelect({
           open ? 'border-gold-400 ring-2 ring-gold-200' : 'border-ink/15'
         } ${className}`}
       >
-        <span className={`truncate ${selected ? '' : 'text-ink/45'}`}>{selected?.label ?? placeholder}</span>
-        <ChevronsUpDown className="size-4 shrink-0 text-ink/45" />
+        <span className={`truncate ${selected ? '' : 'text-ink/60'}`}>{selected?.label ?? placeholder}</span>
+        <ChevronsUpDown className="size-4 shrink-0 text-ink/60" />
       </button>
 
       {open && place
@@ -227,7 +227,7 @@ export function AdminSelect({
                     aria-label={searchPlaceholder}
                     aria-controls={listId}
                     aria-activedescendant={shown[active] ? `${listId}-${active}` : undefined}
-                    className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink/40"
+                    className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink/60"
                   />
                 </label>
               ) : null}
@@ -241,7 +241,7 @@ export function AdminSelect({
                 className="min-h-0 flex-1 overflow-y-auto outline-none"
               >
                 {shown.length === 0 ? (
-                  <p className="px-3 py-6 text-center text-sm text-ink/50">{options.length === 0 ? 'Belum ada pilihan' : 'Tidak ditemukan'}</p>
+                  <p className="px-3 py-6 text-center text-sm text-ink/60">{options.length === 0 ? 'Belum ada pilihan' : 'Tidak ditemukan'}</p>
                 ) : (
                   shown.map((o, i) => {
                     const isSel = o.value === value
@@ -260,7 +260,7 @@ export function AdminSelect({
                       >
                         <span className="min-w-0 flex-1">
                           <span className={`block truncate ${isSel ? 'font-bold text-ink' : 'font-medium text-ink/85'}`}>{o.label}</span>
-                          {o.hint ? <span className="block truncate text-xs text-ink/50">{o.hint}</span> : null}
+                          {o.hint ? <span className="block truncate text-xs text-ink/60">{o.hint}</span> : null}
                         </span>
                         {isSel ? <Check className="size-4 shrink-0 text-gold-600" strokeWidth={3} /> : null}
                       </div>

@@ -68,7 +68,7 @@ export function SessionCategoryFields({ value, onChange }: { value: CategoryValu
               <QuotaBox label="Putri" value={value.quotaFemale} fallback={DEFAULT_QUOTA.female} onChange={(q) => onChange({ ...value, quotaFemale: q })} />
             </div>
           ) : null}
-          <p className="mt-2 text-xs text-ink/55">
+          <p className="mt-2 text-xs text-ink/60">
             {limited
               ? 'Kuota terisi sesuai urutan absen lewat aplikasi. Member tanpa data jenis kelamin diminta melengkapi profil. Pengurus / admin tetap bisa menambah peserta manual.'
               : 'Semua member boleh ikut. Kehadiran drilling direkap terpisah dari latihan.'}
@@ -86,7 +86,7 @@ function QuotaBox({ label, value, fallback, onChange }: { label: string; value: 
     <div className="rounded-xl border border-ink/10 bg-white p-3">
       <p className="mb-2 text-sm font-semibold text-ink">{label}</p>
       {unlimited ? (
-        <p className="flex h-10 items-center text-sm text-ink/55">Tanpa batas</p>
+        <p className="flex h-10 items-center text-sm text-ink/60">Tanpa batas</p>
       ) : (
         <div className="flex h-10 w-fit items-center overflow-hidden rounded-full border-2 border-gold-300">
           <button type="button" onClick={() => set(value - 1)} aria-label={`Kurangi kuota ${label}`} className="flex size-10 items-center justify-center text-gold-700 hover:bg-gold-50">

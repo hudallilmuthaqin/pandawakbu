@@ -6,19 +6,45 @@ function parseLocalDate(iso: string) {
   return { d, m: m - 1, y }
 }
 
-/** Rentang tanggal event: "12 - 14 Des 2026", "29 Nov - 2 Des 2026", atau "15 Nov 2026". */
+/**
+ * Format jam & rentang seragam di seluruh aplikasi (DIG-16):
+ * - Jam ditulis 24 jam dengan titik dua, "07:00" — sama dengan tampilan kolom jam bawaan HP (input type="time")
+ *   yang dipakai admin & pengurus saat mengisi jadwal, jadi yang diketik dan yang tampil tidak berbeda.
+ * - Satu tanda rentang: en dash "–". Tanpa spasi di antara dua angka/jam ("07:00–10:00", "12–14 Des 2026"),
+ *   dengan spasi bila salah satu sisinya berisi spasi ("29 Nov – 2 Des 2026").
+ */
+export const RANGE_DASH = '–'
+
+/** Jam dari backend "19:00:00" / "19:00" -> "19:00". */
+export function formatClock(time: string) {
+  return time.slice(0, 5)
+}
+
+const clockFormatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' })
+
+/** Jam WIB dari instant ISO -> "19:02". */
+export function formatInstantClock(instant: string | Date) {
+  return clockFormatter.format(typeof instant === 'string' ? new Date(instant) : instant)
+}
+
+/** Rentang jam "07:00–10:00 WIB"; tanpa jam tutup -> "07:00 WIB". `suffix` = '' untuk tanpa "WIB". */
+export function formatClockRange(open: string, close: string | null, suffix = ' WIB') {
+  return `${formatClock(open)}${close ? `${RANGE_DASH}${formatClock(close)}` : ''}${suffix}`
+}
+
+/** Rentang tanggal event: "12–14 Des 2026", "29 Nov – 2 Des 2026", atau "15 Nov 2026". */
 export function formatDateRange(startIso: string, endIso: string | null) {
   const s = parseLocalDate(startIso)
   // Tanpa tanggal selesai: event berjalan sampai ditutup admin
   if (!endIso) return `Mulai ${s.d} ${MONTHS[s.m]} ${s.y}`
   const e = parseLocalDate(endIso)
   if (startIso === endIso) return `${s.d} ${MONTHS[s.m]} ${s.y}`
-  if (s.y !== e.y) return `${s.d} ${MONTHS[s.m]} ${s.y} - ${e.d} ${MONTHS[e.m]} ${e.y}`
-  if (s.m !== e.m) return `${s.d} ${MONTHS[s.m]} - ${e.d} ${MONTHS[e.m]} ${e.y}`
-  return `${s.d} - ${e.d} ${MONTHS[s.m]} ${s.y}`
+  if (s.y !== e.y) return `${s.d} ${MONTHS[s.m]} ${s.y} ${RANGE_DASH} ${e.d} ${MONTHS[e.m]} ${e.y}`
+  if (s.m !== e.m) return `${s.d} ${MONTHS[s.m]} ${RANGE_DASH} ${e.d} ${MONTHS[e.m]} ${e.y}`
+  return `${s.d}${RANGE_DASH}${e.d} ${MONTHS[s.m]} ${s.y}`
 }
 
-/** Periode lengkap: "01 Nov 2026 - 10 Nov 2026", atau "21 Nov 2026" kalau hanya satu hari. */
+/** Periode lengkap: "01 Nov 2026 – 10 Nov 2026", atau "21 Nov 2026" kalau hanya satu hari. */
 export function formatPeriod(startIso: string, endIso: string | null) {
   const full = (iso: string) => {
     const { d, m, y } = parseLocalDate(iso)
@@ -26,7 +52,7 @@ export function formatPeriod(startIso: string, endIso: string | null) {
   }
   // Tanpa tanggal selesai: berlaku terus sejak tanggal mulai
   if (!endIso) return `Mulai ${full(startIso)}`
-  return startIso === endIso ? full(startIso) : `${full(startIso)} - ${full(endIso)}`
+  return startIso === endIso ? full(startIso) : `${full(startIso)} ${RANGE_DASH} ${full(endIso)}`
 }
 
 /** Tanggal tunggal: "2000-01-12" -> "12 Jan 2000". */

@@ -118,7 +118,7 @@ export function SheetSelect({
           children(selected)
         ) : (
           <>
-            <span className={`truncate ${selected ? '' : 'font-medium text-ink/45'}`}>{selected?.label ?? placeholder}</span>
+            <span className={`truncate ${selected ? '' : 'font-medium text-ink/60'}`}>{selected?.label ?? placeholder}</span>
             <ChevronDown className={`size-5 shrink-0 text-gold-600 transition ${open ? 'rotate-180' : ''}`} />
           </>
         )}
@@ -171,7 +171,7 @@ export function SheetSelect({
                         ) : null}
                         <span className="min-w-0 flex-1">
                           <span className={`block truncate text-[15px] ${active ? 'font-bold text-ink' : 'font-semibold text-ink/85'}`}>{o.label}</span>
-                          {o.hint ? <span className="block truncate text-xs text-ink/50">{o.hint}</span> : null}
+                          {o.hint ? <span className="block truncate text-xs text-ink/60">{o.hint}</span> : null}
                         </span>
                         <span
                           className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition ${

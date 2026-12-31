@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog.tsx'
 import { useBoardAction, useMatchBoard, type MatchBoard, type PoolPlayer, type TrainingMatchView } from '../../api.ts'
 import { useAttendanceScope } from '../../attendanceScope.ts'
 import { errorMessage, useToast } from '../../components/toastContext.ts'
+import { StatusBadge } from '../../../components/ui/StatusBadge.tsx'
 import { Btn, Card, EmptyState } from '../../components/ui.tsx'
 import { GENDER_SHORT, STATE_LABEL, minutesBetween, teamNames, useNow } from './matchFormat.ts'
 import { Stepper } from './Stepper.tsx'
@@ -56,7 +57,7 @@ function Board({ board }: { board: MatchBoard }) {
           Lapangan dipakai
           {courtsReadOnly ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-3 py-1.5 font-bold text-ink" title="Diatur admin">
-              <Lock className="size-3.5 text-ink/50" /> {board.courts} lapangan
+              <Lock className="size-3.5 text-ink/60" /> {board.courts} lapangan
             </span>
           ) : (
             <Stepper
@@ -84,7 +85,7 @@ function Board({ board }: { board: MatchBoard }) {
           Acak 1 Ronde
         </Btn>
         <Btn icon={<Plus className="size-4" />} onClick={() => navigate(`${base}/baru`)}>
-          Buat Match
+          Buat match
         </Btn>
       </div>
 
@@ -94,9 +95,7 @@ function Board({ board }: { board: MatchBoard }) {
             <div className="mb-3 flex items-center gap-2">
               <h3 className="flex-1 text-lg font-extrabold text-ink">Lapangan {c.court}</h3>
               {c.playing ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">
-                  <span className="size-1.5 animate-pulse rounded-full bg-green-600" /> Main · {minutesBetween(c.playing.startedAt, null, now)} mnt
-                </span>
+                <StatusBadge tone="live">Main · {minutesBetween(c.playing.startedAt, null, now)} mnt</StatusBadge>
               ) : (
                 <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold text-ink/60">Kosong</span>
               )}
@@ -132,7 +131,7 @@ function Board({ board }: { board: MatchBoard }) {
                 </Btn>
               </div>
             ) : c.queue.length === 0 ? (
-              <p className="rounded-2xl border-2 border-dashed border-ink/10 p-4 text-center text-sm text-ink/50">Belum ada match antre.</p>
+              <p className="rounded-2xl border-2 border-dashed border-ink/10 p-4 text-center text-sm text-ink/60">Belum ada match antre.</p>
             ) : null}
 
             {c.queue.length > 0 ? (
@@ -140,7 +139,7 @@ function Board({ board }: { board: MatchBoard }) {
                 {c.queue.map((m, i) => (
                   <li key={m.id} className="rounded-2xl border border-ink/10 p-3">
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-gold-700">
+                      <span className="mt-0.5 rounded-full bg-gold-100 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-gold-700">
                         Antre {i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -170,7 +169,7 @@ function Board({ board }: { board: MatchBoard }) {
                         loading={action.isPending && action.variables?.kind === 'start' && action.variables.matchId === m.id}
                         onClick={() => action.mutate({ kind: 'start', matchId: m.id }, { onSuccess: () => toast('Match dimulai, pemain diberi notifikasi'), onError: fail })}
                       >
-                        Mulai Match
+                        Mulai match
                       </Btn>
                     ) : null}
                   </li>
@@ -185,7 +184,7 @@ function Board({ board }: { board: MatchBoard }) {
         <h2 className="mb-1 text-xl font-extrabold text-ink">
           Daftar Tunggu <span className="ml-1 rounded-full bg-ink px-2.5 py-0.5 text-sm text-white">{waiting.length}</span>
         </h2>
-        <p className="mb-3 text-xs text-ink/50">Urut dari yang paling jarang main. Pemain yang istirahat tidak ikut dipilih / diacak.</p>
+        <p className="mb-3 text-xs text-ink/60">Urut dari yang paling jarang main. Pemain yang istirahat tidak ikut dipilih / diacak.</p>
         {board.players.length === 0 ? (
           <EmptyState>Belum ada member yang absen.</EmptyState>
         ) : (
@@ -213,7 +212,7 @@ function Board({ board }: { board: MatchBoard }) {
                 <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs font-bold whitespace-nowrap text-ink/60">L{m.court}</span>
                 <div className="min-w-0 flex-1">
                   <Teams match={m} compact />
-                  <p className="mt-0.5 text-xs text-ink/50">
+                  <p className="mt-0.5 text-xs text-ink/60">
                     {m.scoreA !== null ? `${m.scoreA}–${m.scoreB}` : 'tanpa skor'} · {minutesBetween(m.startedAt, m.finishedAt, now)} mnt
                   </p>
                 </div>
@@ -263,12 +262,12 @@ function Teams({ match, compact }: { match: TrainingMatchView; compact?: boolean
   return (
     <div className={`${compact ? 'text-sm' : 'text-base'} leading-snug font-semibold text-ink`}>
       <p>{teamNames(match.teamA)}</p>
-      <p className="text-xs font-normal text-ink/50">
+      <p className="text-xs font-normal text-ink/60">
         vs{!compact ? ` · ${match.type === 'SINGLES' ? 'Tunggal' : 'Ganda'}` : ''}
       </p>
       <p>{teamNames(match.teamB)}</p>
       {match.createdBy ? (
-        <p className="mt-0.5 text-[11px] font-normal text-ink/45">
+        <p className="mt-0.5 text-xs font-normal text-ink/60">
           Diatur {match.createdByPengurus ? 'pengurus ' : 'admin '}
           {match.createdBy}
         </p>
@@ -279,17 +278,17 @@ function Teams({ match, compact }: { match: TrainingMatchView; compact?: boolean
 
 function PlayerRow({ player: p, loading, onRest }: { player: PoolPlayer; loading: boolean; onRest: (resting: boolean) => void }) {
   const tone = {
-    WAITING: 'bg-gold-100 text-gold-700',
-    QUEUED: 'bg-ink/10 text-ink/70',
-    PLAYING: 'bg-green-100 text-green-700',
-    RESTING: 'bg-ink/5 text-ink/50',
+    WAITING: 'bg-status-upcoming text-status-upcoming-ink',
+    QUEUED: 'bg-status-done text-status-done-ink',
+    PLAYING: 'bg-status-live text-status-live-ink',
+    RESTING: 'bg-status-done text-status-done-ink',
   }[p.state]
   return (
     <div className={`flex items-center gap-3 p-3 sm:px-4 ${p.state === 'WAITING' ? '' : 'opacity-70'}`}>
       <MemberAvatar name={p.fullName} photoUrl={p.photoUrl} className="size-9 shrink-0 text-xs" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{p.fullName}</p>
-        <p className="truncate text-xs text-ink/50">
+        <p className="truncate text-xs text-ink/60">
           {p.played}x main · {p.shuttles} kok{p.gender ? ` · ${GENDER_SHORT[p.gender]}` : ''}
         </p>
       </div>

@@ -200,7 +200,7 @@ export function PersonPreview({
                 ))}
               </div>
             ) : null}
-            {!person.photoUrl ? <p className="mt-3 text-xs text-white/40">Foto belum tersedia</p> : null}
+            {!person.photoUrl ? <p className="mt-3 text-xs text-white/70">Foto belum tersedia</p> : null}
           </div>
         </div>
       </div>

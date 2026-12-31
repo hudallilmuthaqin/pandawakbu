@@ -1,6 +1,6 @@
-import { ArrowLeft, CalendarDays, CircleCheck, Clock, EyeOff, KeyRound, Mail, MapPin, Pencil, Phone, Swords, VenusAndMars } from 'lucide-react'
+import { CalendarDays, CircleCheck, Clock, EyeOff, KeyRound, Mail, MapPin, Pencil, Phone, Swords, VenusAndMars } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import type { Member } from '../../lib/auth.ts'
 import { formatLocalDate } from '../../lib/format.ts'
 import { GoldSwoosh } from '../brand/GoldWaves.tsx'
@@ -8,6 +8,7 @@ import { MemberAvatar } from '../MemberAvatar.tsx'
 import { PreviewableImage } from '../ui/ImagePreview.tsx'
 import { categoryLabel, genderLabel } from './labels.ts'
 import { MemberCard } from './MemberCard.tsx'
+import { headerIconButton, PageHeader } from '../ui/PageHeader.tsx'
 
 const AVATAR_CLASS = 'size-32 border-4 border-cream text-4xl shadow-[0_8px_20px_rgba(15,13,10,0.25)] ring-2 ring-gold-400'
 
@@ -23,7 +24,6 @@ export function MemberProfile({
   justSaved?: boolean
   passwordChanged?: boolean
 }) {
-  const navigate = useNavigate()
 
   // [ikon, label, nilai, disembunyikan dari member lain?]
   const info: [ComponentType<{ className?: string }>, string, string | null, boolean][] = [
@@ -37,29 +37,21 @@ export function MemberProfile({
   return (
     <div className="pb-6">
       {/* Header + latar foto */}
-      <header className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_50%_100%,rgba(226,174,54,0.3),transparent_55%),linear-gradient(180deg,#1c1914,#0f0d0a)] text-white">
+      <div className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_50%_100%,rgba(226,174,54,0.3),transparent_55%),linear-gradient(180deg,#1c1914,#0f0d0a)]">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-80" />
-        <div className="relative flex items-center px-2 pt-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className={`flex-1 text-center text-lg font-bold ${isOwn ? '' : 'pr-11'}`}>Profile Member</h1>
-          {isOwn ? (
-            <Link
-              to="/profil/edit"
-              aria-label="Edit profile"
-              className="flex size-11 items-center justify-center rounded-full text-gold-300 active:bg-white/10"
-            >
-              <Pencil className="size-5" />
-            </Link>
-          ) : null}
-        </div>
-      </header>
+        <PageHeader
+          variant="detail"
+          className="bg-transparent"
+          title={isOwn ? 'Profil Saya' : 'Profil Member'}
+          actions={
+            isOwn ? (
+              <Link to="/profil/edit" aria-label="Ubah profil" className={`${headerIconButton} text-gold-300`}>
+                <Pencil className="size-5" />
+              </Link>
+            ) : null
+          }
+        />
+      </div>
 
       {/* Foto, nama, kategori */}
       <section className="relative -mt-16 flex flex-col items-center px-4 text-center">
@@ -85,13 +77,13 @@ export function MemberProfile({
       {justSaved ? (
         <div role="status" className="mx-4 mt-4 flex gap-3 rounded-2xl bg-green-50 p-3 text-[13px] text-green-800">
           <CircleCheck className="size-5 shrink-0" />
-          Profile berhasil diperbarui.
+          Profil berhasil diperbarui.
         </div>
       ) : null}
       {passwordChanged ? (
         <div role="status" className="mx-4 mt-4 flex gap-3 rounded-2xl bg-green-50 p-3 text-[13px] text-green-800">
           <CircleCheck className="size-5 shrink-0" />
-          Password berhasil diganti. Perangkat lain yang memakai akun ini sudah otomatis keluar.
+          Kata sandi berhasil diganti. Perangkat lain yang memakai akun ini sudah otomatis keluar.
         </div>
       ) : null}
 
@@ -102,14 +94,14 @@ export function MemberProfile({
             className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
           >
             <Pencil className="size-4" />
-            Edit Profile
+            Ubah profil
           </Link>
           <Link
             to="/profil/password"
             className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
           >
             <KeyRound className="size-4" />
-            Ubah Password
+            Ubah kata sandi
           </Link>
           {member.status === 'ACTIVE' ? (
             <Link
@@ -117,7 +109,7 @@ export function MemberProfile({
               className="flex items-center gap-2 rounded-full border-2 border-gold-400 px-5 py-1.5 text-sm font-semibold text-ink active:scale-95"
             >
               <Swords className="size-4" />
-              Riwayat Match
+              Riwayat match
             </Link>
           ) : null}
         </div>
@@ -145,7 +137,7 @@ export function MemberProfile({
               <dt className="w-28 shrink-0 text-ink/70">{label}</dt>
               <dd className="min-w-0 flex-1">
                 {value === null ? (
-                  <span className="flex items-center gap-1.5 text-ink/50 italic">
+                  <span className="flex items-center gap-1.5 text-ink/60 italic">
                     <EyeOff className="size-4" />
                     Disembunyikan
                   </span>
@@ -153,7 +145,7 @@ export function MemberProfile({
                   <>
                     <span className="block truncate font-medium text-ink">{value}</span>
                     {isOwn && hidden ? (
-                      <span className="mt-0.5 flex items-center gap-1 text-[11px] text-ink/50">
+                      <span className="mt-0.5 flex items-center gap-1 text-xs text-ink/60">
                         <EyeOff className="size-3" />
                         Tidak terlihat oleh member lain
                       </span>
