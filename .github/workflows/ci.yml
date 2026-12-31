@@ -16,6 +16,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  migrations:
+    name: Migrasi Flyway (penomoran)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # PR: dibandingkan dengan ujung branch tujuan terbaru. Push ke main: dibandingkan dengan commit sebelum push.
+      - name: Cek nama, nomor ganda, nomor menyelip, migrasi lama tidak diubah
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            scripts/check-migrations.sh "origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            scripts/check-migrations.sh "$BEFORE"
+          else
+            scripts/check-migrations.sh
+          fi
+
   backend:
     name: Backend (build + seluruh test)
     runs-on: ubuntu-latest
