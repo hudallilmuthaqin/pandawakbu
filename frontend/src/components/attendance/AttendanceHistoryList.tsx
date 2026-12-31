@@ -1,8 +1,5 @@
 import type { HistoryItem } from '../../lib/attendance.ts'
-import { formatLongDate } from '../../lib/format.ts'
-
-const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-const hhmm = (instant: string) => timeFormatter.format(new Date(instant)).replace('.', ':')
+import { formatInstantClock as hhmm, formatLongDate } from '../../lib/format.ts'
 
 /** Daftar kehadiran per sesi: hadir (jam) atau tidak hadir. */
 export function AttendanceHistoryList({ items }: { items: HistoryItem[] }) {

@@ -1,6 +1,6 @@
 import { ArrowLeft, CalendarDays, Clock } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
-import { STATUS_BADGE } from '../components/home/newsStatus.ts'
+import { NewsStatusBadge } from '../components/home/NewsStatusBadge.tsx'
 import { PreviewableImage } from '../components/ui/ImagePreview.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useNewsDetail } from '../lib/content.ts'
@@ -39,9 +39,7 @@ export function NewsDetailPage() {
           ) : null}
 
           <div className="relative -mt-6 rounded-t-[2rem] bg-cream px-5 pt-6">
-            <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_BADGE[item.status].className}`}>
-              {STATUS_BADGE[item.status].label}
-            </span>
+            <NewsStatusBadge status={item.status} />
             <h2 className="mt-3 text-[22px] leading-tight font-extrabold text-ink">{item.title}</h2>
 
             <div className="mt-4 space-y-2 rounded-2xl bg-white p-4 text-sm shadow-[0_4px_14px_rgba(15,13,10,0.06)]">

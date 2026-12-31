@@ -125,9 +125,9 @@ export function StandingsTable({
                                 <span className="block truncate text-ink">vs {m.opponent}</span>
                                 <span className="text-ink/50">{formatLongDate(m.matchDate)}</span>
                               </span>
-                              <span className={`shrink-0 text-right font-bold ${m.won ? 'text-green-700' : 'text-red-700'}`}>
+                              <span className={`shrink-0 text-right font-bold ${m.won ? 'text-status-live-ink' : 'text-ink/70'}`}>
                                 {m.won ? 'Menang' : 'Kalah'}
-                                <span className="block font-semibold text-ink/70">{m.walkover ? (m.won ? 'lawan WO' : 'walk out') : m.score}</span>
+                                <span className="block font-semibold text-ink/70">{m.walkover ? (m.won ? 'lawan WO' : 'WO') : m.score}</span>
                               </span>
                             </li>
                           ))}

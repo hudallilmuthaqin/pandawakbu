@@ -18,7 +18,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'outline' | 'danger' | 'ghost'
+  variant?: 'primary' | 'outline' | 'neutral' | 'danger' | 'ghost'
   loading?: boolean
   icon?: ReactNode
 }
@@ -27,7 +27,9 @@ export function Btn({ variant = 'primary', loading, icon, children, className = 
   const styles = {
     primary: 'bg-gold-gradient text-ink shadow-[0_4px_12px_rgba(212,152,42,0.3)]',
     outline: 'border-2 border-gold-400 bg-white text-ink',
-    danger: 'bg-red-600 text-white',
+    // Aksi penting tapi bukan berbahaya (mis. Tutup / Akhiri Sesi): abu bergaris, bukan merah
+    neutral: 'border-2 border-ink/25 bg-white text-ink hover:bg-ink/5',
+    danger: 'bg-status-danger text-white',
     ghost: 'text-ink/70 hover:bg-ink/5',
   }[variant]
   return (
@@ -109,9 +111,9 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
 }
 
 const STATUS_STYLE: Record<MemberStatus, [string, string]> = {
-  PENDING: ['Menunggu', 'bg-gold-100 text-gold-700'],
-  ACTIVE: ['Aktif', 'bg-green-100 text-green-700'],
-  INACTIVE: ['Nonaktif', 'bg-ink/10 text-ink/60'],
+  PENDING: ['Menunggu', 'bg-status-upcoming text-status-upcoming-ink'],
+  ACTIVE: ['Aktif', 'bg-status-live text-status-live-ink'],
+  INACTIVE: ['Nonaktif', 'bg-status-done text-status-done-ink'],
 }
 
 export function StatusBadge({ status }: { status: MemberStatus }) {

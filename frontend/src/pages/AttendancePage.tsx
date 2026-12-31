@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CalendarDays,
   ChevronRight,
+  CircleCheck,
   Clock,
   Hand,
   Info,
@@ -35,13 +36,13 @@ import {
   type CheckInResult,
   type OpenSession,
 } from '../lib/attendance.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatClockRange, formatInstantClock, formatLongDate } from '../lib/format.ts'
 import { useNow } from '../lib/useNow.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
 
-const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-const wib = (instant: string) => `${timeFormatter.format(new Date(instant)).replace('.', ':')} WIB`
+const wib = (instant: string) => `${formatInstantClock(instant)} WIB`
 
 // Kamera & pemindai QR baru dimuat saat member menekan "Scan QR"
 const QrScanSheet = lazy(() => import('../components/attendance/QrScanSheet.tsx').then((m) => ({ default: m.QrScanSheet })))
@@ -169,9 +170,7 @@ function SessionCard({
   return (
     <section className={`rounded-2xl bg-white p-4 shadow-[0_4px_14px_rgba(15,13,10,0.07)] ${mine ? '' : 'ring-2 ring-gold-400'}`}>
       <span className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">
-          <span className="size-1.5 animate-pulse rounded-full bg-green-600" /> Dibuka
-        </span>
+        <StatusBadge tone="live">Dibuka</StatusBadge>
         {session.category === 'DRILLING' ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-gold-300">
             <Target className="size-3.5" /> Drilling
@@ -183,8 +182,7 @@ function SessionCard({
         <CalendarDays className="size-4 text-gold-600" /> {formatLongDate(session.sessionDate)}
       </p>
       <p className="mt-0.5 flex items-center gap-2 text-sm text-ink/70">
-        <Clock className="size-4 text-gold-600" /> Dibuka {session.openTime.slice(0, 5)}
-        {session.closeTime ? ` – ${session.closeTime.slice(0, 5)}` : ''} WIB
+        <Clock className="size-4 text-gold-600" /> Dibuka {formatClockRange(session.openTime, session.closeTime)}
       </p>
       {session.category === 'DRILLING' && (session.quotaMale !== null || session.quotaFemale !== null) ? (
         <div className="mt-3 rounded-xl bg-gold-50 p-3">
@@ -198,8 +196,11 @@ function SessionCard({
       ) : null}
 
       {mine ? (
-        <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">
-          ✅ Anda sudah hadir — {wib(mine.attendedAt)} ({METHOD_LABEL[mine.method]})
+        <p className="mt-4 flex items-start gap-2 rounded-xl bg-status-live p-3 text-sm font-semibold text-status-live-ink">
+          <CircleCheck className="mt-px size-[18px] shrink-0" aria-hidden="true" />
+          <span>
+            Anda sudah hadir — {wib(mine.attendedAt)} ({METHOD_LABEL[mine.method]})
+          </span>
         </p>
       ) : (
         <div className="mt-4 grid gap-2.5">
@@ -234,14 +235,16 @@ function DrillingRegistration({ session: u }: { session: UpcomingSession }) {
     setError(null)
     reg.mutate({ sessionId: u.id, register }, { onError: (e) => setError(e instanceof ApiError ? e.message : 'Gagal menyimpan. Coba lagi.') })
   }
-  const deadline = `${formatLongDate(u.sessionDate).replace(/^\S+, /, '')} ${u.openTime.slice(0, 5)} WIB`
+  const deadline = `${formatLongDate(u.sessionDate).replace(/^\S+, /, '')} ${formatClock(u.openTime)} WIB`
   return (
     <div className="mt-2 rounded-xl bg-gold-50 p-3">
       <QuotaMeter label="Putra" used={u.maleCount} quota={u.quotaMale} />
       <QuotaMeter label="Putri" used={u.femaleCount} quota={u.quotaFemale} />
       {u.registered ? (
         <div className="mt-2.5 flex items-center gap-2">
-          <p className="flex-1 text-sm font-bold text-green-700">✅ Anda sudah terdaftar</p>
+          <p className="flex flex-1 items-center gap-1.5 text-sm font-bold text-status-live-ink">
+            <CircleCheck className="size-[18px] shrink-0" aria-hidden="true" /> Anda sudah terdaftar
+          </p>
           {u.registrationOpen ? (
             <button
               type="button"
@@ -490,8 +493,7 @@ export function AttendancePage() {
                             </span>
                           </p>
                           <p className="text-xs text-ink/60">
-                            {formatLongDate(u.sessionDate)} · buka {u.openTime.slice(0, 5)}
-                            {u.closeTime ? `–${u.closeTime.slice(0, 5)}` : ''} WIB
+                            {formatLongDate(u.sessionDate)} · buka {formatClockRange(u.openTime, u.closeTime)}
                           </p>
                           {u.registration ? <DrillingRegistration session={u} /> : null}
                         </div>

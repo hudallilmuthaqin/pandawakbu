@@ -6,16 +6,18 @@ import { DivisionSelect } from '../components/match/DivisionSelect.tsx'
 import { ImagePreview } from '../components/ui/ImagePreview.tsx'
 import { useMe } from '../lib/auth.ts'
 import { useEvent } from '../lib/events.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatLongDate } from '../lib/format.ts'
 import { myTeam, scoreLine, sortCourts, teamLabel, useMatchDays, useMatches, type Match, matchGroup } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { StatusBadge, type StatusTone } from '../components/ui/StatusBadge.tsx'
 
-function statusOf(m: Match): { label: string; className: string } {
-  if (m.walkover) return { label: 'Walk out', className: 'text-red-700' }
-  if (scoreLine(m) || m.status === 'DONE') return { label: 'Selesai', className: 'text-green-700' }
-  if (m.status === 'ON_GOING') return { label: 'Hari ini', className: 'text-red-700' }
-  return { label: 'Akan datang', className: 'text-ink/60' }
+function statusOf(m: Match): { label: string; tone: StatusTone } {
+  if (m.walkover) return { label: 'WO', tone: 'warn' }
+  if (scoreLine(m)) return { label: 'Selesai', tone: 'done' }
+  if (m.status === 'DONE') return { label: 'Belum ada hasil', tone: 'empty' }
+  if (m.status === 'ON_GOING') return { label: 'Berlangsung', tone: 'live' }
+  return { label: 'Akan Datang', tone: 'upcoming' }
 }
 
 const sum = (list: Match[]) => list.reduce((n, m) => n + (m.shuttles ?? 0), 0)
@@ -132,7 +134,7 @@ export function MatchDayPage() {
                         <li key={m.id}>
                           <Link to={`/event/${eventId}/jadwal/${m.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-gold-50">
                             <span className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-gold-50 py-1.5 leading-tight">
-                              <span className="text-base font-extrabold text-ink tabular-nums">{m.startTime}</span>
+                              <span className="text-base font-extrabold text-ink tabular-nums">{formatClock(m.startTime)}</span>
                               <span className="text-[11px] font-semibold text-ink/60">WIB</span>
                             </span>
                             <span className="min-w-0 flex-1">
@@ -145,9 +147,8 @@ export function MatchDayPage() {
                                 </span>
                               ))}
                               <span className="mt-0.5 flex items-center gap-2 text-xs">
-                                <span className="truncate text-ink/60">
-                                  {matchGroup(m)} · <span className={status.className}>{status.label}</span>
-                                </span>
+                                <span className="truncate text-ink/70">{matchGroup(m)}</span>
+                                <StatusBadge tone={status.tone}>{status.label}</StatusBadge>
                                 <span
                                   className={`ml-auto inline-flex shrink-0 items-center gap-1 rounded-full border border-gold-200 bg-gold-50 px-2 py-0.5 font-semibold ${
                                     m.shuttles === null ? 'text-ink/50' : 'text-gold-700'

@@ -1,5 +1,6 @@
 import { Clock, Coffee, Feather, Hourglass } from 'lucide-react'
 import type { MyMatch, TeamMember, TodayMatches } from '../../lib/attendance.ts'
+import { StatusBadge, type StatusTone } from '../ui/StatusBadge.tsx'
 
 const names = (team: TeamMember[]) =>
   team.map((p) => (p.me ? <b key={p.memberId} className="text-gold-700">Anda</b> : <span key={p.memberId}>{p.fullName}</span>))
@@ -42,7 +43,7 @@ export function TodayMatchCard({ today, now }: { today: TodayMatches; now: numbe
         <div className="rounded-2xl bg-gold-100 p-4 ring-2 ring-gold-500">
           <div className="flex items-center gap-2">
             <p className="flex-1 font-extrabold text-gold-700">Anda sedang main</p>
-            <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">{minutes(c.startedAt, now)} mnt</span>
+            <StatusBadge tone="live">{minutes(c.startedAt, now)} mnt</StatusBadge>
           </div>
           <p className="mt-1 text-2xl font-extrabold text-ink">Lapangan {c.court}</p>
           <Versus match={c} tone="warm" />
@@ -85,16 +86,17 @@ export function TodayMatchCard({ today, now }: { today: TodayMatches; now: numbe
 }
 
 export function MatchRow({ match: m }: { match: MyMatch }) {
-  const badge =
+  // Menang/Kalah adalah hasil, bukan error: kalah memakai abu netral (merah hanya untuk error & aksi berbahaya)
+  const [label, tone]: [string, StatusTone] =
     m.status === 'PLAYING'
-      ? ['Main', 'bg-green-100 text-green-700']
+      ? ['Main', 'live']
       : m.status === 'QUEUED'
-        ? ['Antre', 'bg-gold-100 text-gold-700']
+        ? ['Antre', 'upcoming']
         : m.result === 'WIN'
-          ? ['Menang', 'bg-green-100 text-green-700']
+          ? ['Menang', 'live']
           : m.result === 'LOSE'
-            ? ['Kalah', 'bg-red-50 text-red-600']
-            : ['Selesai', 'bg-ink/10 text-ink/60']
+            ? ['Kalah', 'neutral']
+            : ['Selesai', 'done']
   return (
     <li className="rounded-2xl bg-white p-3 shadow-[0_4px_14px_rgba(15,13,10,0.05)]">
       <div className="flex items-start gap-2">
@@ -102,7 +104,9 @@ export function MatchRow({ match: m }: { match: MyMatch }) {
           <span className="font-bold text-ink/50">L{m.court} · </span>
           {join(names(m.myTeam))} <span className="text-ink/50">vs</span> {join(names(m.opponents))}
         </p>
-        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${badge[1]}`}>{badge[0]}</span>
+        <StatusBadge tone={tone} icon={tone === 'live' && m.status !== 'PLAYING' ? null : undefined}>
+          {label}
+        </StatusBadge>
       </div>
       {m.status === 'DONE' ? (
         <div className="mt-1 flex justify-between text-xs text-ink/60">

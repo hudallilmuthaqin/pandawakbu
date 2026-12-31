@@ -8,8 +8,8 @@ import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 
 const TABS: { value: NewsStatus | null; label: string }[] = [
   { value: null, label: 'Semua' },
-  { value: 'ON_GOING', label: 'On-Going' },
-  { value: 'COMING_SOON', label: 'Coming Soon' },
+  { value: 'ON_GOING', label: 'Berlangsung' },
+  { value: 'COMING_SOON', label: 'Akan Datang' },
   { value: 'FINISHED', label: 'Selesai' },
 ]
 

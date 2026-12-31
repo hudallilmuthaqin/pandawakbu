@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronRight, Lock, LockOpen, ShieldAlert, ShieldCheck } fro
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { MemberAvatar } from '../../components/MemberAvatar.tsx'
-import { formatLongDate, formatRelative } from '../../lib/format.ts'
+import { formatInstantClock, formatLongDate, formatRelative } from '../../lib/format.ts'
 import {
   useAuditActivities,
   useAuditGateLog,
@@ -27,9 +27,8 @@ const CATEGORY_STYLE: Record<ActivityCategory, { label: string; className: strin
   AKUN: { label: 'Akun', className: 'bg-ink text-gold-300' },
 }
 
-const timeFmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 const dayKey = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date(iso))
-const hhmm = (iso: string) => timeFmt.format(new Date(iso)).replace('.', ':')
+const hhmm = formatInstantClock
 
 /** Semua halaman Audit dibungkus gerbang: konten hanya tampil (dan diambil dari server) saat gerbang terbuka. */
 function AuditGuard({ children }: { children: (status: AuditStatus) => ReactNode }) {

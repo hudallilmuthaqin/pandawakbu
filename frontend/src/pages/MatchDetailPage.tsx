@@ -8,7 +8,7 @@ import { CourtIcon } from '../components/match/CourtIcon.tsx'
 import { MatchStatusBadge } from '../components/match/MatchStatusBadge.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useEvent } from '../lib/events.ts'
-import { formatLongDate } from '../lib/format.ts'
+import { formatClock, formatLongDate } from '../lib/format.ts'
 import { matchWinner, useMatch, type Match } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
@@ -74,7 +74,7 @@ export function MatchDetailPage() {
   const info: [LucideIcon | ComponentType<{ className?: string }>, string][] = m
     ? [
         [CalendarDays, formatLongDate(m.matchDate)],
-        [Clock, `${m.startTime} WIB`],
+        [Clock, `${formatClock(m.startTime)} WIB`],
         [CourtIcon, m.court],
         [Trophy, event.data ? `${m.division} – ${event.data.title}` : m.division],
       ]

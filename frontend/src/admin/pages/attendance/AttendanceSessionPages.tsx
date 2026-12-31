@@ -382,13 +382,13 @@ export function AttendanceSessionDetailPage() {
         {s.createdByPengurus ? (
           <p className="order-last basis-full rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900">
             Sesi ini dibuat oleh pengurus <b>{s.createdBy}</b> dari aplikasi member pukul{' '}
-            {new Date(s.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB. Admin tetap bisa
+            {wibTime(s.createdAt)} WIB. Admin tetap bisa
             mengubah, menutup, atau menghapusnya.
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">
           {s.status === 'ENDED' || isRegistration(s) ? null : s.status === 'OPEN' ? (
-            <Btn variant="danger" icon={<Lock className="size-4" />} loading={action.isPending} onClick={() => run('close')}>
+            <Btn variant="neutral" icon={<Lock className="size-4" />} loading={action.isPending} onClick={() => run('close')}>
               Tutup Sesi
             </Btn>
           ) : s.sessionDate < todayWib() ? null : (
@@ -400,7 +400,7 @@ export function AttendanceSessionDetailPage() {
             <>
               {/* Akhiri hanya untuk sesi yang sudah pernah dibuka (dibuka / ditutup) */}
               {s.status === 'SCHEDULED' && !isRegistration(s) ? null : (
-                <Btn variant="danger" icon={<CheckCheck className="size-4" />} onClick={() => setEndOpen(true)}>
+                <Btn variant="neutral" icon={<CheckCheck className="size-4" />} onClick={() => setEndOpen(true)}>
                   Akhiri Sesi
                 </Btn>
               )}

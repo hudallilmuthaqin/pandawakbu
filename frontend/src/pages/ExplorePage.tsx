@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { useMe } from '../lib/auth.ts'
-import { formatDateRange, formatRelative } from '../lib/format.ts'
-import { formatClock, usePublicHome, type PublicEvent, type PublicNews, type PublicTraining } from '../lib/publicHome.ts'
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { formatClockRange, formatDateRange, formatRelative } from '../lib/format.ts'
+import { usePublicHome, type PublicEvent, type PublicNews, type PublicTraining } from '../lib/publicHome.ts'
 
 const TABS = [
   { value: 'event', label: 'Event' },
@@ -82,11 +83,12 @@ function TrainingRow({ training, guest }: { training: PublicTraining; guest: boo
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold text-ink">{training.title}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink/60">
-          <Clock className="size-3.5" /> {formatClock(training.openTime)}
-          {training.closeTime ? ` - ${formatClock(training.closeTime)}` : ''} WIB
+          <Clock className="size-3.5" /> {formatClockRange(training.openTime, training.closeTime)}
         </p>
         {training.open ? (
-          <span className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Absen sedang dibuka</span>
+          <StatusBadge tone="live" className="mt-1">
+            Absen sedang dibuka
+          </StatusBadge>
         ) : null}
       </div>
       <DetailHint guest={guest} />

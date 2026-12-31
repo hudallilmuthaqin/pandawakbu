@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog.tsx'
 import { useBoardAction, useMatchBoard, type MatchBoard, type PoolPlayer, type TrainingMatchView } from '../../api.ts'
 import { useAttendanceScope } from '../../attendanceScope.ts'
 import { errorMessage, useToast } from '../../components/toastContext.ts'
+import { StatusBadge } from '../../../components/ui/StatusBadge.tsx'
 import { Btn, Card, EmptyState } from '../../components/ui.tsx'
 import { GENDER_SHORT, STATE_LABEL, minutesBetween, teamNames, useNow } from './matchFormat.ts'
 import { Stepper } from './Stepper.tsx'
@@ -94,9 +95,7 @@ function Board({ board }: { board: MatchBoard }) {
             <div className="mb-3 flex items-center gap-2">
               <h3 className="flex-1 text-lg font-extrabold text-ink">Lapangan {c.court}</h3>
               {c.playing ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">
-                  <span className="size-1.5 animate-pulse rounded-full bg-green-600" /> Main · {minutesBetween(c.playing.startedAt, null, now)} mnt
-                </span>
+                <StatusBadge tone="live">Main · {minutesBetween(c.playing.startedAt, null, now)} mnt</StatusBadge>
               ) : (
                 <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold text-ink/60">Kosong</span>
               )}
@@ -279,10 +278,10 @@ function Teams({ match, compact }: { match: TrainingMatchView; compact?: boolean
 
 function PlayerRow({ player: p, loading, onRest }: { player: PoolPlayer; loading: boolean; onRest: (resting: boolean) => void }) {
   const tone = {
-    WAITING: 'bg-gold-100 text-gold-700',
-    QUEUED: 'bg-ink/10 text-ink/70',
-    PLAYING: 'bg-green-100 text-green-700',
-    RESTING: 'bg-ink/5 text-ink/50',
+    WAITING: 'bg-status-upcoming text-status-upcoming-ink',
+    QUEUED: 'bg-status-done text-status-done-ink',
+    PLAYING: 'bg-status-live text-status-live-ink',
+    RESTING: 'bg-status-done text-status-done-ink',
   }[p.state]
   return (
     <div className={`flex items-center gap-3 p-3 sm:px-4 ${p.state === 'WAITING' ? '' : 'opacity-70'}`}>

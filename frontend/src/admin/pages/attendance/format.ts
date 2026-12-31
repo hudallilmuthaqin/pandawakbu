@@ -1,11 +1,11 @@
 import type { MemberCategory } from '../../../lib/auth.ts'
+import { formatClock, formatInstantClock } from '../../../lib/format.ts'
 
-const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+/** Jam WIB "19:02" dari instant ISO (format jam seragam, lihat lib/format.ts). */
+export const wibTime = formatInstantClock
 
-/** Jam WIB "19:02" dari instant ISO. */
-export const wibTime = (instant: string) => timeFormatter.format(new Date(instant)).replace('.', ':')
-
-export const hhmm = (time: string | null) => (time ? time.slice(0, 5) : null)
+/** "19:00:00" -> "19:00"; juga dipakai sebagai nilai awal input type="time". */
+export const hhmm = (time: string | null) => (time ? formatClock(time) : null)
 
 export const CATEGORY_LABEL: Record<MemberCategory, string> = { ATLET: 'Anggota', PELATIH: 'Pelatih', PENGURUS: 'Pengurus' }
 

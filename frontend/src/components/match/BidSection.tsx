@@ -1,6 +1,7 @@
 import { Check, HandCoins, Trash2, Users, UtensilsCrossed, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { MemberAvatar } from '../MemberAvatar.tsx'
+import { StatusBadge } from '../ui/StatusBadge.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { useMe } from '../../lib/auth.ts'
 import { useBidAction, useBidBoard, type Bid, type BidBoard, type BidJoin } from '../../lib/bids.ts'
@@ -78,10 +79,10 @@ export function BidSection({ eventId, matchId }: { eventId: number; matchId: num
 function BidCard({ bid, open, busy, run }: { bid: Bid; open: boolean; busy: boolean; run: Run }) {
   const decided = bid.outcome === 'WON' || bid.outcome === 'LOST'
   const badge = {
-    WON: <span className="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-700">Menang</span>,
-    LOST: <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">Kalah</span>,
-    CANCELLED: <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-bold text-ink/60">Dibatalkan</span>,
-    CLOSED: <span className="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">Menunggu hasil</span>,
+    WON: <StatusBadge tone="live" icon={null}>Menang</StatusBadge>,
+    LOST: <StatusBadge tone="neutral">Kalah</StatusBadge>,
+    CANCELLED: <StatusBadge tone="neutral">Dibatalkan</StatusBadge>,
+    CLOSED: <StatusBadge tone="upcoming">Menunggu hasil</StatusBadge>,
     OPEN: null,
   }[bid.outcome]
 
@@ -181,8 +182,8 @@ function SettleRow({ join: j, busy, run }: { join: BidJoin; busy: boolean; run: 
   if (j.iReceive) {
     button =
       j.status === 'PAID' ? (
-        <button type="button" disabled={busy} onClick={() => run({ kind: 'paid', joinId: j.id, paid: false })} className="h-8 rounded-full bg-green-100 px-3 text-xs font-bold text-green-700">
-          ✓ Lunas
+        <button type="button" disabled={busy} onClick={() => run({ kind: 'paid', joinId: j.id, paid: false })} className="inline-flex h-8 items-center gap-1 rounded-full bg-status-live px-3 text-xs font-bold text-status-live-ink">
+          <Check className="size-3.5" strokeWidth={3} /> Lunas
         </button>
       ) : (
         <button type="button" disabled={busy} onClick={() => run({ kind: 'paid', joinId: j.id, paid: true })} className="bg-gold-gradient h-8 rounded-full px-3 text-xs font-bold text-ink">
@@ -192,7 +193,9 @@ function SettleRow({ join: j, busy, run }: { join: BidJoin; busy: boolean; run: 
   } else if (j.iPay) {
     button =
       j.status === 'PAID' ? (
-        <span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">✓ Lunas</span>
+        <StatusBadge tone="live" icon={<Check strokeWidth={3} />}>
+          Lunas
+        </StatusBadge>
       ) : (
         <button
           type="button"

@@ -20,6 +20,20 @@
   --color-cream: #fbf3e2;
   --color-cream-dark: #f4e6c8;
 
+  /* Palet status seragam (DIG-16): dipakai StatusBadge untuk event, informasi, sesi absensi, dan pertandingan.
+     Pasangan latar (status-x) + teks (status-x-ink) semuanya ≥ 4,5:1 (WCAG AA). Merah HANYA untuk error & aksi berbahaya. */
+  --color-status-upcoming: #f9ecc8; /* Akan datang: emas muda */
+  --color-status-upcoming-ink: #7a4f17;
+  --color-status-live: #dcf3e3; /* Berlangsung / dibuka: hijau */
+  --color-status-live-ink: #146534;
+  --color-status-done: #ebe8e3; /* Selesai: abu netral + ikon ✓ */
+  --color-status-done-ink: #45413b;
+  --color-status-warn: #fde4e8; /* WO / perlu perhatian: merah muda */
+  --color-status-warn-ink: #9b1c3a;
+  --color-status-danger: #dc2626; /* Error & aksi berbahaya (hapus) */
+  --color-status-danger-soft: #fee2e2;
+  --color-status-danger-ink: #b91c1c;
+
   --radius-card: 1.25rem;
 }
 

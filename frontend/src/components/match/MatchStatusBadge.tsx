@@ -1,28 +1,18 @@
-import { Check, Clock } from 'lucide-react'
 import type { MatchStatus } from '../../lib/matches.ts'
+import { StatusBadge, type StatusTone } from '../ui/StatusBadge.tsx'
 
-/** Badge status pertandingan: Coming Soon / On-Going / Selesai (dari tanggal pertandingan). */
-export function MatchStatusBadge({ status, className = '' }: { status: MatchStatus; className?: string }) {
-  if (status === 'DONE') {
-    return (
-      <span className={`inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-sm font-bold text-white ${className}`}>
-        <Check className="size-4" strokeWidth={3} />
-        Selesai
-      </span>
-    )
-  }
-  if (status === 'ON_GOING') {
-    return (
-      <span className={`inline-flex items-center gap-1.5 rounded-full bg-green-600 px-3 py-1 text-sm font-bold text-white ${className}`}>
-        <span className="size-2 animate-pulse rounded-full bg-white" />
-        On-Going
-      </span>
-    )
-  }
+const MATCH_STATUS: Record<MatchStatus, { label: string; tone: StatusTone }> = {
+  SOON: { label: 'Akan Datang', tone: 'upcoming' },
+  ON_GOING: { label: 'Berlangsung', tone: 'live' },
+  DONE: { label: 'Selesai', tone: 'done' },
+}
+
+/** Badge status pertandingan: Akan Datang / Berlangsung / Selesai (dari tanggal pertandingan). */
+export function MatchStatusBadge({ status, size = 'md', className = '' }: { status: MatchStatus; size?: 'sm' | 'md'; className?: string }) {
+  const { label, tone } = MATCH_STATUS[status] ?? MATCH_STATUS.SOON
   return (
-    <span className={`bg-gold-gradient inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold text-ink ${className}`}>
-      <Clock className="size-4" />
-      Coming Soon
-    </span>
+    <StatusBadge tone={tone} size={size} className={className}>
+      {label}
+    </StatusBadge>
   )
 }

@@ -71,8 +71,3 @@ export function markStorySeen() {
     // abaikan
   }
 }
-
-/** "19:00:00" -> "19.00" */
-export function formatClock(time: string) {
-  return time.slice(0, 5).replace(':', '.')
-}

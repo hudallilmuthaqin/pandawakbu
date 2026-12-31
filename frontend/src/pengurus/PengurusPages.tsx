@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog.tsx'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { Switch } from '../components/ui/Switch.tsx'
 import { ApiError } from '../lib/api.ts'
-import { formatLongDate, todayWib } from '../lib/format.ts'
+import { formatInstantClock, formatLongDate, todayWib } from '../lib/format.ts'
 import { useAttendanceSession, useSessionAction, type AttendanceSessionRow, type AttendeeRow } from '../admin/api.ts'
 import { errorMessage, useToast } from '../admin/components/toastContext.ts'
 import { QrPanel } from '../admin/pages/attendance/AttendanceSessionPages.tsx'
@@ -22,6 +22,9 @@ import { isRegistration } from '../admin/components/SessionCategoryFields.tsx'
 const card = 'rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,13,10,0.06)]'
 const primaryBtn =
   'flex h-11 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-gold-300 active:scale-[0.98] disabled:opacity-50'
+/** Tutup / Akhiri sesi: aksi penting tapi bukan berbahaya, jadi abu bergaris (merah hanya untuk error & hapus). */
+const neutralBtn =
+  'flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink/25 bg-white px-4 text-sm font-bold text-ink active:scale-[0.98] disabled:opacity-50'
 const outlineBtn =
   'flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-gold-300 bg-white px-4 text-sm font-bold text-ink active:scale-[0.98] disabled:opacity-50'
 
@@ -192,8 +195,7 @@ export function PengurusHomePage() {
 // ===================== /match/baru =====================
 
 const WEEKDAY = new Intl.DateTimeFormat('id-ID', { weekday: 'long', timeZone: 'Asia/Jakarta' })
-const nowHhmm = () =>
-  new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta' }).format(new Date())
+const nowHhmm = () => formatInstantClock(new Date())
 
 export function PengurusCreatePage() {
   const navigate = useNavigate()
@@ -424,7 +426,7 @@ export function PengurusSessionPage() {
               </button>
             ) : null}
             {isRegistration(s) ? null : s.status === 'OPEN' ? (
-              <button type="button" disabled={action.isPending} onClick={() => run('close')} className={`${primaryBtn} bg-red-700 text-white`}>
+              <button type="button" disabled={action.isPending} onClick={() => run('close')} className={neutralBtn}>
                 <Lock className="size-4" /> Tutup sesi
               </button>
             ) : pastDay ? null : (
@@ -443,7 +445,7 @@ export function PengurusSessionPage() {
                 type="button"
                 disabled={action.isPending}
                 onClick={() => setEndOpen(true)}
-                className={`${primaryBtn} col-span-2 bg-red-600 text-white`}
+                className={`${neutralBtn} col-span-2`}
               >
                 <CheckCheck className="size-4" /> Akhiri sesi
               </button>

@@ -256,7 +256,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
       </Link>
       <PageHeader
         title="Jadwal Pertandingan"
-        description={`${event.title} · ${formatDateRange(event.startDate, event.endDate)}. Status Coming Soon / On-Going / Selesai dihitung otomatis dari tanggal pertandingan.`}
+        description={`${event.title} · ${formatDateRange(event.startDate, event.endDate)}. Status Akan Datang / Berlangsung / Selesai dihitung otomatis dari tanggal pertandingan.`}
         actions={
           <div className="flex flex-wrap gap-2">
             <Btn variant="outline" icon={<FileSpreadsheet className="size-4" />} onClick={() => setImportOpen(true)}>
@@ -368,7 +368,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">{m.court}</span>
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70 tabular-nums">Skor {scoreText(m)}</span>
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">{m.shuttles ?? '-'} kok</span>
-                        <MatchStatusBadge status={m.status} className="!px-2 !py-0.5 !text-xs whitespace-nowrap" />
+                        <MatchStatusBadge status={m.status} size="sm" />
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col">
@@ -431,7 +431,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                           <td className="px-4 py-3 tabular-nums whitespace-nowrap">{scoreText(m)}</td>
                           <td className="px-4 py-3 tabular-nums">{m.shuttles ?? <span className="text-ink/40">-</span>}</td>
                           <td className="px-4 py-3">
-                            <MatchStatusBadge status={m.status} className="!px-2.5 !py-0.5 !text-xs whitespace-nowrap" />
+                            <MatchStatusBadge status={m.status} size="sm" />
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             <button

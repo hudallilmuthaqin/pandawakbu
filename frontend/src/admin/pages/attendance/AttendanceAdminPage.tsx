@@ -139,7 +139,7 @@ function SessionsTab() {
                 <td className="px-4 py-3 whitespace-nowrap">{formatLongDate(s.sessionDate)}</td>
                 <td className="px-4 py-3 whitespace-nowrap tabular-nums">
                   {hhmm(s.openTime)}
-                  {s.closeTime ? ` – ${hhmm(s.closeTime)}` : ' – (manual)'}
+                  {s.closeTime ? `–${hhmm(s.closeTime)}` : '–(manual)'}
                 </td>
                 <td className="px-4 py-3">
                   <span className="flex flex-wrap gap-1">

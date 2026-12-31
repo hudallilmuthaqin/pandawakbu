@@ -3,14 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { ApiError } from '../../lib/api.ts'
 import { readLocation, useAttendance, useCheckIn, type CheckInResult, type OpenSession } from '../../lib/attendance.ts'
-import { formatLongDate } from '../../lib/format.ts'
+import { formatClockRange, formatInstantClock, formatLongDate } from '../../lib/format.ts'
 import { useDistanceTo, useLocationPermission } from '../../lib/geofence.ts'
 import { useNow } from '../../lib/useNow.ts'
 
 /** Per member: satu HP bisa dipakai bergantian. */
 const dismissedKey = (memberId: number) => `pandawa:absen-ditutup:${memberId}`
 const dateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' })
-const timeFormatter = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 
 function readDismissed(memberId: number): number[] {
   try {
@@ -217,8 +216,8 @@ function RadarScreen({
         <p className="mt-1 text-base text-white/75">{formatLongDate(session.sessionDate)}</p>
         <p className="text-base text-white/75">
           {result
-            ? `Tercatat hadir pukul ${timeFormatter.format(new Date(result.attendedAt)).replace('.', ':')} WIB`
-            : `${session.openTime.slice(0, 5)}${session.closeTime ? `–${session.closeTime.slice(0, 5)}` : ''} WIB`}
+            ? `Tercatat hadir pukul ${formatInstantClock(result.attendedAt)} WIB`
+            : formatClockRange(session.openTime, session.closeTime)}
         </p>
         <p aria-live="polite" className="mt-3 text-base font-semibold text-red-300">
           {error}

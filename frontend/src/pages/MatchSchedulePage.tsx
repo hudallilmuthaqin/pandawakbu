@@ -5,7 +5,7 @@ import { GoldSwoosh, PAGE_FILL, PageBottomWaves } from '../components/brand/Gold
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { CourtIcon } from '../components/match/CourtIcon.tsx'
 import { useEvent } from '../lib/events.ts'
-import { dateChip, formatLongDate, todayWib } from '../lib/format.ts'
+import { formatClock, dateChip, formatLongDate, todayWib } from '../lib/format.ts'
 import { useMatches, type Match } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
 import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
@@ -196,7 +196,7 @@ export function MatchSchedulePage() {
                         <li key={m.id}>
                           <Link to={`/event/${eventId}/jadwal/${m.id}`} className="flex items-center gap-3 py-3 active:bg-gold-50/60">
                             <span className="flex w-[4.5rem] shrink-0 flex-col items-center rounded-xl bg-gold-50 py-2 leading-tight">
-                              <span className="text-xl font-extrabold tabular-nums text-ink">{m.startTime}</span>
+                              <span className="text-xl font-extrabold tabular-nums text-ink">{formatClock(m.startTime)}</span>
                               <span className="text-xs font-semibold text-ink/70">WIB</span>
                             </span>
                             <Shuttlecock className="w-8 shrink-0 rotate-[-30deg]" />

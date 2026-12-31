@@ -182,7 +182,7 @@ function ClubInfoForm({ info }: { info: ClubInfo }) {
 const TEMPLATE_META: Record<NotificationType, { label: string; when: string }> = {
   MEMBER_APPROVED: { label: 'Member Disetujui', when: 'Dikirim ke member saat admin menyetujui pendaftarannya.' },
   EVENT_NEW: { label: 'Event Baru', when: 'Dikirim ke semua member aktif saat admin membuat event baru.' },
-  EVENT_START: { label: 'Event Dimulai', when: 'Dikirim otomatis pukul 06.00 WIB pada hari pertama event, ke peserta yang terdaftar.' },
+  EVENT_START: { label: 'Event Dimulai', when: 'Dikirim otomatis pukul 06:00 WIB pada hari pertama event, ke peserta yang terdaftar.' },
   NEWS_NEW: { label: 'Informasi Baru', when: 'Dikirim ke semua member saat admin mempublikasikan informasi baru.' },
   ATTENDANCE_OPEN: { label: 'Absensi Dibuka', when: 'Dikirim ke semua member aktif saat sesi absensi dibuka (otomatis sesuai jam buka atau manual oleh admin).' },
   MATCH_NEXT: { label: 'Match Berikutnya', when: 'Dikirim ke pemain saat match latihannya menjadi antrean terdepan di lapangan.' },

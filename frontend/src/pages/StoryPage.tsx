@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { useMe } from '../lib/auth.ts'
-import { formatDateRange, formatLongDate, formatRelative } from '../lib/format.ts'
-import { formatClock, markStorySeen, usePublicHome, type PublicHome } from '../lib/publicHome.ts'
+import { formatClockRange, formatDateRange, formatLongDate, formatRelative } from '../lib/format.ts'
+import { markStorySeen, usePublicHome, type PublicHome } from '../lib/publicHome.ts'
 
 /** Lama satu story sebelum pindah otomatis */
 const SLIDE_MS = 5000
@@ -40,7 +40,7 @@ function buildSlides(data: PublicHome): Slide[] {
     title: t.title,
     lines: [
       { icon: CalendarDays, text: formatLongDate(t.sessionDate) },
-      { icon: Clock, text: `${formatClock(t.openTime)}${t.closeTime ? ` - ${formatClock(t.closeTime)}` : ''} WIB` },
+      { icon: Clock, text: formatClockRange(t.openTime, t.closeTime) },
     ],
     imageUrl: null,
     highlight: t.open ? 'Absen sedang dibuka' : undefined,

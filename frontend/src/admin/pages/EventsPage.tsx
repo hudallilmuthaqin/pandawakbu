@@ -1,6 +1,7 @@
 import { ChevronRight, ImageOff, Plus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { StatusBadge } from '../../components/ui/StatusBadge.tsx'
 import { formatDateRange } from '../../lib/format.ts'
 import { useAdminEvents, type AdminEvent } from '../api.ts'
 import { Btn, EmptyState, PageHeader, Pagination, SearchBox } from '../components/ui.tsx'
@@ -8,12 +9,8 @@ import { Btn, EmptyState, PageHeader, Pagination, SearchBox } from '../component
 const today = new Date().toISOString().slice(0, 10)
 
 function EventState({ event }: { event: AdminEvent }) {
-  if (event.endDate && event.endDate < today) return <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold text-ink/60">Selesai</span>
-  return event.registrationOpen ? (
-    <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-bold text-green-700">Pendaftaran dibuka</span>
-  ) : (
-    <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-bold text-gold-700">Pendaftaran ditutup</span>
-  )
+  if (event.endDate && event.endDate < today) return <StatusBadge tone="done">Selesai</StatusBadge>
+  return event.registrationOpen ? <StatusBadge tone="live">Pendaftaran dibuka</StatusBadge> : <StatusBadge tone="neutral">Pendaftaran ditutup</StatusBadge>
 }
 
 export function EventsPage() {

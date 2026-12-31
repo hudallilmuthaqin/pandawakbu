@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
-import { STATUS_BADGE } from '../../components/home/newsStatus.ts'
+import { NewsStatusBadge } from '../../components/home/NewsStatusBadge.tsx'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog.tsx'
 import { ApiError } from '../../lib/api.ts'
 import { formatInstant, formatPeriod } from '../../lib/format.ts'
@@ -67,9 +67,7 @@ export function NewsListPage() {
                   <p className="mt-0.5 text-xs text-ink/60">
                     {formatPeriod(n.startDate, n.endDate)} · dipublikasikan {formatInstant(n.publishedAt)}
                   </p>
-                  <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_BADGE[n.status].className}`}>
-                    {STATUS_BADGE[n.status].label}
-                  </span>
+                  <NewsStatusBadge status={n.status} className="mt-2" />
                 </div>
                 <ChevronRight className="size-4 shrink-0 text-ink/40" />
               </Link>
