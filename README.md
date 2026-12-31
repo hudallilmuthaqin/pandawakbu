@@ -56,7 +56,7 @@ aplikasi member.
 - **Verifikasi 2 langkah wajib** untuk semua akun admin.
 - **Akses admin dan member dipisah**, termasuk sesi login dan izin tiap bagian API.
 - **Sesi login terlindungi.** Data sesi tidak bisa dibaca JavaScript, dan sesi berakhir di server saat pengguna logout.
-- **Pembatasan percobaan** untuk login dan pendaftaran, guna mencegah tebak password dan penyalahgunaan.
+- **Pembatasan percobaan** untuk login dan pendaftaran, guna mencegah tebak password dan penyalahgunaan. Tersimpan di database dan memakai penundaan bertahap, sehingga akun tidak bisa dikunci oleh orang lain.
 - **Perlindungan CSRF dan CORS.** Permintaan yang mengubah data dari situs lain ditolak.
 - **Header keamanan web**, termasuk Content Security Policy, HSTS, dan pencegahan clickjacking.
 - **Validasi input** di aplikasi dan di server.
