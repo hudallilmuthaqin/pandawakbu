@@ -7,6 +7,7 @@ import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -18,7 +19,9 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import javax.crypto.Mac;
@@ -26,7 +29,10 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import id.pandawa.backend.model.ActivityCategory;
 import id.pandawa.backend.dto.AttendanceDtos.CheckInRequest;
@@ -81,6 +87,8 @@ public class AttendanceService {
 	private final TrainingMatchService trainingMatchService;
 	private final TrainingMatchRepository matchRepository;
 	private final ActivityLogger activity;
+	private final PlatformTransactionManager transactionManager;
+	private final ItemBackoff scheduleBackoff = new ItemBackoff("Absensi otomatis", Duration.ofSeconds(30), Duration.ofMinutes(30));
 
 	// ===== Member =====
 
@@ -320,24 +328,80 @@ public class AttendanceService {
 		session.setEndedAt(now);
 	}
 
-	/** Jalankan buka/tutup otomatis yang sudah jatuh tempo; dipanggil berkala oleh AttendanceScheduler. */
-	public int[] runSchedule() {
+	/** Hasil satu putaran penjadwal: sesi dibuka, ditutup, gagal, dan yang ditunda karena gagal sebelumnya. */
+	public record ScheduleResult(int opened, int closed, int failed, int deferred) {
+	}
+
+	private enum Outcome {
+		DONE, SKIPPED, FAILED, DEFERRED
+	}
+
+	/**
+	 * Jalankan buka/tutup otomatis yang sudah jatuh tempo; dipanggil berkala oleh AttendanceScheduler.
+	 * <p>
+	 * PP-18: setiap sesi diproses dalam transaksinya sendiri (baris sesi dikunci, kondisi jatuh tempo dicek ulang).
+	 * Satu sesi yang gagal (mis. notifikasi error) tidak membatalkan sesi lain, dan tidak dicoba ulang tiap 30 detik
+	 * tanpa batas: ditunda bertahap 30 dtk ... 30 mnt dengan jejak di log (lihat ItemBackoff).
+	 */
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
+	public ScheduleResult runSchedule() {
 		Instant now = Instant.now();
-		int opened = 0;
-		for (AttendanceSession s : sessionRepository.findDueToOpen(now)) {
-			if (s.getAutoCloseAt().isAfter(now)) {
-				open(s);
-				opened++;
-			}
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+		int[] counts = new int[4];
+		for (AttendanceSession due : sessionRepository.findDueToOpen(now)) {
+			// Sesi yang hari/jam tutupnya sudah lewat sebelum sempat dibuka tidak dibuka lagi (dicatat manual)
+			if (!due.getAutoCloseAt().isAfter(now)) continue;
+			Outcome o = runItem(tx, "buka sesi " + due.getId(), due.getId(), s -> isDueToOpen(s, now), this::open);
+			count(counts, o, 0);
 		}
-		int closed = 0;
 		// Ditutup otomatis pada jam tutupnya (paling lambat 23:59). Tidak ada lagi sesi lanjutan lewat tengah malam:
 		// yang datang setelah 00:00 dicatat manual oleh pengurus / admin.
-		for (AttendanceSession s : sessionRepository.findDueToClose(now)) {
-			close(s);
-			closed++;
+		for (AttendanceSession due : sessionRepository.findDueToClose(now)) {
+			Outcome o = runItem(tx, "tutup sesi " + due.getId(), due.getId(), s -> isDueToClose(s, now), this::close);
+			count(counts, o, 1);
 		}
-		return new int[] { opened, closed };
+		return new ScheduleResult(counts[0], counts[1], counts[2], counts[3]);
+	}
+
+	private static void count(int[] counts, Outcome o, int doneIndex) {
+		switch (o) {
+			case DONE -> counts[doneIndex]++;
+			case FAILED -> counts[2]++;
+			case DEFERRED -> counts[3]++;
+			case SKIPPED -> { }
+		}
+	}
+
+	private Outcome runItem(TransactionTemplate tx, String item, Long sessionId, Predicate<AttendanceSession> stillDue,
+			Consumer<AttendanceSession> action) {
+		if (scheduleBackoff.shouldSkip(item)) return Outcome.DEFERRED;
+		try {
+			Boolean done = tx.execute(status -> {
+				AttendanceSession s = sessionRepository.findForUpdate(sessionId).orElse(null);
+				// Sudah dibuka/ditutup admin atau instance lain sejak daftar diambil
+				if (s == null || !stillDue.test(s)) return false;
+				action.accept(s);
+				return true;
+			});
+			scheduleBackoff.succeeded(item);
+			return Boolean.TRUE.equals(done) ? Outcome.DONE : Outcome.SKIPPED;
+		} catch (RuntimeException e) {
+			scheduleBackoff.failed(item, e);
+			return Outcome.FAILED;
+		}
+	}
+
+	private static boolean isDueToOpen(AttendanceSession s, Instant now) {
+		return s.getOpenedAt() == null && s.getClosedAt() == null && !s.getOpenAt().isAfter(now) && s.getAutoCloseAt().isAfter(now);
+	}
+
+	private static boolean isDueToClose(AttendanceSession s, Instant now) {
+		return s.getOpenedAt() != null && s.getClosedAt() == null && !s.getAutoCloseAt().isAfter(now);
+	}
+
+	/** Untuk test: lupakan penundaan item yang gagal. */
+	void resetScheduleBackoff() {
+		scheduleBackoff.clear();
 	}
 
 	/**
