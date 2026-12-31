@@ -368,7 +368,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">{m.court}</span>
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70 tabular-nums">Skor {scoreText(m)}</span>
                         <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">{m.shuttles ?? '-'} kok</span>
-                        <MatchStatusBadge status={m.status} size="sm" />
+                        <MatchStatusBadge match={m} size="sm" />
                       </div>
                     </div>
                     <div className="flex shrink-0 flex-col">
@@ -431,7 +431,7 @@ function MatchesManager({ event }: { event: AdminEvent }) {
                           <td className="px-4 py-3 tabular-nums whitespace-nowrap">{scoreText(m)}</td>
                           <td className="px-4 py-3 tabular-nums">{m.shuttles ?? <span className="text-ink/60">-</span>}</td>
                           <td className="px-4 py-3">
-                            <MatchStatusBadge status={m.status} size="sm" />
+                            <MatchStatusBadge match={m} size="sm" />
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             <button

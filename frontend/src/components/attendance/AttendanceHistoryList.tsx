@@ -23,7 +23,7 @@ export function AttendanceHistoryList({ items }: { items: HistoryItem[] }) {
               {h.method === 'CONTINUED' ? <p className="text-xs text-ink/60">lanjutan dari hari sebelumnya</p> : null}
             </div>
           ) : (
-            <p className="text-sm font-bold text-red-600">Tidak hadir</p>
+            <p className="text-sm font-bold text-status-warn-ink">Tidak hadir</p>
           )}
         </li>
       ))}

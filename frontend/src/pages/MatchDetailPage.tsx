@@ -114,7 +114,7 @@ export function MatchDetailPage() {
           <main className="relative -mt-8 flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
             <div className="mx-4 rounded-2xl bg-white p-3 shadow-[0_4px_14px_rgba(15,13,10,0.07)]">
               <div className="flex items-center gap-3 rounded-xl bg-ink/[0.04] px-3 py-2.5">
-                <MatchStatusBadge status={m.status} />
+                <MatchStatusBadge match={m} />
                 <span className="h-6 w-px bg-ink/15" />
                 <span className="flex-1 text-right text-lg font-semibold text-ink">{m.court}</span>
               </div>

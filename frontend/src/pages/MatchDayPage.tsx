@@ -9,16 +9,9 @@ import { useEvent } from '../lib/events.ts'
 import { formatClock, formatLongDate } from '../lib/format.ts'
 import { myTeam, scoreLine, sortCourts, teamLabel, useMatchDays, useMatches, type Match, matchGroup } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { StatusBadge, type StatusTone } from '../components/ui/StatusBadge.tsx'
+import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { matchStatusView } from '../lib/matchStatus.ts'
 import { PageHeader } from '../components/ui/PageHeader.tsx'
-
-function statusOf(m: Match): { label: string; tone: StatusTone } {
-  if (m.walkover) return { label: 'WO', tone: 'warn' }
-  if (scoreLine(m)) return { label: 'Selesai', tone: 'done' }
-  if (m.status === 'DONE') return { label: 'Belum ada hasil', tone: 'empty' }
-  if (m.status === 'ON_GOING') return { label: 'Berlangsung', tone: 'live' }
-  return { label: 'Akan Datang', tone: 'upcoming' }
-}
 
 const sum = (list: Match[]) => list.reduce((n, m) => n + (m.shuttles ?? 0), 0)
 
@@ -118,7 +111,7 @@ export function MatchDayPage() {
                     {list.map((m) => {
                       const mine = myTeam(m, fullName)
                       const score = scoreLine(m)
-                      const status = statusOf(m)
+                      const status = matchStatusView(m)
                       return (
                         <li key={m.id}>
                           <Link to={`/event/${eventId}/jadwal/${m.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-gold-50">

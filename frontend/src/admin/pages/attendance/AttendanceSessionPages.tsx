@@ -884,7 +884,7 @@ export function AttendanceMemberRecapPage() {
                         {h.manualReason ? <span className="text-xs text-ink/60">{h.manualReason}</span> : null}
                       </span>
                     ) : (
-                      <b className="text-red-600">Tidak hadir</b>
+                      <b className="text-status-warn-ink">Tidak hadir</b>
                     )}
                   </td>
                 </tr>
