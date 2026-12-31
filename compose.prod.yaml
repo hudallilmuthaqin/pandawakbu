@@ -29,6 +29,7 @@ services:
     build: ./backend
     restart: unless-stopped
     environment:
+      # Selalu kosong di production. Profil "dev" (data & password contoh) ditolak backend saat start (PP-11).
       SPRING_PROFILES_ACTIVE: ""
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-pandawa}
       DB_USERNAME: ${DB_USERNAME:-postgres}

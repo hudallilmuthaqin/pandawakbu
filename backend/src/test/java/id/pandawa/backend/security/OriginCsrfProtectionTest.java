@@ -35,7 +35,9 @@ import jakarta.servlet.http.Cookie;
 @SpringBootTest(properties = { "app.jwt.secret=kunci-khusus-test-bukan-untuk-produksi-0123456789",
 		"app.crypto.data-key=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=", "app.auth.cookie-secure=false",
 		"app.origins.member=https://pbpandawakbu.com,https://www.pbpandawakbu.com",
-		"app.origins.admin=https://admin.pbpandawakbu.com" })
+		"app.origins.admin=https://admin.pbpandawakbu.com",
+		// Origin production di atas database test (profil dev): izinkan secara eksplisit (lihat DevProfileGuard, PP-11)
+		"app.test.allow-dev-profile-with-https-origins=true" })
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 class OriginCsrfProtectionTest {

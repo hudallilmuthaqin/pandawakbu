@@ -1,0 +1,3 @@
+# PP-11: tolak start bila profil dev aktif di production (dijalankan sebelum DataSource & Flyway)
+org.springframework.boot.EnvironmentPostProcessor=\
+id.pandawa.backend.config.DevProfileGuard
