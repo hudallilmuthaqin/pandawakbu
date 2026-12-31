@@ -121,7 +121,7 @@ export function OrganizationAdminPage() {
         actions={
           <>
             <Btn variant="outline" icon={<Eye className="size-4" />} onClick={() => setPreview((v) => !v)}>
-              {preview ? 'Tutup Pratinjau' : 'Pratinjau'}
+              {preview ? 'Tutup pratinjau' : 'Pratinjau'}
             </Btn>
             <Btn icon={<Plus className="size-4" />} onClick={() => openNew(maxRow + 1)} disabled={!period}>
               Tambah baris

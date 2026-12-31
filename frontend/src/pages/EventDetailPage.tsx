@@ -161,7 +161,7 @@ export function EventDetailPage() {
               to={`/event/${e.id}/daftar`}
               className="bg-gold-gradient flex h-14 w-full items-center justify-center gap-2 rounded-full text-lg font-bold text-ink shadow-[0_6px_16px_rgba(212,152,42,0.35)] active:scale-[0.98]"
             >
-              {e.myCategories.length > 0 ? 'Daftar Kategori Lain' : 'Daftar Sekarang'}
+              {e.myCategories.length > 0 ? 'Daftar kategori lain' : 'Daftar sekarang'}
               <ArrowRight className="size-5" />
             </Link>
           ) : (

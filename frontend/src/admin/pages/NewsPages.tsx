@@ -212,7 +212,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
           </Card>
           <div className="flex flex-col gap-2">
             <Btn type="submit" loading={save.isPending} disabled={!!news && !isDirty && !image}>
-              {news ? 'Simpan Perubahan' : 'Publikasikan'}
+              {news ? 'Simpan perubahan' : 'Publikasikan'}
             </Btn>
             {news ? (
               <Btn variant="ghost" icon={<Trash2 className="size-4" />} className="text-red-600 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>

@@ -253,7 +253,7 @@ function MatchForm({ board, editing }: { board: MatchBoard; editing: TrainingMat
           {error ? <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
 
           <Btn className="w-full" loading={action.isPending} onClick={submit}>
-            {editing ? 'Simpan Perubahan' : `Simpan ke Antrean Lapangan ${court}`}
+            {editing ? 'Simpan perubahan' : `Simpan ke antrean lapangan ${court}`}
           </Btn>
         </Card>
 
@@ -411,7 +411,7 @@ function ResultForm({ sessionId, match }: { sessionId: number; match: TrainingMa
         {error ? <p className="rounded-2xl bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
 
         <Btn className="w-full" loading={action.isPending} onClick={submit}>
-          {done ? 'Simpan Hasil' : 'Simpan & Kosongkan Lapangan'}
+          {done ? 'Simpan hasil' : 'Simpan & kosongkan lapangan'}
         </Btn>
       </Card>
     </>

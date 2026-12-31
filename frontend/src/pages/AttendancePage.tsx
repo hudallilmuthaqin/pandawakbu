@@ -209,7 +209,7 @@ function SessionCard({
             className="bg-gold-gradient flex h-12 items-center justify-center gap-2 rounded-full font-bold text-ink shadow-[0_6px_16px_rgba(212,152,42,0.3)] active:scale-[0.98] disabled:opacity-70"
           >
             {busy ? <LoaderCircle className="size-5 animate-spin" /> : <Hand className="size-5" />}
-            {busy ? 'Membaca lokasi...' : 'Absen Sekarang'}
+            {busy ? 'Membaca lokasi...' : 'Absen sekarang'}
           </button>
           <button
             type="button"

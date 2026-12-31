@@ -158,7 +158,7 @@ function StandingsEditor({ eventId, saved }: { eventId: number; saved: StandingR
               })
             }
           >
-            {dirty ? 'Simpan Aturan' : 'Tersimpan'}
+            {dirty ? 'Simpan aturan' : 'Tersimpan'}
           </Btn>
         </div>
       </div>
