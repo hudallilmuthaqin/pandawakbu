@@ -1,6 +1,5 @@
 package id.pandawa.backend.service.admin;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.OptionalLong;
 
@@ -19,7 +18,8 @@ import id.pandawa.backend.exception.ResourceNotFoundException;
 import id.pandawa.backend.exception.TwoFactorRequiredException;
 import id.pandawa.backend.model.AdminUser;
 import id.pandawa.backend.repository.AdminUserRepository;
-import id.pandawa.backend.security.AttemptLimiter;
+import id.pandawa.backend.security.LoginThrottle;
+import id.pandawa.backend.security.LoginThrottle.Area;
 import id.pandawa.backend.security.SecretCipher;
 import id.pandawa.backend.security.Totp;
 import lombok.RequiredArgsConstructor;
@@ -33,15 +33,11 @@ public class AdminAuthService {
 	private static final String INVALID_CODE = "Kode verifikasi salah atau sudah dipakai";
 	private static final String TOTP_ISSUER = "PB Pandawa Admin";
 
-	/** Login admin gagal: maksimal 5x per username dan 20x per IP dalam 15 menit. */
-	private static final int MAX_FAILS_PER_ACCOUNT = 5;
-	private static final int MAX_FAILS_PER_IP = 20;
-	private static final Duration FAIL_WINDOW = Duration.ofMinutes(15);
-	private static final String TOO_MANY_LOGINS = "Terlalu banyak percobaan login yang gagal.";
+	// Batas login gagal: lihat LoginThrottle (PP-06). Penundaan progresif per akun+IP, bukan penguncian akun.
 
 	private final AdminUserRepository adminUserRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final AttemptLimiter attemptLimiter;
+	private final LoginThrottle loginThrottle;
 	private final SecretCipher secretCipher;
 
 	/**
@@ -52,16 +48,14 @@ public class AdminAuthService {
 	@Transactional(noRollbackFor = { BadCredentialsException.class, TwoFactorRequiredException.class })
 	public AdminUser authenticate(LoginRequest request, String clientIp) {
 		String username = request.username().trim();
-		String accountKey = "login:admin:" + username.toLowerCase();
-		String ipKey = "login:admin-ip:" + clientIp;
-		attemptLimiter.check(accountKey, MAX_FAILS_PER_ACCOUNT, FAIL_WINDOW, TOO_MANY_LOGINS);
-		attemptLimiter.check(ipKey, MAX_FAILS_PER_IP, FAIL_WINDOW, TOO_MANY_LOGINS);
+		String accountKey = "name:" + username.toLowerCase();
+		loginThrottle.checkLogin(Area.ADMIN, accountKey, clientIp);
 
 		AdminUser admin = adminUserRepository.findByUsernameIgnoreCase(username)
 				.filter(a -> passwordEncoder.matches(request.password(), a.getPasswordHash()))
 				.orElse(null);
 		if (admin == null) {
-			recordFailure(accountKey, ipKey);
+			loginThrottle.loginFailed(Area.ADMIN, accountKey, clientIp);
 			throw new BadCredentialsException(INVALID_LOGIN);
 		}
 		if (admin.getTotpSecret() != null) {
@@ -70,12 +64,12 @@ public class AdminAuthService {
 			}
 			OptionalLong step = Totp.verify(totpSecret(admin), request.code(), admin.getTotpLastStep());
 			if (step.isEmpty()) {
-				recordFailure(accountKey, ipKey);
+				loginThrottle.loginFailed(Area.ADMIN, accountKey, clientIp);
 				throw new BadCredentialsException(INVALID_CODE);
 			}
 			admin.setTotpLastStep(step.getAsLong());
 		}
-		attemptLimiter.reset(accountKey);
+		loginThrottle.loginSucceeded(Area.ADMIN, accountKey, clientIp);
 		admin.setLastLoginAt(Instant.now());
 		return admin;
 	}
@@ -143,11 +137,6 @@ public class AdminAuthService {
 
 	private String totpSecret(AdminUser admin) {
 		return secretCipher.decrypt(admin.getTotpSecret(), SecretCipher.CTX_TOTP_SECRET);
-	}
-
-	private void recordFailure(String accountKey, String ipKey) {
-		attemptLimiter.record(accountKey, FAIL_WINDOW);
-		attemptLimiter.record(ipKey, FAIL_WINDOW);
 	}
 
 	private AdminUser find(Long adminId) {

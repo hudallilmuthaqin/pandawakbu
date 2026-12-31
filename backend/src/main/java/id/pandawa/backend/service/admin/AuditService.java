@@ -33,6 +33,7 @@ import id.pandawa.backend.repository.AuditSettingsRepository;
 import id.pandawa.backend.repository.MemberActivityRepository;
 import id.pandawa.backend.repository.MemberRepository;
 import id.pandawa.backend.security.AttemptLimiter;
+import id.pandawa.backend.security.AttemptLimiter.Rule;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -45,8 +46,11 @@ import lombok.RequiredArgsConstructor;
 public class AuditService {
 
 	static final Duration UNLOCK_DURATION = Duration.ofMinutes(30);
-	private static final int MAX_FAILS = 5;
-	private static final Duration FAIL_WINDOW = Duration.ofMinutes(15);
+	/**
+	 * Jawaban salah 5x per admin = ditolak sampai 15 menit sejak salah pertama. Tetap aturan jendela (bukan progresif)
+	 * karena hanya bisa dipicu admin yang sudah login dengan 2FA untuk akunnya sendiri. Tersimpan di database (PP-06).
+	 */
+	static final Rule GATE_RULE = Rule.window("AUDIT_GATE_ADMIN", 5, Duration.ofMinutes(15));
 
 	private final AuditSettingsRepository settingsRepository;
 	private final AuditGateLogRepository gateLogRepository;
@@ -68,16 +72,16 @@ public class AuditService {
 	public Status unlock(Long adminId, UnlockRequest request, String ip) {
 		AdminUser admin = admin(adminId);
 		String key = "audit:" + adminId;
-		attemptLimiter.check(key, MAX_FAILS, FAIL_WINDOW, "Terlalu banyak jawaban salah.");
+		attemptLimiter.check(GATE_RULE, key, "Terlalu banyak jawaban salah.");
 		AuditSettings s = settings();
 		boolean ok = passwordEncoder.matches(normalize(request.answer1()), s.getAnswer1Hash())
 				& passwordEncoder.matches(normalize(request.answer2()), s.getAnswer2Hash());
 		gateRecorder.record(admin, ok, ip);
 		if (!ok) {
-			attemptLimiter.record(key, FAIL_WINDOW);
+			attemptLimiter.record(GATE_RULE, key);
 			throw new ForbiddenException("Jawaban salah.");
 		}
-		attemptLimiter.reset(key);
+		attemptLimiter.reset(GATE_RULE, key);
 		admin.setAuditUnlockedUntil(Instant.now().plus(UNLOCK_DURATION));
 		return new Status(true, admin.getAuditUnlockedUntil());
 	}
@@ -126,16 +130,16 @@ public class AuditService {
 	public void changeAnswers(Long adminId, ChangeAnswersRequest request, String ip) {
 		AdminUser admin = admin(adminId);
 		String key = "audit:" + adminId;
-		attemptLimiter.check(key, MAX_FAILS, FAIL_WINDOW, "Terlalu banyak jawaban salah.");
+		attemptLimiter.check(GATE_RULE, key, "Terlalu banyak jawaban salah.");
 		AuditSettings s = settings();
 		boolean ok = passwordEncoder.matches(normalize(request.oldAnswer1()), s.getAnswer1Hash())
 				& passwordEncoder.matches(normalize(request.oldAnswer2()), s.getAnswer2Hash());
 		if (!ok) {
-			attemptLimiter.record(key, FAIL_WINDOW);
+			attemptLimiter.record(GATE_RULE, key);
 			gateRecorder.record(admin, false, ip);
 			throw new FieldValidationException("oldAnswer1", "Jawaban lama salah");
 		}
-		attemptLimiter.reset(key);
+		attemptLimiter.reset(GATE_RULE, key);
 		s.setAnswer1Hash(passwordEncoder.encode(normalize(request.newAnswer1())));
 		s.setAnswer2Hash(passwordEncoder.encode(normalize(request.newAnswer2())));
 		s.setUpdatedAt(Instant.now());
