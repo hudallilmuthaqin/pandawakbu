@@ -1,14 +1,16 @@
-import { ArrowLeft, Bell, CalendarDays, ChevronRight, Trophy } from 'lucide-react'
+import { CalendarDays, ChevronRight, Trophy } from 'lucide-react'
 import { useMemo, useRef } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { GoldSwoosh, PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { CourtIcon } from '../components/match/CourtIcon.tsx'
 import { useEvent } from '../lib/events.ts'
 import { formatClock, dateChip, formatLongDate, todayWib } from '../lib/format.ts'
 import { useMatches, type Match } from '../lib/matches.ts'
+import { useUnreadCount } from '../lib/notifications.ts'
+import { NotificationBell } from '../components/ui/NotificationBell.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 
 /** Tanggal awal: hari ini kalau ada pertandingan, kalau tidak tanggal terdekat berikutnya, atau tanggal terakhir. */
 function defaultDate(dates: string[]) {
@@ -18,11 +20,11 @@ function defaultDate(dates: string[]) {
 
 /** /event/:id/jadwal — jadwal pertandingan event per liga, tanggal, dan lapangan. */
 export function MatchSchedulePage() {
-  const navigate = useNavigate()
   const eventId = Number(useParams().id)
   const event = useEvent(eventId)
   const matches = useMatches(eventId)
   const dateInputRef = useRef<HTMLInputElement>(null)
+  const unread = useUnreadCount(true).data ?? 0
 
   // Liga & tanggal disimpan di URL agar tetap sama saat kembali dari detail pertandingan
   const [params, setParams] = useSearchParams()
@@ -58,43 +60,18 @@ export function MatchSchedulePage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      {/* Header + hero */}
-      <header className="relative overflow-hidden bg-[radial-gradient(circle_at_80%_60%,rgba(226,174,54,0.28),transparent_50%),linear-gradient(180deg,#1c1914,#0f0d0a)] pb-16 text-white">
-        <GoldSwoosh className="absolute inset-0 h-full w-full opacity-70" />
-        <Shuttlecock className="absolute -right-6 top-20 w-36 rotate-[35deg] drop-shadow-[0_18px_22px_rgba(0,0,0,0.55)]" />
-
-        <div className="relative flex items-center gap-1 px-2 pt-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <img src="/logo.webp" alt="" className="size-11 shrink-0" />
-          <div className="min-w-0 flex-1 pl-2 leading-tight">
-            <p className="font-extrabold">PB. PANDAWA</p>
-            <p className="text-sm text-white/80">Kota Bambu Utara</p>
-          </div>
-          <Link to="/notifikasi" aria-label="Notifikasi" className="flex size-11 items-center justify-center rounded-full active:bg-white/10">
-            <Bell className="size-6" />
-          </Link>
-        </div>
-
-        <div className="relative px-5 pt-5">
-          <h1 className="text-[34px] leading-[1.05] font-extrabold italic">
-            Jadwal
-            <br />
-            <span className="text-gold-300">Pertandingan</span>
-          </h1>
-          <p className="mt-2 max-w-[70%] text-lg leading-snug font-semibold italic text-white/90">
-            {event.data?.title ?? <Skeleton className="inline-block h-5 w-40 rounded align-middle" dark />}
-          </p>
-        </div>
-
+      <PageHeader
+        variant="hero"
+        back={-1}
+        className="pb-16"
+        progressClassName="bottom-12"
+        loading={matches.isPending}
+        title="Jadwal Pertandingan"
+        subtitle={event.data?.title ?? <Skeleton className="inline-block h-5 w-40 rounded align-middle" dark />}
+        actions={<NotificationBell unread={unread} />}
+      >
         {divisions.length > 0 ? (
-          <div role="tablist" aria-label="Liga" className="relative mx-4 mt-5 flex overflow-x-auto rounded-full bg-white/10 p-1 ring-1 ring-gold-400/40 backdrop-blur-sm">
+          <div role="tablist" aria-label="Liga" className="mx-4 mt-4 flex overflow-x-auto rounded-full bg-white/10 p-1 ring-1 ring-gold-400/40 backdrop-blur-sm">
             {divisions.map((d) => {
               const active = d === division
               return (
@@ -115,8 +92,7 @@ export function MatchSchedulePage() {
             })}
           </div>
         ) : null}
-        <HeaderProgress loading={matches.isPending} className="bottom-12" />
-      </header>
+      </PageHeader>
 
       <main className="relative -mt-10 flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
         {matches.isPending ? (

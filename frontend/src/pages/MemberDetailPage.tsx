@@ -1,15 +1,13 @@
-import { ArrowLeft } from 'lucide-react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { MemberProfile } from '../components/profile/MemberProfile.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useMe } from '../lib/auth.ts'
 import { useMember } from '../lib/members.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 /** Profil member (lain atau diri sendiri), dibuka dari daftar Member. */
 export function MemberDetailPage() {
-  const navigate = useNavigate()
   const id = Number(useParams().id)
   const member = useMember(id)
   const myId = useMe().data?.id
@@ -19,18 +17,7 @@ export function MemberDetailPage() {
 
   return (
     <>
-      <header className="relative flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Profile Member</h1>
-        <HeaderProgress loading={member.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Profile Member" loading={member.isPending} />
       {member.isError ? (
         <p className="m-4 rounded-2xl bg-white p-4 text-center text-sm text-ink/60">
           {member.error instanceof ApiError && member.error.status === 404

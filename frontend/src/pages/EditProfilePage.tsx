@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CalendarDays, VenusAndMars, Lock, Mail, MapPin, Phone, User } from 'lucide-react'
+import { CalendarDays, VenusAndMars, Lock, Mail, MapPin, Phone, User } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
@@ -10,6 +10,7 @@ import { inputClass, LabeledField } from '../components/ui/Field.tsx'
 import { Switch } from '../components/ui/Switch.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useMe, useUpdateProfile, type Member, type UpdateProfileInput } from '../lib/auth.ts'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const today = new Date().toISOString().slice(0, 10)
 
@@ -102,17 +103,7 @@ function EditProfileForm({ member }: { member: Member }) {
 
   return (
     <div className="pb-8">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Edit Profile</h1>
-      </header>
+      <PageHeader variant="detail" title="Edit Profile" sticky />
 
       <form onSubmit={onSubmit} noValidate className="space-y-5 px-5 pt-6">
         <PhotoPicker

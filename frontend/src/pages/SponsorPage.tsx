@@ -1,12 +1,10 @@
-import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { GoldSwoosh, GoldWavesBottom } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { useSponsors, type Sponsor } from '../lib/content.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 import { SponsorPromoSheet } from '../components/sponsor/SponsorPromoSheet.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 /** featured = sponsor utama di baris paling atas, kartu selebar layar */
 function SponsorCard({ sponsor, featured, onPromo }: { sponsor: Sponsor; featured: boolean; onPromo: (s: Sponsor) => void }) {
@@ -36,25 +34,13 @@ function SponsorCard({ sponsor, featured, onPromo }: { sponsor: Sponsor; feature
 }
 
 export function SponsorPage() {
-  const navigate = useNavigate()
   const sponsors = useSponsors()
   const items = sponsors.data ?? []
   const [promo, setPromo] = useState<Sponsor | null>(null)
 
   return (
     <div className="flex min-h-full flex-col bg-ink">
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Sponsor</h1>
-        <HeaderProgress loading={sponsors.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Sponsor" loading={sponsors.isPending} />
 
       <section className="relative overflow-hidden px-5 pt-6 pb-20 text-center text-white">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-90" />

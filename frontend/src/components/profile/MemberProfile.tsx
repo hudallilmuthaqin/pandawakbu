@@ -1,6 +1,6 @@
-import { ArrowLeft, CalendarDays, CircleCheck, Clock, EyeOff, KeyRound, Mail, MapPin, Pencil, Phone, Swords, VenusAndMars } from 'lucide-react'
+import { CalendarDays, CircleCheck, Clock, EyeOff, KeyRound, Mail, MapPin, Pencil, Phone, Swords, VenusAndMars } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import type { Member } from '../../lib/auth.ts'
 import { formatLocalDate } from '../../lib/format.ts'
 import { GoldSwoosh } from '../brand/GoldWaves.tsx'
@@ -8,6 +8,7 @@ import { MemberAvatar } from '../MemberAvatar.tsx'
 import { PreviewableImage } from '../ui/ImagePreview.tsx'
 import { categoryLabel, genderLabel } from './labels.ts'
 import { MemberCard } from './MemberCard.tsx'
+import { headerIconButton, PageHeader } from '../ui/PageHeader.tsx'
 
 const AVATAR_CLASS = 'size-32 border-4 border-cream text-4xl shadow-[0_8px_20px_rgba(15,13,10,0.25)] ring-2 ring-gold-400'
 
@@ -23,7 +24,6 @@ export function MemberProfile({
   justSaved?: boolean
   passwordChanged?: boolean
 }) {
-  const navigate = useNavigate()
 
   // [ikon, label, nilai, disembunyikan dari member lain?]
   const info: [ComponentType<{ className?: string }>, string, string | null, boolean][] = [
@@ -37,29 +37,21 @@ export function MemberProfile({
   return (
     <div className="pb-6">
       {/* Header + latar foto */}
-      <header className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_50%_100%,rgba(226,174,54,0.3),transparent_55%),linear-gradient(180deg,#1c1914,#0f0d0a)] text-white">
+      <div className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_50%_100%,rgba(226,174,54,0.3),transparent_55%),linear-gradient(180deg,#1c1914,#0f0d0a)]">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-80" />
-        <div className="relative flex items-center px-2 pt-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className={`flex-1 text-center text-lg font-bold ${isOwn ? '' : 'pr-11'}`}>Profile Member</h1>
-          {isOwn ? (
-            <Link
-              to="/profil/edit"
-              aria-label="Edit profile"
-              className="flex size-11 items-center justify-center rounded-full text-gold-300 active:bg-white/10"
-            >
-              <Pencil className="size-5" />
-            </Link>
-          ) : null}
-        </div>
-      </header>
+        <PageHeader
+          variant="detail"
+          className="bg-transparent"
+          title={isOwn ? 'Profil Saya' : 'Profil Member'}
+          actions={
+            isOwn ? (
+              <Link to="/profil/edit" aria-label="Ubah profil" className={`${headerIconButton} text-gold-300`}>
+                <Pencil className="size-5" />
+              </Link>
+            ) : null
+          }
+        />
+      </div>
 
       {/* Foto, nama, kategori */}
       <section className="relative -mt-16 flex flex-col items-center px-4 text-center">

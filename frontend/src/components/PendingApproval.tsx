@@ -1,22 +1,16 @@
-import { ArrowLeft, Clock } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Clock } from 'lucide-react'
+import { Link, useLocation } from 'react-router'
+import { PageHeader } from './ui/PageHeader.tsx'
 
 /** Ditampilkan ke member yang pendaftarannya belum disetujui saat membuka fitur khusus member aktif. */
+/** Halaman menu bawah: header tanpa tombol kembali. */
+const TAB_PATHS = ['/member', '/absensi', '/match']
+
 export function PendingApproval({ title }: { title: string }) {
-  const navigate = useNavigate()
+  const tab = TAB_PATHS.includes(useLocation().pathname)
   return (
     <div className="pb-8">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">{title}</h1>
-      </header>
+      {tab ? <PageHeader variant="tab" title={title} sticky /> : <PageHeader variant="detail" title={title} sticky />}
 
       <div className="mx-4 mt-8 flex flex-col items-center rounded-3xl bg-white px-6 py-8 text-center shadow-[0_4px_14px_rgba(15,13,10,0.06)]">
         <span className="flex size-16 items-center justify-center rounded-full bg-gold-100">
@@ -30,7 +24,7 @@ export function PendingApproval({ title }: { title: string }) {
           to="/profil"
           className="mt-6 rounded-full border-2 border-gold-400 px-5 py-2 text-sm font-semibold text-ink active:scale-95"
         >
-          Lihat Profile Saya
+          Lihat Profil Saya
         </Link>
       </div>
     </div>

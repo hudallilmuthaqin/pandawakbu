@@ -1,16 +1,13 @@
-import { ArrowLeft } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { AttendanceHistoryList } from '../components/attendance/AttendanceHistoryList.tsx'
 import { PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
 import { useAttendance, type HistoryItem } from '../lib/attendance.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const monthLabel = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** /absensi/riwayat — semua riwayat kehadiran member, dikelompokkan per bulan. */
 export function AttendanceHistoryPage() {
-  const navigate = useNavigate()
   const overview = useAttendance()
   const data = overview.data
 
@@ -24,18 +21,7 @@ export function AttendanceHistoryPage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Riwayat Kehadiran Saya</h1>
-        <HeaderProgress loading={overview.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Riwayat Kehadiran Saya" loading={overview.isPending} />
 
       <main className="flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
         <div className="space-y-5 px-4">

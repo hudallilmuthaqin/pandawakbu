@@ -1,12 +1,12 @@
-import { ArrowDownAZ, ArrowLeft, ArrowUpZA, Check, ChevronRight, Filter, Search, Users, X } from 'lucide-react'
+import { ArrowDownAZ, ArrowUpZA, Check, ChevronRight, Filter, Search, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { MemberAvatar } from '../components/MemberAvatar.tsx'
 import { categoryLabel, GENDER_OPTIONS, isGender } from '../components/profile/labels.ts'
 import { useMe, type Gender, type MemberCategory } from '../lib/auth.ts'
 import { useMemberList, type MemberSort } from '../lib/members.ts'
 import { SkeletonRow } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const TABS: { value: MemberCategory | null; label: string }[] = [
   { value: null, label: 'Semua' },
@@ -25,7 +25,6 @@ function isCategory(v: string | null): v is MemberCategory {
 }
 
 export function MemberListPage() {
-  const navigate = useNavigate()
   // Pencarian, tab, dan urutan disimpan di URL agar tetap sama saat kembali dari profil member
   const [params, setParams] = useSearchParams()
   const categoryParam = params.get('kategori')
@@ -89,19 +88,7 @@ export function MemberListPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 bg-ink text-white">
-        <div className="relative flex items-center px-2 pt-4 pb-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className="flex-1 pr-11 text-center text-lg font-bold">Member</h1>
-          <HeaderProgress loading={members.isPending} />
-        </div>
+      <PageHeader variant="tab" title="Member" sticky loading={members.isPending}>
 
         <div className="rounded-t-3xl bg-cream px-4 pt-4">
           <div className="flex items-center gap-3">
@@ -205,7 +192,7 @@ export function MemberListPage() {
             })}
           </div>
         </div>
-      </header>
+      </PageHeader>
 
       <main className="flex-1 px-4 pt-2">
         {members.isPending ? (

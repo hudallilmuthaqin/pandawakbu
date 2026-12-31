@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Check, Mail, Phone, Trophy, User, Users } from 'lucide-react'
+import { Check, Mail, Phone, Trophy, User, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
-import { GoldSwoosh, GoldWavesBottom } from '../components/brand/GoldWaves.tsx'
+import { GoldWavesBottom } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { TermsModal } from '../components/TermsModal.tsx'
 import { GoldButton, OutlineButton, TextDivider } from '../components/ui/Button.tsx'
@@ -17,6 +17,7 @@ import { remainingCategories, useEvent, useRegisterEvent, type EventRegistration
 import { formatDateRange } from '../lib/format.ts'
 import type { EventDetailLocationState } from './EventDetailPage.tsx'
 import { focusFirstInvalid } from '../lib/forms.ts'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const schema = z.object({
   competitionCategory: z.string().min(1, 'Pilih kategori pertandingan'),
@@ -101,31 +102,13 @@ function EventRegisterForm({ event, member }: { event: ClubEvent; member: Member
   return (
     <div className="flex min-h-full flex-col bg-ink">
       {/* Header */}
-      <header className="relative overflow-hidden bg-[radial-gradient(circle_at_80%_30%,rgba(226,174,54,0.3),transparent_45%),linear-gradient(180deg,#1c1914,#0f0d0a)] px-5 pt-4 pb-16 text-center text-white">
-        <GoldSwoosh className="absolute inset-0 h-full w-full" />
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="relative -ml-2 flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <div className="relative -mt-2 flex items-center justify-center gap-3">
-          <img src="/logo.webp" alt="" className="size-20" />
-          <div className="text-left">
-            <p className="text-2xl leading-tight font-extrabold">PB. PANDAWA</p>
-            <p className="text-sm text-white/85">Kota Bambu Utara</p>
-          </div>
-        </div>
-        <span className="bg-gold-gradient relative mt-5 inline-block rounded-full px-5 py-1.5 font-bold text-ink">Pendaftaran Event</span>
-        <h1 className="relative mt-3 text-[22px] leading-tight font-extrabold uppercase">{event.title}</h1>
-        <p className="relative mt-2 text-sm text-white/85">
+      <PageHeader variant="hero" back={-1} className="pb-16" title="Pendaftaran Event" subtitle={event.title}>
+        <p className="px-5 pt-2 text-sm text-white/85">
           Daftarkan diri Anda untuk mengikuti event ini!
           <br />
           {formatDateRange(event.startDate, event.endDate)} · {event.location}
         </p>
-      </header>
+      </PageHeader>
 
       <main className="relative z-10 -mt-10 rounded-[2rem] bg-cream px-6 pt-7 pb-8">
         {!event.registrationAvailable || options.length === 0 ? (

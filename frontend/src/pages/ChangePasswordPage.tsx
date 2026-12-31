@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, KeyRound, Lock, ShieldCheck } from 'lucide-react'
+import { KeyRound, Lock, ShieldCheck } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
@@ -9,6 +9,7 @@ import { PasswordInput } from '../components/ui/PasswordInput.tsx'
 import { ApiError } from '../lib/api.ts'
 import { useChangePassword } from '../lib/auth.ts'
 import type { ProfileLocationState } from './EditProfilePage.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const schema = z
   .object({
@@ -67,17 +68,7 @@ export function ChangePasswordPage() {
 
   return (
     <div className="pb-8">
-      <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Ubah Password</h1>
-      </header>
+      <PageHeader variant="detail" title="Ubah Password" sticky />
 
       <form onSubmit={onSubmit} noValidate className="space-y-5 px-5 pt-6">
         <p className="flex gap-3 rounded-2xl bg-white p-4 text-[13px] text-ink/75 shadow-[0_4px_14px_rgba(15,13,10,0.05)]">

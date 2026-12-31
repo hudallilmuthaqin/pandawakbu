@@ -1,6 +1,6 @@
-import { ArrowLeft, ChevronRight, Expand } from 'lucide-react'
+import { ChevronRight, Expand } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { DivisionSelect } from '../components/match/DivisionSelect.tsx'
 import { ImagePreview } from '../components/ui/ImagePreview.tsx'
@@ -9,8 +9,8 @@ import { useEvent } from '../lib/events.ts'
 import { formatClock, formatLongDate } from '../lib/format.ts'
 import { myTeam, scoreLine, sortCourts, teamLabel, useMatchDays, useMatches, type Match, matchGroup } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 import { StatusBadge, type StatusTone } from '../components/ui/StatusBadge.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 function statusOf(m: Match): { label: string; tone: StatusTone } {
   if (m.walkover) return { label: 'WO', tone: 'warn' }
@@ -24,7 +24,6 @@ const sum = (list: Match[]) => list.reduce((n, m) => n + (m.shuttles ?? 0), 0)
 
 /** /event/:id/jadwal/tanggal/:date — semua match di satu tanggal, per lapangan, beserta jumlah kok. */
 export function MatchDayPage() {
-  const navigate = useNavigate()
   const params = useParams()
   const eventId = Number(params.id)
   const date = params.date ?? ''
@@ -62,23 +61,13 @@ export function MatchDayPage() {
 
   return (
     <div className="pb-6">
-      <header className="sticky top-0 z-20 flex items-start gap-1 bg-ink px-2 pt-4 pb-4 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <div className="min-w-0 flex-1 pt-1.5 pr-4">
-          <h1 className="text-xl leading-tight font-extrabold text-gold-300">{date ? formatLongDate(date) : '-'}</h1>
-          <p className="truncate text-sm text-white/80">
-            {event.data?.title ?? '...'} · {shown.length} match
-          </p>
-        </div>
-        <HeaderProgress loading={matches.isPending} />
-      </header>
+      <PageHeader
+        variant="detail"
+        sticky
+        title={date ? formatLongDate(date) : '-'}
+        subtitle={`${event.data?.title ?? '...'} · ${shown.length} pertandingan`}
+        loading={matches.isPending}
+      />
 
       <main className="space-y-3 px-4 pt-4">
         {image ? (

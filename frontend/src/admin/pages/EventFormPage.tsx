@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CalendarDays, ChevronRight, Download, Trash2, UserMinus, UserPlus } from 'lucide-react'
+import { CalendarDays, ChevronRight, Download, Trash2, UserMinus, UserPlus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -26,7 +26,7 @@ import { EventPairsSection } from '../components/EventPairsSection.tsx'
 import { ImageInput } from '../components/ImageInput.tsx'
 import { Stepper } from './attendance/Stepper.tsx'
 import { errorMessage, useToast } from '../components/toastContext.ts'
-import { Btn, Card, EmptyState, Field } from '../components/ui.tsx'
+import { Btn, Card, EmptyState, Field, PageHeader } from '../components/ui.tsx'
 import { adminInput } from '../components/styles.ts'
 
 const schema = z
@@ -134,10 +134,7 @@ function EventEditor({ event }: { event: AdminEvent | null }) {
 
   return (
     <>
-      <Link to="/admin/event" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Daftar event
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{event ? 'Ubah Event' : 'Tambah Event'}</h1>
+      <PageHeader back={{ to: '/admin/event', label: 'Daftar event' }} title={event ? 'Ubah Event' : 'Tambah Event'} />
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4 p-5">

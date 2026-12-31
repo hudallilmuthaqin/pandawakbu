@@ -1,6 +1,6 @@
-import { ArrowLeft, CalendarDays, Clock, Trophy, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Clock, Trophy, type LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { BidSection } from '../components/match/BidSection.tsx'
@@ -11,7 +11,7 @@ import { useEvent } from '../lib/events.ts'
 import { formatClock, formatLongDate } from '../lib/format.ts'
 import { matchWinner, useMatch, type Match } from '../lib/matches.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 function TeamBadge({ name, gold }: { name: string; gold?: boolean }) {
   return (
@@ -64,7 +64,6 @@ function ScoreTable({ match }: { match: Match }) {
 
 /** /event/:id/jadwal/:matchId — detail satu pertandingan. */
 export function MatchDetailPage() {
-  const navigate = useNavigate()
   const params = useParams()
   const eventId = Number(params.id)
   const match = useMatch(eventId, Number(params.matchId))
@@ -82,18 +81,7 @@ export function MatchDetailPage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Detail Pertandingan</h1>
-        <HeaderProgress loading={match.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Detail Pertandingan" loading={match.isPending} />
 
       {match.isError ? (
         <p className="mx-4 mt-6 rounded-2xl bg-white p-4 text-center text-sm text-ink/60">

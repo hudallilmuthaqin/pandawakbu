@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, CalendarDays, CircleCheck, Expand, Info, MapPin, Trophy, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, CircleCheck, Expand, Info, MapPin, Trophy, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { MemberAvatar } from '../components/MemberAvatar.tsx'
 import { EventScheduleSection } from '../components/match/EventScheduleSection.tsx'
 import { StandingsCard } from '../components/match/StandingsCard.tsx'
@@ -11,7 +11,7 @@ import { useMe } from '../lib/auth.ts'
 import { canRegister, useCancelRegistration, useEvent, useParticipants, type Participant } from '../lib/events.ts'
 import { formatDateRange } from '../lib/format.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 export type EventDetailLocationState = { registeredCategory?: string }
 
@@ -41,7 +41,6 @@ function ParticipantRow({ participant, onCancel, cancelling }: { participant: Pa
 
 /** Halaman "Detail Event": info event, tombol daftar, dan siapa saja yang sudah mendaftar. */
 export function EventDetailPage() {
-  const navigate = useNavigate()
   const state = (useLocation().state ?? {}) as EventDetailLocationState
   const id = Number(useParams().id)
   const event = useEvent(id)
@@ -59,18 +58,7 @@ export function EventDetailPage() {
   }, [cancel])
 
   const header = (
-    <header className="sticky top-0 z-20 flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-        aria-label="Kembali"
-      >
-        <ArrowLeft className="size-6" />
-      </button>
-      <h1 className="flex-1 pr-11 text-center text-lg font-bold">Detail Event</h1>
-      <HeaderProgress loading={event.isPending} />
-    </header>
+    <PageHeader variant="detail" title="Detail Event" sticky loading={event.isPending} />
   )
 
   if (!event.data) {

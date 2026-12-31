@@ -27,7 +27,7 @@ import {
 } from '../../api.ts'
 import { useAttendanceScope } from '../../attendanceScope.ts'
 import { errorMessage, useToast } from '../../components/toastContext.ts'
-import { Btn, Card, EmptyState, Field } from '../../components/ui.tsx'
+import { Btn, Card, EmptyState, Field, PageHeader } from '../../components/ui.tsx'
 import { adminInput } from '../../components/styles.ts'
 import { AttendanceDetailSheet } from './AttendanceDetailSheet.tsx'
 import { ContinuationBadge, MethodBadge, SessionStatusBadge } from './badges.tsx'
@@ -128,10 +128,7 @@ function SessionEditor({ detail }: { detail: AttendanceSessionDetail | null }) {
 
   return (
     <>
-      <Link to={backUrl} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> {s ? s.title : 'Absensi'}
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{s ? 'Ubah Sesi Absensi' : 'Buat Sesi Absensi'}</h1>
+      <PageHeader back={{ to: backUrl, label: s ? s.title : 'Absensi' }} title={s ? 'Ubah Sesi Absensi' : 'Buat Sesi Absensi'} />
 
       <form onSubmit={onSubmit} noValidate className="max-w-2xl space-y-5">
         <Card className="space-y-4 p-5">

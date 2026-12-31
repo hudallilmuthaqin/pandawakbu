@@ -1,6 +1,4 @@
-import {
-  ArrowLeft,
-  CalendarDays,
+import { CalendarDays,
   ChevronRight,
   CircleCheck,
   Clock,
@@ -17,7 +15,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { AttendanceSuccessArt } from '../components/attendance/AttendanceSuccessArt.tsx'
 import { AttendanceHistoryList } from '../components/attendance/AttendanceHistoryList.tsx'
 import { MatchDayStats } from '../components/attendance/MatchDayStats.tsx'
@@ -39,8 +37,8 @@ import {
 import { formatClock, formatClockRange, formatInstantClock, formatLongDate } from '../lib/format.ts'
 import { useNow } from '../lib/useNow.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 import { StatusBadge } from '../components/ui/StatusBadge.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const wib = (instant: string) => `${formatInstantClock(instant)} WIB`
 
@@ -300,7 +298,6 @@ function QuotaMeter({ label, used, quota }: { label: string; used: number; quota
 
 /** /absensi — absen latihan lewat tombol (GPS) atau scan QR, ringkasan & riwayat kehadiran. */
 export function AttendancePage() {
-  const navigate = useNavigate()
   const overview = useAttendance()
   const checkIn = useCheckIn()
   const [params, setParams] = useSearchParams()
@@ -374,18 +371,7 @@ export function AttendancePage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Absensi</h1>
-        <HeaderProgress loading={overview.isPending} />
-      </header>
+      <PageHeader variant="tab" title="Absensi" loading={overview.isPending} />
 
       <main className="flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
         <div className="reveal space-y-4 px-4">

@@ -800,13 +800,11 @@ function MatchEditor({ event, match, matches }: { event: AdminEvent; match: Matc
 
   return (
     <>
-      <Link to={listUrl} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Jadwal Pertandingan
-      </Link>
-      <h1 className="text-2xl font-extrabold text-ink">{match ? 'Ubah Pertandingan' : 'Tambah Pertandingan'}</h1>
-      <p className="mt-1 mb-6 text-sm text-ink/60">
-        {event.title} · {formatDateRange(event.startDate, event.endDate)}
-      </p>
+      <PageHeader
+        back={{ to: listUrl, label: 'Jadwal Pertandingan' }}
+        title={match ? 'Ubah Pertandingan' : 'Tambah Pertandingan'}
+        description={`${event.title} · ${formatDateRange(event.startDate, event.endDate)}`}
+      />
 
       <form onSubmit={onSubmit} noValidate className="max-w-3xl space-y-5">
         <Card className="space-y-4 p-5">

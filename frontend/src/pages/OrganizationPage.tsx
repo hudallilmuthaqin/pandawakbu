@@ -1,30 +1,17 @@
-import { ArrowLeft, Info } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { Info } from 'lucide-react'
 import { GoldSwoosh } from '../components/brand/GoldWaves.tsx'
 import { Shuttlecock } from '../components/brand/Shuttlecock.tsx'
 import { OrgChart } from '../components/OrgChart.tsx'
 import { useOrganization } from '../lib/content.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 export function OrganizationPage() {
-  const navigate = useNavigate()
   const organization = useOrganization()
 
   return (
     <div className="pb-6">
-      <header className="relative flex items-center bg-ink px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Struktur Organisasi</h1>
-        <HeaderProgress loading={organization.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Struktur Organisasi" loading={organization.isPending} />
 
       <section className="relative h-44 overflow-hidden bg-[radial-gradient(circle_at_80%_60%,rgba(226,174,54,0.3),transparent_45%),linear-gradient(180deg,#0f0d0a,#1c1914)] px-5 pt-5 text-white">
         <GoldSwoosh className="absolute inset-0 h-full w-full opacity-90" />

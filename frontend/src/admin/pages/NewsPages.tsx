@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, ChevronRight, ImageOff, Plus, Trash2 } from 'lucide-react'
+import { ChevronRight, ImageOff, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -169,10 +169,7 @@ function NewsEditor({ news }: { news: AdminNews | null }) {
 
   return (
     <>
-      <Link to="/admin/informasi" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-ink">
-        <ArrowLeft className="size-4" /> Daftar informasi
-      </Link>
-      <h1 className="mb-6 text-2xl font-extrabold text-ink">{news ? 'Ubah Informasi' : 'Tambah Informasi'}</h1>
+      <PageHeader back={{ to: '/admin/informasi', label: 'Daftar informasi' }} title={news ? 'Ubah Informasi' : 'Tambah Informasi'} />
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4 p-5">

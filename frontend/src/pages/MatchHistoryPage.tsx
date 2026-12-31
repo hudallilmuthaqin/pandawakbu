@@ -1,13 +1,12 @@
-import { ArrowLeft, CalendarDays } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { MatchRow } from '../components/attendance/TodayMatchCard.tsx'
 import { PAGE_FILL, PageBottomWaves } from '../components/brand/GoldWaves.tsx'
 import { useMatchHistory } from '../lib/attendance.ts'
 import { formatLongDate, todayWib } from '../lib/format.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
 import { SheetSelect } from '../components/ui/SheetSelect.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const monthLabel = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -28,7 +27,6 @@ function recentMonths(current: string) {
 
 /** /absensi/match — riwayat match latihan milik member (main, menang, kok) per bulan. */
 export function MatchHistoryPage() {
-  const navigate = useNavigate()
   const current = todayWib().slice(0, 7)
   const [month, setMonth] = useState(current)
   const [from, to] = monthRange(month)
@@ -38,18 +36,7 @@ export function MatchHistoryPage() {
 
   return (
     <div className={`flex flex-col bg-ink ${PAGE_FILL}`}>
-      <header className="relative flex items-center px-2 pt-4 pb-3 text-white">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-          aria-label="Kembali"
-        >
-          <ArrowLeft className="size-6" />
-        </button>
-        <h1 className="flex-1 pr-11 text-center text-lg font-bold">Riwayat Latihan Saya</h1>
-        <HeaderProgress loading={history.isPending} />
-      </header>
+      <PageHeader variant="detail" title="Riwayat Latihan Saya" loading={history.isPending} />
 
       <main className="flex flex-1 flex-col rounded-t-[2rem] bg-cream pt-5">
         <div className="space-y-4 px-4">

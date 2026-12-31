@@ -1,19 +1,47 @@
-import { ChevronLeft, ChevronRight, LoaderCircle, Search } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, LoaderCircle, Search } from 'lucide-react'
+import { Link } from 'react-router'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { MemberCategory, MemberStatus } from '../../lib/auth.ts'
 import { adminInput } from './styles.ts'
 
 
-/** Judul halaman admin + tombol aksi di kanan. */
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+/**
+ * Header halaman admin bersama (DIG-16): tautan kembali opsional, judul, badge status, deskripsi, dan aksi di kanan.
+ * Semua halaman panel admin memakai ini agar judul & tombol kembali seragam.
+ */
+export function PageHeader({
+  title,
+  description,
+  actions,
+  back,
+  badges,
+}: {
+  title: ReactNode
+  description?: ReactNode
+  actions?: ReactNode
+  /** Tautan kembali di atas judul, mis. { to: '/admin/event', label: 'Daftar event' }. */
+  back?: { to: string; label: ReactNode }
+  /** Badge di samping judul (status, kategori). */
+  badges?: ReactNode
+}) {
   return (
-    <div className="mb-6 flex flex-wrap items-end gap-3">
-      <div className="min-w-0 flex-[1_1_18rem]">
-        <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-ink/60">{description}</p> : null}
+    <>
+      {back ? (
+        <Link to={back.to} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink/70 hover:text-ink">
+          <ArrowLeft className="size-4" /> {back.label}
+        </Link>
+      ) : null}
+      <div className="mb-6 flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-[1_1_18rem]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
+            {badges}
+          </div>
+          {description ? <div className="mt-1 text-sm text-ink/70">{description}</div> : null}
+        </div>
+        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-    </div>
+    </>
   )
 }
 

@@ -1,10 +1,9 @@
-import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { EventPoster } from '../components/event/EventPoster.tsx'
 import { useEventList, type EventWhen } from '../lib/events.ts'
 import { Skeleton } from '../components/ui/Skeleton.tsx'
-import { HeaderProgress } from '../components/ui/HeaderProgress.tsx'
+import { PageHeader } from '../components/ui/PageHeader.tsx'
 
 const TABS: { value: EventWhen; label: string }[] = [
   { value: 'UPCOMING', label: 'Akan Datang' },
@@ -13,7 +12,6 @@ const TABS: { value: EventWhen; label: string }[] = [
 
 /** Halaman "Event": daftar event berupa kartu poster. */
 export function EventListPage() {
-  const navigate = useNavigate()
   // Tab disimpan di URL agar tetap sama saat kembali dari detail event
   const [params, setParams] = useSearchParams()
   const when: EventWhen = params.get('tab') === 'selesai' ? 'PAST' : 'UPCOMING'
@@ -39,19 +37,7 @@ export function EventListPage() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-20 bg-ink text-white">
-        <div className="relative flex items-center px-2 pt-4 pb-3">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex size-11 items-center justify-center rounded-full active:bg-white/10"
-            aria-label="Kembali"
-          >
-            <ArrowLeft className="size-6" />
-          </button>
-          <h1 className="flex-1 pr-11 text-center text-lg font-bold">Event</h1>
-          <HeaderProgress loading={events.isPending} />
-        </div>
+      <PageHeader variant="detail" title="Event" sticky loading={events.isPending}>
 
         <div role="tablist" aria-label="Waktu event" className="grid grid-cols-2 gap-2 rounded-t-3xl bg-cream px-4 pt-4 pb-2">
           {TABS.map(({ value, label }) => {
@@ -72,7 +58,7 @@ export function EventListPage() {
             )
           })}
         </div>
-      </header>
+      </PageHeader>
 
       <main className="flex-1 px-4 pt-2">
         {events.isPending ? (
